@@ -4,10 +4,23 @@
 
 @section('admin-content')
     <div class="row mb-4">
-        <div class="col-12">
-            <div class="d-flex justify-content-between align-items-center">
-                <h4 class="mb-0">Seller Withdrawal Requests</h4>
-            </div>
+        <div class="col-md-6">
+            <h4 class="mb-0">Seller Withdrawal Requests</h4>
+        </div>
+        <div class="col-md-6 text-md-end">
+            <!-- Settings Form -->
+            <form action="{{ route('admin.withdrawals.update-settings') }}" method="POST"
+                class="d-inline-flex align-items-center bg-white p-2 rounded shadow-sm border">
+                @csrf
+                <label class="me-2 text-nowrap small fw-bold">Min Withdrawal Limit:</label>
+                <div class="input-group input-group-sm" style="max-width: 150px;">
+                    <span class="input-group-text">{{ \App\Models\Setting::getInstance()->currency_symbol ?? '$' }}</span>
+                    <input type="number" name="min_seller_withdrawal" class="form-control"
+                        value="{{ \App\Models\Setting::getInstance()->min_seller_withdrawal ?? 0 }}" min="0" step="0.01"
+                        required>
+                    <button class="btn btn-primary" type="submit">Save</button>
+                </div>
+            </form>
         </div>
     </div>
 
@@ -60,7 +73,8 @@
                     </div>
                     <div class="ms-3">
                         <div class="stat-label">Pending Amount</div>
-                        <div class="stat-value">{{ $currentCurrency ?? '$' }}{{ number_format($stats['total_pending_amount'], 2) }}</div>
+                        <div class="stat-value">
+                            {{ $currentCurrency ?? '$' }}{{ number_format($stats['total_pending_amount'], 2) }}</div>
                     </div>
                 </div>
             </div>
@@ -123,9 +137,13 @@
                                         <small class="text-muted">{{ $withdrawal->seller->email }}</small>
                                     </td>
                                     <td>{{ $withdrawal->withdrawalMethod->name }}</td>
-                                    <td><strong>{{ $currentCurrency ?? '$' }}{{ number_format($withdrawal->amount, 2) }}</strong></td>
-                                    <td class="text-danger">{{ $currentCurrency ?? '$' }}{{ number_format($withdrawal->fee, 2) }}</td>
-                                    <td class="text-success"><strong>{{ $currentCurrency ?? '$' }}{{ number_format($withdrawal->net_amount, 2) }}</strong></td>
+                                    <td><strong>{{ $currentCurrency ?? '$' }}{{ number_format($withdrawal->amount, 2) }}</strong>
+                                    </td>
+                                    <td class="text-danger">{{ $currentCurrency ?? '$' }}{{ number_format($withdrawal->fee, 2) }}
+                                    </td>
+                                    <td class="text-success">
+                                        <strong>{{ $currentCurrency ?? '$' }}{{ number_format($withdrawal->net_amount, 2) }}</strong>
+                                    </td>
                                     <td>
                                         @if($withdrawal->status == 'pending')
                                             <span class="badge bg-warning">Pending</span>

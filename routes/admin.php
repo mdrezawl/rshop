@@ -123,7 +123,8 @@ Route::middleware(['auth:admin', 'admin'])->group(function () {
 
         // Seller Withdrawals
         Route::get('withdrawals', [App\Http\Controllers\Admin\WithdrawalController::class, 'index'])->name('withdrawals.index');
-        Route::get('withdrawals/{id}', [App\Http\Controllers\Admin\WithdrawalController::class, 'show'])->name('withdrawals.show');
+        Route::post('withdrawals/settings', [App\Http\Controllers\Admin\WithdrawalController::class, 'updateSettings'])->name('withdrawals.update-settings');
+        Route::get('withdrawals/{id}', [App\Http\Controllers\Admin\WithdrawalController::class, 'show'])->where('id', '[0-9]+')->name('withdrawals.show'); // Start using regex for ID to be safe
         Route::put('withdrawals/{id}/status', [App\Http\Controllers\Admin\WithdrawalController::class, 'updateStatus'])->name('withdrawals.update-status');
 
         // Seller Products

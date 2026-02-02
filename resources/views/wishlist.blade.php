@@ -273,7 +273,7 @@
                                 </td>
                                 <td data-label="Action">
                                     <div class="action-btns">
-                                        <button class="btn-add-cart" onclick="addToCart({{ $p->id }})">
+                                        <button class="btn-add-cart" onclick="window.addToCart({{ $p->id }}, 1, null, this)">
                                             <i class="bi bi-cart-plus me-1"></i> Add to Cart
                                         </button>
                                         <form action="{{ route('wishlist.remove', $p->id) }}" method="POST" class="d-inline">
@@ -333,35 +333,6 @@
             });
         }
 
-        function addToCart(productId) {
-            // Reuse the existing cart logic
-            fetch('{{ route('cart.add') }}', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/x-www-form-urlencoded',
-                    'X-CSRF-TOKEN': '{{ csrf_token() }}',
-                    'X-Requested-With': 'XMLHttpRequest'
-                },
-                body: 'product_id=' + productId + '&quantity=1'
-            })
-                .then(response => response.json())
-                .then(data => {
-                    if (data.success) {
-                        showToast(data.message || 'Added to cart!');
-                        if (data.cart_count !== undefined) {
-                            document.querySelectorAll('.cart-count-badge').forEach(el => {
-                                el.textContent = data.cart_count;
-                                el.style.display = data.cart_count > 0 ? '' : 'none';
-                            });
-                        }
-                    } else {
-                        showToast(data.message || 'Error', 'error');
-                    }
-                })
-                .catch(error => {
-                    console.error('Error:', error);
-                    showToast('Error adding to cart', 'error');
-                });
-        }
+
     </script>
 @endpush

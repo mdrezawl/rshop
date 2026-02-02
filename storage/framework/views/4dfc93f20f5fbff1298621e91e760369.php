@@ -386,6 +386,15 @@
                         </li>
                     <?php endif; ?>
 
+                    <?php if(auth()->guard('admin')->user()->is_super_admin || auth()->guard('admin')->user()->hasPermission('withdrawals')): ?>
+                        <li class="nav-item">
+                            <a class="nav-link <?php echo e(request()->routeIs('admin.withdrawals.*') ? 'active' : ''); ?>"
+                                href="<?php echo e(route('admin.withdrawals.index')); ?>">
+                                <i class="fas fa-money-bill-wave"></i> Seller Withdrawals
+                            </a>
+                        </li>
+                    <?php endif; ?>
+
                     <?php if(auth()->guard('admin')->user()->is_super_admin || auth()->guard('admin')->user()->hasPermission('settings')): ?>
                         <li class="nav-item">
                             <a class="nav-link <?php echo e(request()->routeIs('admin.subscription-plans.*') || request()->routeIs('admin.seller-subscriptions.*') ? 'active' : ''); ?>"
@@ -431,14 +440,7 @@
                         </li>
                     <?php endif; ?>
 
-                    <?php if(auth()->guard('admin')->user()->is_super_admin || auth()->guard('admin')->user()->hasPermission('withdrawals')): ?>
-                        <li class="nav-item">
-                            <a class="nav-link <?php echo e(request()->routeIs('admin.withdrawals.*') ? 'active' : ''); ?>"
-                                href="<?php echo e(route('admin.withdrawals.index')); ?>">
-                                <i class="fas fa-money-bill-wave"></i> Seller Withdrawals
-                            </a>
-                        </li>
-                    <?php endif; ?>
+
 
                     <?php if(auth()->guard('admin')->user()->is_super_admin || auth()->guard('admin')->user()->hasPermission('affiliates')): ?>
                         <li class="nav-item">

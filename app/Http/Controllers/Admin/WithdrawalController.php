@@ -33,6 +33,20 @@ class WithdrawalController extends Controller
         return view('admin.withdrawals.index', compact('withdrawals', 'stats'));
     }
 
+    public function updateSettings(Request $request)
+    {
+        $request->validate([
+            'min_seller_withdrawal' => 'required|numeric|min:0',
+        ]);
+
+        $settings = \App\Models\Setting::getInstance();
+        $settings->update([
+            'min_seller_withdrawal' => $request->min_seller_withdrawal,
+        ]);
+
+        return back()->with('success', 'Withdrawal settings updated successfully!');
+    }
+
     public function show($id)
     {
         $withdrawal = SellerWithdrawal::with(['seller', 'withdrawalMethod'])->findOrFail($id);

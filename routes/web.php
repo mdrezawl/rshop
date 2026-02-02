@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Route;
 
 
 // Installer Routes (Disabled - Application is installed)
-/*
+// Installer Routes
 Route::group(['prefix' => 'install', 'as' => 'installer.'], function () {
     Route::get('/', function () {
         return redirect()->route('installer.requirements');
@@ -23,7 +23,6 @@ Route::group(['prefix' => 'install', 'as' => 'installer.'], function () {
     Route::get('/admin', [App\Http\Controllers\InstallerController::class, 'adminSetup'])->name('admin');
     Route::post('/admin', [App\Http\Controllers\InstallerController::class, 'saveAdmin'])->name('admin.save');
 });
-*/
 
 // Home Page
 Route::get('/', [App\Http\Controllers\HomeController::class, 'index'])->name('home');

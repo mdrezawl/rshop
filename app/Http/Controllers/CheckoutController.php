@@ -15,6 +15,8 @@ use App\Services\AffiliateService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Stripe\Stripe;
+use Stripe\Checkout\Session;
 
 class CheckoutController extends Controller
 {
@@ -340,9 +342,13 @@ class CheckoutController extends Controller
         string $successUrl,
         string $cancelUrl
     ): string {
-        \Stripe\Stripe::setApiKey($clientSecret);
+        if (empty($clientSecret)) {
+            throw new \Exception('Stripe API Key (Client Secret) is missing for this payment method.');
+        }
 
-        $options = [
+        Stripe::setApiKey($clientSecret);
+
+        $sessionOptions = [
             'payment_method_types' => ['card'],
             'line_items' => $lineItems,
             'mode' => 'payment',
@@ -351,11 +357,10 @@ class CheckoutController extends Controller
             'locale' => 'auto',
         ];
 
-        /** @var \Stripe\Checkout\Session $session */
-        $session = \Stripe\Checkout\Session::create($options);
+        /** @var Session $session */
+        $session = Session::create($sessionOptions);
 
-        // Explicitly cast to string to satisfy return type
-        return isset($session->url) ? (string) $session->url : '';
+        return $session->url ?? '';
     }
 
     /**
@@ -366,7 +371,7 @@ class CheckoutController extends Controller
      */
     private function initializeStripeApi(string $clientSecret): void
     {
-        \Stripe\Stripe::setApiKey($clientSecret);
+        Stripe::setApiKey($clientSecret);
     }
 
 

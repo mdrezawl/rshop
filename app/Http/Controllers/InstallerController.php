@@ -194,13 +194,35 @@ class InstallerController extends Controller
         // Mark as installed in .env
         $envPath = base_path('.env');
         if (File::exists($envPath)) {
-            if (!str_contains(File::get($envPath), 'APP_INSTALLED=true')) {
-                File::append($envPath, "\nAPP_INSTALLED=true\n");
+            $envContent = File::get($envPath);
+
+            // Set APP_INSTALLED=true
+            if (!str_contains($envContent, 'APP_INSTALLED=true')) {
+                $envContent .= "\nAPP_INSTALLED=true";
             }
+
+            // Set APP_ENV=production
+            if (preg_match('/^APP_ENV=(.*)$/m', $envContent)) {
+                $envContent = preg_replace('/^APP_ENV=(.*)$/m', 'APP_ENV=production', $envContent);
+            } else {
+                $envContent .= "\nAPP_ENV=production";
+            }
+
+            // Set APP_DEBUG=false
+            if (preg_match('/^APP_DEBUG=(.*)$/m', $envContent)) {
+                $envContent = preg_replace('/^APP_DEBUG=(.*)$/m', 'APP_DEBUG=false', $envContent);
+            } else {
+                $envContent .= "\nAPP_DEBUG=false";
+            }
+
+            File::put($envPath, $envContent);
         }
 
         // Create lock files in multiple locations to be safe
         try {
+            if (!File::isDirectory(storage_path('app'))) {
+                File::makeDirectory(storage_path('app'), 0755, true);
+            }
             File::put(storage_path('app/installed'), 'Date: ' . date('Y-m-d H:i:s'));
             File::put(storage_path('installed'), 'Date: ' . date('Y-m-d H:i:s'));
         } catch (\Exception $e) {
