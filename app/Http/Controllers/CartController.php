@@ -37,13 +37,14 @@ class CartController extends Controller
             $product = Product::findOrFail($request->product_id);
             $quantity = $request->quantity ?? 1;
             $variant = null;
-
             if ($request->variant_id) {
-                $variant = ProductVariant::find($request->variant_id);
+                $variant = \App\Models\ProductVariant::find($request->variant_id);
             }
 
+            $selectedFormat = $request->selected_format;
+
             // Calculate price
-            $price = $this->getPriceForCart($product, $variant);
+            $price = $this->getPriceForCart($product, $variant, $selectedFormat);
 
             $cart = $this->getOrCreateCart();
 
@@ -51,6 +52,7 @@ class CartController extends Controller
             $existingItem = CartItem::where('cart_id', $cart->id)
                 ->where('product_id', $product->id)
                 ->where('variant_id', $variant?->id)
+                ->where('selected_format', $selectedFormat)
                 ->first();
 
             if ($existingItem) {
@@ -61,6 +63,7 @@ class CartController extends Controller
                     'cart_id' => $cart->id,
                     'product_id' => $product->id,
                     'variant_id' => $variant?->id,
+                    'selected_format' => $selectedFormat,
                     'quantity' => $quantity,
                     'price_at_add' => $price,
                 ]);
@@ -196,8 +199,16 @@ class CartController extends Controller
         }
     }
 
-    protected function getPriceForCart($product, $variant = null)
+    protected function getPriceForCart($product, $variant = null, $selectedFormat = null)
     {
+        if ($selectedFormat && $product->product_type === 'book' && is_array($product->book_pricing)) {
+            foreach ($product->book_pricing as $item) {
+                if (isset($item['format']) && $item['format'] === $selectedFormat) {
+                    return $item['price'];
+                }
+            }
+        }
+
         if ($variant) {
             return $variant->discount_price ?? $variant->price;
         }

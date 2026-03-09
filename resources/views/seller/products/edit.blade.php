@@ -4,31 +4,24 @@
     <!-- Summernote CSS -->
     <link href="https://cdn.jsdelivr.net/npm/summernote@0.8.18/dist/summernote-lite.min.css" rel="stylesheet">
     <style>
-        .note-editor .note-toolbar {
-            background-color: #f8f9fa;
-            border-bottom: 1px solid #e9ecef;
-        }
-
         .note-editor.note-frame {
-            border: 1px solid #ced4da;
-            border-radius: 0.375rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 1rem;
+            overflow: hidden;
         }
 
-        /* Gallery Preview Styles */
         .gallery-preview-item {
             position: relative;
-            width: 100px;
-            height: 100px;
-            border-radius: 8px;
+            aspect-ratio: 1;
+            border-radius: 12px;
             overflow: hidden;
             border: 1px solid #e5e7eb;
-            cursor: pointer;
-            transition: transform 0.2s;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .gallery-preview-item:hover {
-            transform: scale(1.05);
-            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            transform: translateY(-3px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
         }
 
         .gallery-preview-item img {
@@ -39,76 +32,92 @@
 
         .gallery-delete-btn {
             position: absolute;
-            top: 4px;
-            right: 4px;
-            background: rgba(255, 0, 0, 0.8);
+            top: 5px;
+            right: 5px;
+            background: rgba(220, 38, 38, 0.9);
             color: white;
-            border-radius: 50%;
-            width: 22px;
-            height: 22px;
+            border-radius: 8px;
+            width: 24px;
+            height: 24px;
             display: flex;
             align-items: center;
             justify-content: center;
             font-size: 12px;
             cursor: pointer;
             border: none;
+            backdrop-filter: blur(4px);
             z-index: 2;
         }
 
-        .gallery-delete-btn:hover {
-            background: red;
-        }
-
-        /* Keyword Tags Styles */
         .tags-input-container {
-            border: 1px solid #ced4da;
-            padding: 0.375rem 0.75rem;
-            border-radius: 0.375rem;
+            border: 1px solid #e5e7eb;
+            padding: 0.5rem 1rem;
+            border-radius: 12px;
             display: flex;
             flex-wrap: wrap;
-            align-items: center;
-            gap: 0.25rem;
-            background-color: #fff;
-            min-height: 45px;
-            cursor: text;
+            gap: 0.5rem;
+            background-color: #f9fafb;
+            min-height: 50px;
+            transition: all 0.2s ease;
         }
 
         .tags-input-container:focus-within {
-            border-color: #86b7fe;
-            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+            border-color: #667eea;
+            background-color: #fff;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
         }
 
         .tag-pill {
-            background-color: #f0f4ff;
-            color: #3f72af;
-            padding: 0.25rem 0.75rem;
-            border-radius: 50rem;
-            font-size: 0.875rem;
+            background: #667eea;
+            color: white;
+            padding: 0.4rem 0.85rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 500;
             display: flex;
             align-items: center;
             gap: 0.5rem;
-            border: 1px solid #dbe2ef;
+            box-shadow: 0 4px 6px -1px rgba(102, 126, 234, 0.2);
+            border: none;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
         }
 
         .tag-pill .remove-tag {
             cursor: pointer;
-            color: #64748b;
-            font-size: 1.25rem;
-            line-height: 0.8;
+            opacity: 0.7;
+            font-size: 1.2rem;
+            line-height: 1;
         }
 
         .tag-pill .remove-tag:hover {
-            color: #ef4444;
+            opacity: 1;
         }
 
         .tags-input-field {
-            border: none;
-            outline: none;
+            border: none !important;
+            outline: none !important;
             flex-grow: 1;
-            min-width: 150px;
-            background: transparent;
+            min-width: 200px;
+            background: transparent !important;
             padding: 0.25rem 0;
             color: #1e293b;
+            font-size: 0.95rem;
+        }
+
+        .image-uploader-placeholder {
+            border: 2px dashed #e5e7eb;
+            background: #f9fafb;
+            transition: all 0.3s ease;
+        }
+
+        .image-uploader-placeholder:hover {
+            border-color: #667eea;
+            background: #f3f4f6;
         }
     </style>
 @endpush
@@ -116,108 +125,147 @@
 @section('title', 'Edit Product - ' . $product->name)
 
 @section('content')
-    <div class="container-fluid py-4">
-        <form action="{{ route('seller.products.update', $product->id) }}" method="POST" enctype="multipart/form-data">
+    <div class="dashboard-main pb-5">
+        <div class="d-flex justify-content-between align-items-center mb-4 animate__animated animate__fadeIn">
+            <div>
+                <h3 class="fw-bold text-dark mb-1">Edit Product Listing</h3>
+                <p class="text-muted small mb-0">Update your product details and maintain your store inventory.</p>
+            </div>
+            <div class="d-flex gap-2">
+                <a href="{{ route('seller.products.index') }}" class="btn btn-light border px-4 rounded-pill">
+                    <i class="fas fa-arrow-left me-2"></i>Back to List
+                </a>
+            </div>
+        </div>
+
+        <form action="{{ route('seller.products.update', $product->id) }}" method="POST" enctype="multipart/form-data"
+            id="productForm">
             @csrf
             @method('PUT')
             <div class="row g-4">
                 <div class="col-lg-8">
-                    <!-- Basic Information -->
-                    <div class="card mb-4 shadow-sm border-0">
-                        <div class="card-header bg-white fw-bold py-3">Basic Information</div>
-                        <div class="card-body">
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold text-muted small uppercase">Product Name</label>
-                                <input type="text" name="name" class="form-control @error('name') is-invalid @enderror"
-                                    value="{{ old('name', $product->name) }}" required>
+                    <!-- Basic Information Section -->
+                    <div class="card shadow-sm border-0 rounded-4 mb-4 animate__animated animate__fadeInUp">
+                        <div class="card-header bg-white py-3 border-bottom-0">
+                            <h5 class="mb-0 fw-bold text-dark d-flex align-items-center">
+                                <i class="fas fa-info-circle me-3 text-primary"></i>General Details
+                            </h5>
+                        </div>
+                        <div class="card-body pt-0">
+                            <div class="mb-4">
+                                <label class="form-label small fw-bold text-muted uppercase">Product Title *</label>
+                                <input type="text" name="name" class="form-control py-2 @error('name') is-invalid @enderror"
+                                    value="{{ old('name', $product->name) }}" placeholder="Enter a descriptive product name"
+                                    required>
                                 @error('name') <div class="invalid-feedback">{{ $message }}</div> @enderror
                             </div>
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold text-muted small uppercase">Short Description</label>
-                                <textarea name="short_description" class="form-control"
-                                    rows="2">{{ old('short_description', $product->short_description) }}</textarea>
+                            <div class="mb-4">
+                                <label class="form-label small fw-bold text-muted uppercase">Short Summary</label>
+                                <textarea name="short_description" class="form-control" rows="2"
+                                    placeholder="Brief overview for search snippets">{{ old('short_description', $product->short_description) }}</textarea>
                             </div>
-                            <div class="mb-3">
-                                <label class="form-label fw-semibold text-muted small uppercase">Full Description</label>
+                            <div class="mb-0">
+                                <label class="form-label small fw-bold text-muted uppercase">Full Description</label>
                                 <textarea name="description" id="full_description" class="form-control"
-                                    rows="6">{{ old('description', $product->description) }}</textarea>
+                                    rows="10">{{ old('description', $product->description) }}</textarea>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Product Type & Category -->
-                    <div class="card mb-4 shadow-sm border-0">
-                        <div class="card-header bg-white fw-bold py-3">Type & Categorization</div>
-                        <div class="card-body">
-                            <div class="row g-3">
+                    <!-- Classification Section -->
+                    <div class="card shadow-sm border-0 rounded-4 mb-4 animate__animated animate__fadeInUp"
+                        style="animation-delay: 0.1s;">
+                        <div class="card-header bg-white py-3 border-bottom-0">
+                            <h5 class="mb-0 fw-bold text-dark d-flex align-items-center">
+                                <i class="fas fa-layer-group me-3 text-primary"></i>Classification
+                            </h5>
+                        </div>
+                        <div class="card-body pt-0">
+                            <div class="row g-4">
                                 <div class="col-md-6">
-                                    <label class="form-label">Product Type</label>
-                                    <select name="product_type" id="product_type" class="form-select"
+                                    <label class="form-label small fw-bold text-muted uppercase">Product
+                                        Architecture</label>
+                                    <select name="product_type" id="product_type" class="form-select py-2"
                                         onchange="toggleProductType()">
-                                        <option value="simple" {{ (old('product_type', $product->product_type) == 'simple') ? 'selected' : '' }}>Simple Physical Product</option>
-                                        <option value="variable" {{ (old('product_type', $product->product_type) == 'variable') ? 'selected' : '' }}>Variable Product</option>
-                                        <option value="digital" {{ (old('product_type', $product->product_type) == 'digital') ? 'selected' : '' }}>Digital Product</option>
-                                        <option value="subscription" {{ (old('product_type', $product->product_type) == 'subscription') ? 'selected' : '' }}>Subscription Plan</option>
-                                        <option value="bundle" {{ (old('product_type', $product->product_type) == 'bundle') ? 'selected' : '' }}>Product Bundle</option>
+                                        <option value="simple" {{ $product->product_type == 'simple' ? 'selected' : '' }}>
+                                            Simple Physical Item</option>
+                                        <option value="variable" {{ $product->product_type == 'variable' ? 'selected' : '' }}>
+                                            Variable (Colors/Sizes)</option>
+                                        <option value="book" {{ $product->product_type == 'book' ? 'selected' : '' }}>Book /
+                                            Publishing</option>
+                                        <option value="digital" {{ $product->product_type == 'digital' ? 'selected' : '' }}>
+                                            Digital Assets / Downloads</option>
+                                        <option value="external" {{ $product->product_type == 'external' ? 'selected' : '' }}>
+                                            External / Affiliate Product</option>
+                                        <option value="subscription" {{ $product->product_type == 'subscription' ? 'selected' : '' }}>Recurring Subscription</option>
+                                        <option value="bundle" {{ $product->product_type == 'bundle' ? 'selected' : '' }}>
+                                            Product Bundle Pack</option>
                                     </select>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label">Category</label>
-                                    <select name="category" id="category_select" class="form-select @error('category') is-invalid @enderror" required>
-                                        <option value="">Select Category</option>
+                                    <label class="form-label small fw-bold text-muted uppercase">Primary Category *</label>
+                                    <select name="category" id="category_select"
+                                        class="form-select py-2 @error('category') is-invalid @enderror" required>
+                                        <option value="">Select a category</option>
                                         @foreach($categories as $cat)
-                                            <option value="{{ $cat->name }}" data-id="{{ $cat->id }}" 
-                                                {{ (old('category', $product->category) == $cat->name) ? 'selected' : '' }}>
+                                            <option value="{{ $cat->name }}" data-id="{{ $cat->id }}" {{ old('category', $product->category) == $cat->name ? 'selected' : '' }}>
                                                 {{ $cat->name }}
                                             </option>
                                         @endforeach
                                     </select>
                                     @error('category') <div class="invalid-feedback">{{ $message }}</div> @enderror
                                 </div>
-                                <div class="col-12 mt-3">
-                                    <label class="form-label fw-semibold">Product Tags / Keywords</label>
+                                <div class="col-12">
+                                    <label class="form-label small fw-bold text-muted uppercase">Discoverability
+                                        Keywords</label>
                                     <div class="position-relative">
-                                        <input type="text" class="form-control" id="product-tags-input"
+                                        <input type="text" class="form-control py-2 ps-4" id="product-tags-input"
                                             placeholder="Type tag and hit Enter" autocomplete="off">
-                                        <div id="product-tags-dropdown" class="list-group position-absolute w-100 shadow-sm"
-                                            style="z-index: 1000; display: none; max-height: 200px; overflow-y: auto;"></div>
+                                        <i
+                                            class="fas fa-tag position-absolute top-50 start-0 translate-middle-y ms-2 text-muted small"></i>
+                                        <div id="product-tags-dropdown"
+                                            class="list-group position-absolute w-100 shadow-lg border-0 mt-1"
+                                            style="z-index: 1000; display: none; max-height: 200px; overflow-y: auto;">
+                                        </div>
                                     </div>
-                                    <div id="product-tags-list" class="d-flex flex-wrap gap-2 mt-2"></div>
-                                    <input type="hidden" name="tags" id="product_tags_hidden" value="{{ old('tags', $product->tags) }}">
-                                    <div class="form-text">Type a keyword and press Enter. It will be saved instantly. Select
-                                        from dropdown if available.</div>
+                                    <div id="product-tags-list" class="d-flex flex-wrap gap-2 mt-3"></div>
+                                    <input type="hidden" name="tags" id="product_tags_hidden"
+                                        value="{{ old('tags', is_array($product->tags) ? implode(',', $product->tags) : $product->tags) }}">
                                 </div>
                             </div>
                         </div>
                     </div>
 
-                    <!-- Dynamic Category Attributes -->
+                    <!-- Dynamic Sections Area -->
                     <div id="category-attributes-container"></div>
 
-                    <!-- Type Specific Options -->
-
-                    <!-- Shipping Info (Physical) -->
-                    <div class="card mb-4 shadow-sm border-0" id="physical-options" style="display: none;">
-                        <div class="card-header bg-white fw-bold py-3">Shipping & Dimensions</div>
-                        <div class="card-body">
+                    <!-- Logistics Section -->
+                    <div class="card shadow-sm border-0 rounded-4 mb-4 animate__animated animate__fadeInUp"
+                        id="physical-options" style="animation-delay: 0.15s;">
+                        <div class="card-header bg-white py-3 border-bottom-0">
+                            <h5 class="mb-0 fw-bold text-dark d-flex align-items-center">
+                                <i class="fas fa-truck me-3 text-primary"></i>Logistics & Weight
+                            </h5>
+                        </div>
+                        <div class="card-body pt-0">
                             <div class="row g-3">
                                 <div class="col-md-3">
-                                    <label class="form-label">Weight (kg)</label>
+                                    <label class="form-label small text-muted">Weight (kg)</label>
                                     <input type="number" step="0.01" name="weight" class="form-control"
                                         value="{{ old('weight', $product->weight) }}">
                                 </div>
                                 <div class="col-md-3">
-                                    <label class="form-label">Length (cm)</label>
+                                    <label class="form-label small text-muted">Length (cm)</label>
                                     <input type="number" step="0.01" name="length" class="form-control"
                                         value="{{ old('length', $product->length) }}">
                                 </div>
                                 <div class="col-md-3">
-                                    <label class="form-label">Width (cm)</label>
+                                    <label class="form-label small text-muted">Width (cm)</label>
                                     <input type="number" step="0.01" name="width" class="form-control"
                                         value="{{ old('width', $product->width) }}">
                                 </div>
                                 <div class="col-md-3">
-                                    <label class="form-label">Height (cm)</label>
+                                    <label class="form-label small text-muted">Height (cm)</label>
                                     <input type="number" step="0.01" name="height" class="form-control"
                                         value="{{ old('height', $product->height) }}">
                                 </div>
@@ -225,290 +273,512 @@
                         </div>
                     </div>
 
-                    <!-- Digital Files -->
-                    <div class="card mb-4 shadow-sm border-0" id="digital-options" style="display: none;">
-                        <div class="card-header bg-white fw-bold py-3 d-flex justify-content-between align-items-center">
-                            <span>Digital Product Assets</span>
-                            <button type="button" class="btn btn-sm btn-primary py-1 px-3" onclick="addDigitalAsset()">
-                                <i class="fas fa-plus me-1"></i> Add Asset
+                    <!-- Assets Section (Digital) -->
+                    <div class="card shadow-sm border-0 rounded-4 mb-4 animate__animated animate__fadeInUp"
+                        id="digital-options" style="display: none;">
+                        <div
+                            class="card-header bg-white py-3 border-bottom-0 d-flex justify-content-between align-items-center">
+                            <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-file-download me-3 text-primary"></i>Digital
+                                Assets</h5>
+                            <button type="button" class="btn btn-sm btn-outline-primary px-3 rounded-pill"
+                                onclick="addDigitalAsset()">
+                                <i class="fas fa-plus me-1"></i> Add File
                             </button>
                         </div>
-                        <div class="card-body">
-                            <!-- Existing Assets -->
+                        <div class="card-body pt-0">
                             @if($product->files->count() > 0)
-                                <h6 class="mb-3 fw-bold small text-muted text-uppercase">Existing Assets</h6>
-                                <div class="table-responsive mb-4">
-                                    <table class="table table-bordered align-middle">
-                                        <thead class="bg-light">
-                                            <tr class="small text-muted text-uppercase">
-                                                <th>Type</th>
-                                                <th>Asset</th>
-                                                <th>Limit</th>
-                                                <th style="width: 100px;">Actions</th>
-                                            </tr>
-                                        </thead>
-                                        <tbody>
-                                            @foreach($product->files as $file)
+                                <div class="p-3 bg-light rounded-4 mb-4">
+                                    <h6 class="small fw-bold text-muted uppercase mb-3"><i
+                                            class="fas fa-history me-2"></i>Existing Files</h6>
+                                    <div class="table-responsive">
+                                        <table class="table table-hover align-middle mb-0">
+                                            <thead>
                                                 <tr>
-                                                    <td><span class="badge bg-secondary">{{ ucfirst($file->file_type) }}</span></td>
-                                                    <td>
-                                                        @if($file->file_type == 'link')
-                                                            <a href="{{ $file->file_path }}" target="_blank" class="text-truncate d-inline-block" style="max-width: 200px;">
-                                                                {{ $file->file_path }}
-                                                            </a>
-                                                        @else
-                                                            <a href="{{ $file->file_path }}" target="_blank" class="text-truncate d-inline-block" style="max-width: 200px;">
-                                                                {{ $file->file_name }}
-                                                            </a>
-                                                        @endif
-                                                    </td>
-                                                    <td>{{ $file->download_limit ?: 'Unlimited' }}</td>
-                                                    <td class="text-center">
-                                                        <div class="form-check form-check-inline">
-                                                            <input class="form-check-input" type="checkbox" name="delete_assets[]" value="{{ $file->id }}" id="del_file_{{ $file->id }}">
-                                                            <label class="form-check-label text-danger small" for="del_file_{{ $file->id }}">Delete</label>
-                                                        </div>
-                                                    </td>
+                                                    <th class="small text-muted border-0">TYPE</th>
+                                                    <th class="small text-muted border-0">ASSET NAME</th>
+                                                    <th class="small text-muted border-0">LIMIT</th>
+                                                    <th class="border-0">REMOVE</th>
                                                 </tr>
-                                            @endforeach
-                                        </tbody>
-                                    </table>
+                                            </thead>
+                                            <tbody>
+                                                @foreach($product->files as $file)
+                                                    <tr>
+                                                        <td><span
+                                                                class="badge bg-white shadow-xs text-dark border">{{ ucfirst($file->file_type) }}</span>
+                                                        </td>
+                                                        <td>
+                                                            <div class="text-truncate" style="max-width: 250px;">
+                                                                <i
+                                                                    class="fas fa-link me-2 text-muted"></i>{{ $file->file_name ?: $file->file_path }}
+                                                            </div>
+                                                        </td>
+                                                        <td>{{ $file->download_limit ?: '∞' }}</td>
+                                                        <td>
+                                                            <div class="form-check form-switch ring-danger">
+                                                                <input class="form-check-input" type="checkbox"
+                                                                    name="delete_assets[]" value="{{ $file->id }}"
+                                                                    id="del_file_{{ $file->id }}">
+                                                            </div>
+                                                        </td>
+                                                    </tr>
+                                                @endforeach
+                                            </tbody>
+                                        </table>
+                                    </div>
                                 </div>
                             @endif
 
-                            <h6 class="mb-3 fw-bold small text-muted text-uppercase">New Assets</h6>
+                            <h6 class="small fw-bold text-muted uppercase mb-3"><i
+                                    class="fas fa-plus-circle me-2 text-primary"></i>New Additions</h6>
                             <div class="table-responsive">
-                                <table class="table table-bordered align-middle">
-                                    <thead class="bg-light text-muted small">
+                                <table class="table table-hover align-middle mb-0">
+                                    <thead>
                                         <tr>
-                                            <th style="width: 180px;">Type</th>
-                                            <th>Asset (File or Link)</th>
-                                            <th style="width: 120px;">Limit</th>
-                                            <th style="width: 50px;"></th>
+                                            <th class="small text-muted border-0">DELIVERY TYPE</th>
+                                            <th class="small text-muted border-0">SOURCE FILE / LINK</th>
+                                            <th class="small text-muted border-0" style="width: 120px;">LIMIT</th>
+                                            <th class="border-0"></th>
                                         </tr>
                                     </thead>
-                                    <tbody id="digital-assets-container">
-                                        <!-- Rows added via JS -->
-                                    </tbody>
+                                    <tbody id="digital-assets-container"></tbody>
                                 </table>
                             </div>
                         </div>
                     </div>
 
-                    </div>
-
-                    <!-- Subscription Options -->
-                    <div class="card mb-4 shadow-sm border-0" id="subscription-options" style="display: none;">
-                        <div class="card-header bg-white fw-bold py-3">Subscription Plan Details</div>
-                        <div class="card-body">
+                    <!-- Subscription Plan -->
+                    <div class="card shadow-sm border-0 rounded-4 mb-4 animate__animated animate__fadeInUp"
+                        id="subscription-options" style="display: none;">
+                        <div class="card-header bg-white py-3 border-bottom-0">
+                            <h5 class="mb-0 fw-bold text-dark"><i class="fas fa-sync me-3 text-primary"></i>Subscription
+                                Terms</h5>
+                        </div>
+                        <div class="card-body pt-0">
                             <div class="row g-3">
                                 <div class="col-md-6">
-                                    <label class="form-label fw-semibold">Billing Cycle</label>
+                                    <label class="form-label small fw-bold text-muted uppercase">Billing Period</label>
                                     <select name="custom_attributes[billing_cycle]" class="form-select">
-                                        <option value="monthly" {{ (isset($product->custom_attributes['billing_cycle']) && $product->custom_attributes['billing_cycle'] == 'monthly') ? 'selected' : '' }}>Monthly</option>
-                                        <option value="quarterly" {{ (isset($product->custom_attributes['billing_cycle']) && $product->custom_attributes['billing_cycle'] == 'quarterly') ? 'selected' : '' }}>Quarterly</option>
+                                        <option value="monthly" {{ (isset($product->custom_attributes['billing_cycle']) && $product->custom_attributes['billing_cycle'] == 'monthly') ? 'selected' : '' }}>
+                                            Monthly</option>
+                                        <option value="quarterly" {{ (isset($product->custom_attributes['billing_cycle']) && $product->custom_attributes['billing_cycle'] == 'quarterly') ? 'selected' : '' }}>
+                                            Quarterly</option>
                                         <option value="semi_annual" {{ (isset($product->custom_attributes['billing_cycle']) && $product->custom_attributes['billing_cycle'] == 'semi_annual') ? 'selected' : '' }}>Semi-Annual</option>
-                                        <option value="annual" {{ (isset($product->custom_attributes['billing_cycle']) && $product->custom_attributes['billing_cycle'] == 'annual') ? 'selected' : '' }}>Annual</option>
-                                        <option value="lifetime" {{ (isset($product->custom_attributes['billing_cycle']) && $product->custom_attributes['billing_cycle'] == 'lifetime') ? 'selected' : '' }}>Lifetime</option>
+                                        <option value="annual" {{ (isset($product->custom_attributes['billing_cycle']) && $product->custom_attributes['billing_cycle'] == 'annual') ? 'selected' : '' }}>
+                                            Annual</option>
+                                        <option value="lifetime" {{ (isset($product->custom_attributes['billing_cycle']) && $product->custom_attributes['billing_cycle'] == 'lifetime') ? 'selected' : '' }}>
+                                            One-time / Lifetime</option>
                                     </select>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label fw-semibold">Analysis Web URL</label>
+                                    <label class="form-label small fw-bold text-muted uppercase">External Portal URL</label>
                                     <input type="url" name="custom_attributes[analysis_url]" class="form-control"
                                         value="{{ $product->custom_attributes['analysis_url'] ?? '' }}"
-                                        placeholder="https://analysis-tool.example.com">
-                                    <div class="form-text">External link for the product analysis tool.</div>
+                                        placeholder="https://portal.yourshop.com">
                                 </div>
                                 <div class="col-12">
-                                    <label class="form-label fw-semibold">Key Features (Comma separated)</label>
-                                    <textarea name="custom_attributes[plan_features]" class="form-control" rows="2"
-                                        placeholder="Advanced Analytics, API Access, 24/7 Support">{{ $product->custom_attributes['plan_features'] ?? '' }}</textarea>
+                                    <label class="form-label small fw-bold text-muted uppercase">Core Features (ONE PER
+                                        LINE)</label>
+                                    <textarea name="custom_attributes[plan_features]" class="form-control" rows="3"
+                                        placeholder="Premium Support&#10;Unlimited Access&#10;API Key Included">{{ $product->custom_attributes['plan_features'] ?? '' }}</textarea>
                                 </div>
                             </div>
-                        </div>
-                    </div>
-
-                    <!-- Variations -->
-                    <div class="card mb-4 shadow-sm border-0" id="variable-options" style="display: none;">
-                        <div class="card-header bg-white fw-bold py-3 d-flex justify-content-between align-items-center">
-                            <span>Product Variations</span>
-                        </div>
-                        <div class="card-body">
-                             <!-- Variation Schema -->
-                             <div class="mb-4 p-4 bg-light rounded-4 border">
-                                <h6 class="mb-3 fw-bold">1. Define Attributes to Vary</h6>
-                                <div id="variation-types-container"></div>
-                                <button type="button" class="btn btn-sm btn-outline-primary mt-3" onclick="addVariationType()">
-                                    <i class="fas fa-plus circle me-1"></i> Add Attribute Type
-                                </button>
-                            </div>
-
-                            <h6 class="mb-3 fw-bold">2. Variant Configuration Table</h6>
-                            <div class="table-responsive">
-                                <table class="table table-bordered align-middle shadow-none">
-                                    <thead class="bg-light">
-                                        <tr id="variant-table-head">
-                                            <th>Variant Label</th>
-                                            <th>Price</th>
-                                            <th>Stock</th>
-                                            <th>Media</th>
-                                            <th style="width: 50px;"></th>
-                                        </tr>
-                                    </thead>
-                                    <tbody id="variants-container"></tbody>
-                                </table>
-                            </div>
-                            <button type="button" class="btn btn-sm btn-primary mt-2 px-3 shadow-sm" onclick="addVariantRow()">
-                                <i class="fas fa-plus me-1"></i> Add Variant Option
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Pricing & Inventory (Hidden for Variable) -->
-                    <div class="card mb-4 shadow-sm border-0" id="pricing_inventory_card">
-                        <div class="card-header bg-white fw-bold py-3">Pricing & Inventory</div>
-                        <div class="card-body">
-                            <div class="row g-3">
-                                <div class="col-md-6">
-                                    <label class="form-label">Sale Price ({{ $currentCurrency ?? '$' }})</label>
-                                    <input type="number" step="0.01" name="price"
-                                        class="form-control" value="{{ old('price', $product->price) }}" required>
+                            <!-- External Affiliate Options -->
+                            <div class="card shadow-sm border-0 rounded-4 mb-4 animate__animated animate__fadeInUp"
+                                id="external-options" style="display: none;">
+                                <div class="card-header bg-white py-3 border-bottom-0">
+                                    <h5 class="mb-0 fw-bold text-dark"><i
+                                            class="fas fa-external-link-alt me-3 text-primary"></i>Affiliate / External
+                                        Details</h5>
                                 </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Discounted Price (Optional)</label>
-                                    <input type="number" step="0.01" name="discount_price" class="form-control"
-                                        value="{{ old('discount_price', $product->discount_price) }}">
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Total Stock Quantity</label>
-                                    <input type="number" name="stock" class="form-control"
-                                        value="{{ old('stock', $product->stock) }}" required>
-                                </div>
-                                <div class="col-md-6">
-                                    <label class="form-label">Global SKU</label>
-                                    <input type="text" name="sku" class="form-control" value="{{ old('sku', $product->sku) }}">
-                                </div>
-                                <div class="col-md-12">
-                                     <label class="form-label">Brand Affinity</label>
-                                     <input type="text" name="brand" class="form-control" value="{{ old('brand', $product->brand) }}" placeholder="e.g. Nike, Apple, or Your Store Name">
+                                <div class="card-body pt-0">
+                                    <div class="row g-3">
+                                        <div class="col-md-8">
+                                            <label class="form-label small fw-bold text-muted uppercase">Product URL
+                                                *</label>
+                                            <input type="url" name="external_url" class="form-control"
+                                                value="{{ old('external_url', $product->external_url) }}"
+                                                placeholder="https://example.com/...">
+                                            <small class="text-muted">The destination link when the user clicks the buy
+                                                button.</small>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label small fw-bold text-muted uppercase">Button Text</label>
+                                            <input type="text" name="external_button_text" class="form-control"
+                                                value="{{ old('external_button_text', $product->external_button_text) }}"
+                                                placeholder="Get it Now">
+                                            <small class="text-muted">Default: "Buy Now"</small>
+                                        </div>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                    </div>
 
-                    <!-- Manual Attributes -->
-                    <div class="card mb-4 shadow-sm border-0">
-                        <div class="card-header bg-white fw-bold py-3 d-flex justify-content-between align-items-center">
-                            <span>Key Specifications</span>
-                            <button type="button" class="btn btn-sm btn-outline-primary px-3 shadow-sm" onclick="addAttributeRow()">+ Add Row</button>
-                        </div>
-                        <div class="card-body">
-                            <div id="attributes-container">
-                                @foreach($product->attributes as $idx => $attr)
-                                    <div class="row g-2 mb-2 attribute-row bg-light rounded-3 p-2">
-                                        <div class="col-md-5">
-                                            <input type="text" name="attributes[{{$idx}}][name]" class="form-control form-control-sm border-0 bg-transparent" value="{{ $attr->attr_name }}" placeholder="Property Name">
+                            <!-- Variants Console -->
+                            <div class="card shadow-sm border-0 rounded-4 mb-4 animate__animated animate__fadeInUp"
+                                id="variable-options" style="display: none;">
+                                <div class="card-header bg-white py-3 border-bottom-0">
+                                    <h5 class="mb-0 fw-bold text-dark"><i
+                                            class="fas fa-th-list me-3 text-primary"></i>Variation
+                                        Manager</h5>
+                                </div>
+                                <div class="card-body pt-0">
+                                    <div class="p-3 bg-light rounded-4 mb-4 border border-dashed">
+                                        <h6 class="small fw-bold text-muted uppercase mb-3 text-center">Step 1: Define
+                                            Attributes
+                                        </h6>
+                                        <div id="variation-types-container"
+                                            class="d-flex flex-wrap gap-2 justify-content-center">
+                                        </div>
+                                        <div class="text-center mt-3">
+                                            <button type="button" class="btn btn-sm btn-white border px-3 rounded-pill"
+                                                onclick="addVariationType()">
+                                                <i class="fas fa-plus me-1"></i> Add Property
+                                            </button>
+                                        </div>
+                                    </div>
+
+                                    <h6 class="small fw-bold text-muted uppercase mb-3">Step 2: Manage Variations</h6>
+                                    <div class="table-responsive">
+                                        <table
+                                            class="table table-hover align-middle border rounded shadow-sm overflow-hidden">
+                                            <thead class="bg-light">
+                                                <tr id="variant-table-head" class="small"></tr>
+                                            </thead>
+                                            <tbody id="variants-container"></tbody>
+                                        </table>
+                                    </div>
+                                    <button type="button" class="btn btn-primary btn-sm rounded-pill mt-3 px-4 shadow-sm"
+                                        onclick="addVariantRow()">
+                                        <i class="fas fa-plus me-1"></i> Generate Variant
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Book Metadata Options -->
+                            <div class="card shadow-sm border-0 rounded-4 mb-4 animate__animated animate__fadeInUp"
+                                id="book-options" style="display: none;">
+                                <div class="card-header bg-white py-3 border-bottom-0">
+                                    <h5 class="mb-0 fw-bold text-dark d-flex align-items-center">
+                                        <i class="fas fa-book-open me-3 text-primary"></i>Book Information & Details
+                                    </h5>
+                                </div>
+                                <div class="card-body pt-0">
+                                    <div class="row g-4 mb-4">
+                                        <div class="col-md-4">
+                                            <label class="form-label small fw-bold text-muted uppercase">Author *</label>
+                                            <input type="text" name="author" class="form-control" placeholder="e.g. Morgan Housel" value="{{ old('author', $product->author) }}">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label small fw-bold text-muted uppercase">Narrator (Optional)</label>
+                                            <input type="text" name="narrator" class="form-control" placeholder="For audiobooks" value="{{ old('narrator', $product->narrator) }}">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label small fw-bold text-muted uppercase">Publisher</label>
+                                            <input type="text" name="publisher" class="form-control" placeholder="e.g. Harriman House" value="{{ old('publisher', $product->publisher) }}">
+                                        </div>
+                                    </div>
+                                    <div class="row g-4 mb-4">
+                                        <div class="col-md-3">
+                                            <label class="form-label small fw-bold text-muted uppercase">Publication Date</label>
+                                            <input type="date" name="publication_date" class="form-control" value="{{ old('publication_date', $product->publication_date) }}">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label small fw-bold text-muted uppercase">Language</label>
+                                            <input type="text" name="language" class="form-control" placeholder="e.g. English" value="{{ old('language', $product->language ?: 'English') }}">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label small fw-bold text-muted uppercase">Listening Length</label>
+                                            <input type="text" name="listening_length" class="form-control" placeholder="e.g. 5h 53m" value="{{ old('listening_length', $product->listening_length) }}">
+                                        </div>
+                                        <div class="col-md-3">
+                                            <label class="form-label small fw-bold text-muted uppercase">Format Detail</label>
+                                            <input type="text" name="book_format" class="form-control" placeholder="e.g. Unabridged" value="{{ old('book_format', $product->book_format) }}">
+                                        </div>
+                                    </div>
+                            
+                                    <div class="row g-4 mb-4">
+                                        <div class="col-12">
+                                            <div class="form-check form-switch custom-switch">
+                                                <input class="form-check-input" type="checkbox" name="is_best_seller" id="is_best_seller" value="1" {{ old('is_best_seller', $product->is_best_seller) ? 'checked' : '' }}>
+                                                <label class="form-check-label fw-bold text-dark" for="is_best_seller">
+                                                    <i class="fas fa-crown text-warning me-1"></i> Mark as Best Seller
+                                                </label>
+                                                <div class="form-text small text-muted">Adds a "Best Seller" badge to the product on the frontend.</div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <h6 class="small fw-bold text-muted uppercase mb-3 mt-4">Price Options (Formats like Kindle, Hardcover)</h6>
+                                    <div class="p-3 bg-light rounded-4 mb-4 border border-dashed">
+                                        <div id="book-pricing-container">
+                                            <!-- Rows added via JS -->
+                                        </div>
+                                        <button type="button" class="btn btn-sm btn-white border px-3 rounded-pill mt-2" onclick="addBookPricingRow()">
+                                            <i class="fas fa-plus me-1"></i> Add Format Option
+                                        </button>
+                                        <small class="text-muted d-block mt-2">Example: Kindle Edition | $10.44 | Available instantly</small>
+                                    </div>
+
+                                    <hr class="text-muted opacity-25">
+                                    <h6 class="small fw-bold text-muted uppercase mb-3 mt-4">Preview & Sample Files</h6>
+                                    <div class="row g-4">
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-bold text-muted uppercase">Audio Preview
+                                                (MP3)</label>
+                                            <input type="file" name="preview_audio_file" class="form-control mb-2"
+                                                accept="audio/*">
+                                            <input type="url" name="preview_audio" class="form-control form-control-sm"
+                                                value="{{ old('preview_audio', $product->preview_audio) }}"
+                                                placeholder="Or link to audio">
+                                            @if($product->preview_audio)
+                                                <div class="mt-2">
+                                                    <audio controls class="w-100" style="height: 35px;">
+                                                        <source src="{{ $product->preview_audio }}" type="audio/mpeg">
+                                                    </audio>
+                                                </div>
+                                            @endif
                                         </div>
                                         <div class="col-md-6">
-                                            <input type="text" name="attributes[{{$idx}}][value]" class="form-control form-control-sm border-0 bg-transparent fw-medium" value="{{ $attr->attr_value }}" placeholder="Property Value">
-                                        </div>
-                                        <div class="col-md-1 d-flex align-items-center justify-content-center">
-                                            <button type="button" class="btn btn-link text-danger p-0 shadow-none" onclick="removeRow(this)"><i class="fas fa-trash-alt"></i></button>
+                                            <label class="form-label small fw-bold text-muted uppercase">PDF Sample (Read
+                                                Only)</label>
+                                            <input type="file" name="preview_pdf_file" class="form-control mb-2"
+                                                accept="application/pdf">
+                                            <input type="url" name="preview_pdf" class="form-control form-control-sm"
+                                                value="{{ old('preview_pdf', $product->preview_pdf) }}"
+                                                placeholder="Or link to PDF">
+                                            @if($product->preview_pdf)
+                                                <div class="mt-2">
+                                                    <a href="{{ $product->preview_pdf }}" target="_blank"
+                                                        class="btn btn-sm btn-outline-info rounded-pill">
+                                                        <i class="fas fa-file-pdf me-1"></i> View Current Sample
+                                                    </a>
+                                                </div>
+                                            @endif
                                         </div>
                                     </div>
-                                @endforeach
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- SEO Section -->
-                    <div class="card mb-4 shadow-sm border-0">
-                        <div class="card-header bg-light fw-bold">
-                            <i class="fas fa-search me-2 text-primary"></i> SEO Optimization (Meta Data)
-                        </div>
-                        <div class="card-body">
-                            <div class="mb-3">
-                                <label class="form-label fw-bold small">SEO TITLE TAG</label>
-                                <input type="text" name="meta_title" class="form-control border-primary-subtle" value="{{ old('meta_title', $product->meta_title) }}" placeholder="Default: {{ $product->name }}">
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label fw-bold small">META DESCRIPTION</label>
-                                <textarea name="meta_description" class="form-control border-primary-subtle" rows="3" placeholder="Brief snippet for search engines">{{ old('meta_description', $product->meta_description) }}</textarea>
-                            </div>
-                            <div class="mb-3">
-                                <label class="form-label fw-bold small">INDEXING KEYWORDS</label>
-                                <div class="tags-input-container" id="keywords-container" onclick="document.getElementById('keyword-input-visual').focus()">
-                                    <input type="text" class="tags-input-field" id="keyword-input-visual" placeholder="Type and press Enter">
                                 </div>
-                                <input type="hidden" name="meta_keywords" id="meta_keywords_hidden" value="{{ old('meta_keywords', $product->meta_keywords) }}">
                             </div>
-                        </div>
-                    </div>
-                </div>
 
-                <div class="col-lg-4">
-                    <!-- Main Image Card -->
-                    <div class="card mb-4 shadow-sm border-0">
-                        <div class="card-header bg-white fw-bold">Cover Image</div>
-                        <div class="card-body text-center">
-                            <div class="position-relative mb-3">
-                                <div id="image-preview" class="bg-light rounded p-2 d-flex align-items-center justify-content-center border" style="min-height: 250px;">
-                                    @if($product->image)
-                                        <img src="{{ $product->image }}" class="img-fluid rounded" style="max-height: 250px;">
-                                    @else
-                                        <i class="fas fa-image fa-4x text-muted opacity-50"></i>
-                                    @endif
+                            <!-- Commercials Section -->
+                            <div class="card shadow-sm border-0 rounded-4 mb-4 animate__animated animate__fadeInUp"
+                                id="pricing_inventory_card" style="animation-delay: 0.2s;">
+                                <div class="card-header bg-white py-3 border-bottom-0">
+                                    <h5 class="mb-0 fw-bold text-dark d-flex align-items-center">
+                                        <i class="fas fa-tag me-3 text-primary"></i>Commercials & Inventory
+                                    </h5>
                                 </div>
-                                <label class="btn btn-sm btn-dark position-absolute bottom-0 end-0 m-3 shadow rounded-circle p-2" title="Update Image">
-                                    <i class="fas fa-camera fa-fw"></i>
-                                    <input type="file" name="product_image" class="d-none" id="product_image" accept="image/*">
-                                </label>
-                            </div>
-                            <p class="text-muted small">Update product main display thumbnail. Suggested: Square 1:1 ratio.</p>
-                        </div>
-                    </div>
-
-                    <!-- Gallery Card -->
-                    <div class="card mb-4 shadow-sm border-0">
-                        <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
-                            <span>Image Gallery</span>
-                            <span class="badge bg-primary rounded-pill">{{ $product->images->count() }}</span>
-                        </div>
-                        <div class="card-body">
-                            <!-- Existing Management -->
-                            <div class="row g-2 mb-3">
-                                @foreach($product->images as $gImg)
-                                    <div class="col-4 gallery-preview-item">
-                                        <img src="{{ $gImg->image_url }}" alt="Gallery" onclick="openImageModal('{{ $gImg->image_url }}')">
-                                        <button type="button" class="gallery-delete-btn" onclick="deleteExistingImage(this, {{ $gImg->id }})">
-                                            <i class="fas fa-trash-alt"></i>
-                                        </button>
+                                <div class="card-body pt-0">
+                                    <div class="row g-4">
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-bold text-muted uppercase">Base Price
+                                                ({{ $currentCurrency ?? '$' }}) *</label>
+                                            <div class="input-group">
+                                                <span
+                                                    class="input-group-text bg-light border-end-0">{{ $currentCurrency ?? '$' }}</span>
+                                                <input type="number" step="0.01" name="price"
+                                                    class="form-control py-2 ps-2 border-start-0 @error('price') is-invalid @enderror"
+                                                    value="{{ old('price', $product->price) }}" required>
+                                            </div>
+                                            @error('price') <div class="invalid-feedback d-block">{{ $message }}</div>
+                                            @enderror
+                                        </div>
+                                        <div class="col-md-6">
+                                            <label class="form-label small fw-bold text-muted uppercase">Promotional
+                                                Price</label>
+                                            <div class="input-group">
+                                                <span
+                                                    class="input-group-text bg-light border-end-0">{{ $currentCurrency ?? '$' }}</span>
+                                                <input type="number" step="0.01" name="discount_price"
+                                                    class="form-control py-2 ps-2 border-start-0"
+                                                    value="{{ old('discount_price', $product->discount_price) }}">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label small fw-bold text-muted uppercase">Stock Quantity
+                                                *</label>
+                                            <input type="number" name="stock"
+                                                class="form-control py-2 @error('stock') is-invalid @enderror"
+                                                value="{{ old('stock', $product->stock) }}" required>
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label class="form-label small fw-bold text-muted uppercase">Global SKU</label>
+                                            <input type="text" name="sku" class="form-control py-2"
+                                                value="{{ old('sku', $product->sku) }}" placeholder="Unique identifier">
+                                        </div>
+                                        <div class="col-md-4">
+                                            <label
+                                                class="form-label small fw-bold text-muted uppercase">Manufacturer</label>
+                                            <input type="text" name="brand" class="form-control py-2"
+                                                value="{{ old('brand', $product->brand) }}" placeholder="Brand name">
+                                        </div>
                                     </div>
-                                @endforeach
+                                </div>
                             </div>
 
-                            <label class="btn btn-outline-primary btn-sm w-100 border-dashed py-3 mb-2 h6 d-block">
-                                <i class="fas fa-plus-circle me-1"></i> Add More Images
-                                <input type="file" name="gallery_images[]" id="gallery_images" class="d-none" multiple accept="image/*">
-                            </label>
-                            <div id="gallery-preview-container" class="d-flex flex-wrap gap-2 mt-2"></div>
+                            <!-- SEO Section -->
+                            <div class="card shadow-sm border-0 rounded-4 mb-4 animate__animated animate__fadeInUp"
+                                style="animation-delay: 0.25s;">
+                                <div class="card-header bg-white py-3 border-bottom-0 border-top mt-2">
+                                    <h5 class="mb-0 fw-bold text-dark d-flex align-items-center">
+                                        <i class="fas fa-search-plus me-3 text-primary"></i>Marketing & SEO
+                                    </h5>
+                                </div>
+                                <div class="card-body pt-0">
+                                    <div class="mb-4">
+                                        <label class="form-label small fw-bold text-muted uppercase">Meta Title Tag</label>
+                                        <input type="text" name="meta_title" class="form-control py-2"
+                                            value="{{ old('meta_title', $product->meta_title) }}"
+                                            placeholder="Optimize for search engines">
+                                    </div>
+                                    <div class="mb-4">
+                                        <label class="form-label small fw-bold text-muted uppercase">Meta
+                                            Description</label>
+                                        <textarea name="meta_description" class="form-control" rows="2"
+                                            placeholder="Compelling summary for Google search results">{{ old('meta_description', $product->meta_description) }}</textarea>
+                                    </div>
+                                    <div class="mb-0">
+                                        <label class="form-label small fw-bold text-muted uppercase">Meta Keywords</label>
+                                        <div class="tags-input-container border rounded-3 p-2 bg-light"
+                                            id="keywords-container"
+                                            onclick="document.getElementById('keyword-input-visual').focus()">
+                                            <input type="text" class="tags-input-field" id="keyword-input-visual"
+                                                placeholder="Type key term and hit Enter">
+                                        </div>
+                                        <input type="hidden" name="meta_keywords" id="meta_keywords_hidden"
+                                            value="{{ old('meta_keywords', is_array($product->meta_keywords) ? implode(',', $product->meta_keywords) : $product->meta_keywords) }}">
+                                    </div>
+                                </div>
+                            </div>
                         </div>
-                    </div>
 
-                    <!-- Actions -->
-                    <div class="card shadow-sm border-0 sticky-top" style="top: 20px;">
-                        <div class="card-body p-4">
-                            <button type="submit" class="btn btn-primary btn-lg w-100 mb-3 shadow rounded-pill">Update Listing</button>
-                            <a href="{{ route('seller.products.index') }}" class="btn btn-outline-secondary w-100 rounded-pill">Cancel Changes</a>
-                            <hr>
-                            <div class="d-flex align-items-center justify-content-between">
-                                <span class="text-muted small">ID: #{{ $product->id }}</span>
-                                <span class="text-muted small">Published: {{ $product->created_at->format('M d, Y') }}</span>
+                        <div class="col-lg-4">
+                            <!-- Media Sidebar -->
+                            <div class="card shadow-sm border-0 rounded-4 mb-4 animate__animated animate__fadeInRight">
+                                <div class="card-header bg-white py-3 border-bottom-0">
+                                    <h5 class="mb-0 fw-bold text-dark">Primary Visual</h5>
+                                </div>
+                                <div class="card-body pt-0 text-center">
+                                    <div id="image-preview"
+                                        class="image-uploader-placeholder border rounded-4 d-flex align-items-center justify-content-center bg-light overflow-hidden shadow-inner"
+                                        style="min-height: 280px;">
+                                        @if($product->image)
+                                            @if($product->is_cover_video)
+                                                <video src="{{ $product->image }}" class="img-fluid rounded shadow-sm" style="max-height: 250px;" controls></video>
+                                            @else
+                                                <img src="{{ $product->image }}" class="img-fluid rounded shadow-sm" style="max-height: 250px;">
+                                            @endif
+                                        @else
+                                            <div class="text-center p-4">
+                                                <i class="fas fa-cloud-upload-alt fa-3x text-primary opacity-50 mb-3"></i>
+                                                <p class="text-muted small mb-0">Drag and drop or click to upload cover image
+                                                </p>
+                                            </div>
+                                        @endif
+                                    </div>
+                                    <label class="btn btn-primary w-100 rounded-pill mt-4 shadow-sm py-2">
+                                        <i class="fas fa-camera me-2"></i>Change Media
+                                        <input type="file" name="product_image" class="d-none" id="product_image"
+                                            accept="image/*,video/*">
+                                    </label>
+                                    <div class="text-muted small mt-2">Max: 200MB (Video) / 10MB (Image)</div>
+                                </div>
+                            </div>
+
+                            <div class="card shadow-sm border-0 rounded-4 mb-4 animate__animated animate__fadeInRight"
+                                style="animation-delay: 0.1s;">
+                                <div
+                                    class="card-header bg-white py-3 border-bottom-0 d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0 fw-bold text-dark">Image Gallery</h5>
+                                    <span class="badge bg-primary rounded-pill shadow-sm"
+                                        id="gallery-count">{{ $product->images->count() }}</span>
+                                </div>
+                                <div class="card-body pt-0">
+                                    <div class="row g-2 mb-3">
+                                        @foreach($product->images as $gImg)
+                                            <div class="col-4">
+                                                <div class="gallery-preview-item">
+                                                    @if($gImg->type === 'video')
+                                                        <video src="{{ $gImg->image_url }}" style="width:100%; height:100%; object-fit:cover;"></video>
+                                                    @else
+                                                        <img src="{{ $gImg->image_url }}" alt="Gallery"
+                                                            onclick="openImageModal('{{ $gImg->image_url }}')">
+                                                    @endif
+                                                    <button type="button" class="gallery-delete-btn"
+                                                        onclick="deleteExistingImage(this, {{ $gImg->id }})">
+                                                        <i class="fas fa-trash-alt"></i>
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+
+                                    <div
+                                        class="gallery-upload-zone border border-dashed rounded-4 p-4 text-center bg-light-subtle cursor-pointer mb-3">
+                                        <label class="w-100 cursor-pointer mb-0">
+                                            <i class="fas fa-images fa-2x text-muted opacity-50 mb-2"></i>
+                                            <div class="small fw-bold">Add More Media</div>
+                                            <input type="file" name="gallery_images[]" id="gallery_images" class="d-none"
+                                                multiple accept="image/*,video/*">
+                                        </label>
+                                    </div>
+                                    <div id="gallery-preview-container" class="d-grid gap-2"
+                                        style="grid-template-columns: repeat(3, 1fr);"></div>
+                                </div>
+                            </div>
+
+                            <!-- Additional Properties -->
+                            <div class="card shadow-sm border-0 rounded-4 mb-4 animate__animated animate__fadeInRight"
+                                style="animation-delay: 0.15s;">
+                                <div
+                                    class="card-header bg-white py-3 border-bottom-0 d-flex justify-content-between align-items-center">
+                                    <h5 class="mb-0 fw-bold text-dark">Technical Specs</h5>
+                                    <button type="button"
+                                        class="btn btn-link text-primary p-0 text-decoration-none fw-bold small"
+                                        onclick="addAttributeRow()">
+                                        <i class="fas fa-plus me-1"></i>ADD
+                                    </button>
+                                </div>
+                                <div class="card-body pt-0">
+                                    <div id="attributes-container" class="d-flex flex-column gap-2 mb-3">
+                                        @foreach($product->attributes as $idx => $attr)
+                                            <div
+                                                class="row g-2 mb-2 attribute-row shadow-sm border rounded-pill p-1 bg-light ps-3">
+                                                <div class="col-5">
+                                                    <input type="text" name="attributes[{{$idx}}][name]"
+                                                        class="form-control form-control-sm border-0 bg-transparent"
+                                                        value="{{ $attr->attr_name }}" placeholder="Label">
+                                                </div>
+                                                <div class="col-6">
+                                                    <input type="text" name="attributes[{{$idx}}][value]"
+                                                        class="form-control form-control-sm border-0 bg-transparent fw-bold"
+                                                        value="{{ $attr->attr_value }}" placeholder="Value">
+                                                </div>
+                                                <div class="col-1 text-center">
+                                                    <button type="button" class="btn btn-link text-danger p-1"
+                                                        onclick="removeRow(this)"><i class="fas fa-trash"></i></button>
+                                                </div>
+                                            </div>
+                                        @endforeach
+                                    </div>
+                                    <p class="text-muted small italic">Specify details like Material, Color, Dimensions,
+                                        etc.</p>
+                                </div>
+                            </div>
+
+                            <div class="card shadow rounded-4 sticky-top border-0 overflow-hidden" style="top: 2rem;">
+                                <div class="card-body p-4 bg-gradient-brand">
+                                    <button type="submit"
+                                        class="btn btn-primary btn-lg w-100 mb-3 shadow-lg rounded-pill fw-bold"
+                                        id="publishBtn">
+                                        Update Product
+                                    </button>
+                                    <div class="d-flex justify-content-between text-muted small px-2">
+                                        <span>Ref: #{{ $product->id }}</span>
+                                        <span>Since {{ $product->created_at->format('M Y') }}</span>
+                                    </div>
+                                </div>
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
         </form>
     </div>
 @endsection
@@ -543,15 +813,38 @@
             toggleProductType();
             initTagInput('keywords-container', 'keyword-input-visual', 'meta_keywords_hidden');
             initProductTags();
-            
+
             // Re-trigger category change for attributes
             if ($('#category_select').val()) {
                 loadCategoryAttributes($('#category_select').find(':selected').data('id'));
             }
 
             // Variants initialization
-            renderVariationTypes();
             const existingVariants = @json($product->variants);
+            if (existingVariants && existingVariants.length > 0) {
+                let detectedKeys = new Set();
+                let typesMap = new Map();
+
+                existingVariants.forEach(v => {
+                    if (v.color !== null && v.color !== undefined) { detectedKeys.add('Color'); typesMap.set('Color', 'color'); }
+                    if (v.size !== null && v.size !== undefined && v.size !== '') { detectedKeys.add('Size'); typesMap.set('Size', 'text'); }
+                    if (v.attributes && typeof v.attributes === 'object') {
+                        for (let key in v.attributes) {
+                            detectedKeys.add(key);
+                            typesMap.set(key, 'text');
+                        }
+                    }
+                });
+
+                if (detectedKeys.size > 0) {
+                    variationTypes = [];
+                    let tid = 1;
+                    detectedKeys.forEach(key => {
+                        variationTypes.push({ id: tid++, name: key, type: typesMap.get(key) });
+                    });
+                }
+            }
+            renderVariationTypes();
             existingVariants.forEach(v => addVariantRow(v));
         });
 
@@ -559,7 +852,12 @@
         document.getElementById('product_image').onchange = function (evt) {
             const [file] = evt.target.files;
             if (file) {
-                document.getElementById('image-preview').innerHTML = `<img src="${URL.createObjectURL(file)}" class="img-fluid rounded shadow-sm" style="max-height: 250px;">`;
+                const preview = document.getElementById('image-preview');
+                if (file.type.startsWith('video/')) {
+                    preview.innerHTML = `<video src="${URL.createObjectURL(file)}" class="img-fluid rounded shadow-sm" style="max-height: 250px;" controls></video>`;
+                } else {
+                    preview.innerHTML = `<img src="${URL.createObjectURL(file)}" class="img-fluid rounded shadow-sm" style="max-height: 250px;">`;
+                }
             }
         }
 
@@ -578,17 +876,17 @@
                 const row = document.createElement('div');
                 row.className = 'd-flex gap-2 mb-2 align-items-center bg-white rounded p-2 border';
                 row.innerHTML = `
-                    <input type="text" class="form-control form-control-sm border-0" value="${v.name}" 
-                           onchange="updateVariationType(${index}, 'name', this.value)" placeholder="Attr Name">
-                    <select class="form-select form-select-sm border-0 bg-light" style="width: 120px;" 
-                            onchange="updateVariationType(${index}, 'type', this.value)">
-                        <option value="text" ${v.type === 'text' ? 'selected' : ''}>Text</option>
-                        <option value="color" ${v.type === 'color' ? 'selected' : ''}>Color</option>
-                    </select>
-                    <button type="button" class="btn btn-outline-danger btn-sm border-0" onclick="removeVariationType(${index})">
-                        <i class="fas fa-trash-alt"></i>
-                    </button>
-                `;
+                                                <input type="text" class="form-control form-control-sm border-0" value="${v.name}" 
+                                                       onchange="updateVariationType(${index}, 'name', this.value)" placeholder="Attr Name">
+                                                <select class="form-select form-select-sm border-0 bg-light" style="width: 120px;" 
+                                                        onchange="updateVariationType(${index}, 'type', this.value)">
+                                                    <option value="text" ${v.type === 'text' ? 'selected' : ''}>Text</option>
+                                                    <option value="color" ${v.type === 'color' ? 'selected' : ''}>Color</option>
+                                                </select>
+                                                <button type="button" class="btn btn-outline-danger btn-sm border-0" onclick="removeVariationType(${index})">
+                                                    <i class="fas fa-trash-alt"></i>
+                                                </button>
+                                            `;
                 container.appendChild(row);
             });
             renderVariantTableHead();
@@ -620,10 +918,10 @@
 
         function addVariantRow(data = null) {
             const container = document.getElementById('variants-container');
-            if(!container) return;
+            if (!container) return;
             const row = document.createElement('tr');
             row.className = 'variant-row';
-            
+
             let idx = variantIndex;
             let nameVal = data ? data.name : '';
             let priceVal = data ? data.price : '';
@@ -632,48 +930,48 @@
             let imgVal = data ? data.image : '';
 
             let cells = `<td>
-                <input type="text" name="variants[${idx}][name]" class="form-control form-control-sm border-0 shadow-none bg-transparent" value="${nameVal}" placeholder="Red-XL">
-                ${idVal ? `<input type="hidden" name="variants[${idx}][id]" value="${idVal}">` : ''}
-            </td>`;
-            
+                                            <input type="text" name="variants[${idx}][name]" class="form-control form-control-sm border-0 shadow-none bg-transparent" value="${nameVal}" placeholder="Red-XL">
+                                            ${idVal ? `<input type="hidden" name="variants[${idx}][id]" value="${idVal}">` : ''}
+                                        </td>`;
+
             variationTypes.forEach(v => {
                 let inputHtml = '';
                 let lowerName = (v.name || '').toLowerCase();
                 let fieldName = `variants[${idx}][attributes][${v.name || 'attr'}]`;
                 let val = '';
-                
-                if(data) {
-                    if(lowerName === 'color') { val = data.color; fieldName = `variants[${idx}][color]`; }
-                    else if(lowerName === 'size') { val = data.size; fieldName = `variants[${idx}][size]`; }
-                    else if(data.attributes && data.attributes[v.name]) { val = data.attributes[v.name]; }
+
+                if (data) {
+                    if (lowerName === 'color') { val = data.color; fieldName = `variants[${idx}][color]`; }
+                    else if (lowerName === 'size') { val = data.size; fieldName = `variants[${idx}][size]`; }
+                    else if (data.attributes && data.attributes[v.name]) { val = data.attributes[v.name]; }
                 } else {
-                    if(lowerName === 'color') fieldName = `variants[${idx}][color]`;
-                    else if(lowerName === 'size') fieldName = `variants[${idx}][size]`;
+                    if (lowerName === 'color') fieldName = `variants[${idx}][color]`;
+                    else if (lowerName === 'size') fieldName = `variants[${idx}][size]`;
                 }
 
-                if(v.type === 'color') {
+                if (v.type === 'color') {
                     inputHtml = `<input type="color" name="${fieldName}" class="form-control form-control-color w-100 shadow-sm border-0" value="${val || '#000000'}" style="height:31px; padding:2px;">`;
                 } else {
                     inputHtml = `<input type="text" name="${fieldName}" class="form-control form-control-sm border-0 bg-transparent" value="${val || ''}">`;
                 }
                 cells += `<td>${inputHtml}</td>`;
             });
-            
+
             cells += `
-                <td><input type="number" step="0.01" name="variants[${idx}][price]" class="form-control form-control-sm border-0 bg-transparent text-primary fw-bold" value="${priceVal}"></td>
-                <td><input type="number" name="variants[${idx}][stock]" class="form-control form-control-sm border-0 bg-transparent" value="${stockVal}"></td>
-                <td class="text-center">
-                    <label class="btn btn-light btn-sm border p-1" style="width:35px; height:35px;">
-                        <i class="fas fa-camera small"></i>
-                        <input type="file" name="variants[${idx}][image]" class="d-none">
-                    </label>
-                    ${imgVal ? `<img src="${imgVal}" class="rounded ms-1 border" width="30" height="30" style="object-fit:cover;">
-                               <input type="hidden" name="variants[${idx}][existing_image]" value="${imgVal}">` : ''}
-                </td>
-                <td class="text-center">
-                    <button type="button" class="btn btn-link text-danger p-0 shadow-none" onclick="removeRow(this)"><i class="fas fa-trash"></i></button>
-                </td>
-            `;
+                                            <td><input type="number" step="0.01" name="variants[${idx}][price]" class="form-control form-control-sm border-0 bg-transparent text-primary fw-bold" value="${priceVal}"></td>
+                                            <td><input type="number" name="variants[${idx}][stock]" class="form-control form-control-sm border-0 bg-transparent" value="${stockVal}"></td>
+                                            <td class="text-center">
+                                                <label class="btn btn-light btn-sm border p-1" style="width:35px; height:35px;">
+                                                    <i class="fas fa-camera small"></i>
+                                                    <input type="file" name="variants[${idx}][image]" class="d-none">
+                                                </label>
+                                                ${imgVal ? `<img src="${imgVal}" class="rounded ms-1 border" width="30" height="30" style="object-fit:cover;">
+                                                           <input type="hidden" name="variants[${idx}][existing_image]" value="${imgVal}">` : ''}
+                                            </td>
+                                            <td class="text-center">
+                                                <button type="button" class="btn btn-link text-danger p-0 shadow-none" onclick="removeRow(this)"><i class="fas fa-trash"></i></button>
+                                            </td>
+                                        `;
             row.innerHTML = cells;
             container.appendChild(row);
             variantIndex++;
@@ -691,23 +989,27 @@
             const bund = document.getElementById('bundle-options');
             const subscription = document.getElementById('subscription-options');
             const vari = document.getElementById('variable-options');
+            const external = document.getElementById('external-options');
+            const book = document.getElementById('book-options');
             const prInv = document.getElementById('pricing_inventory_card');
 
-            if(phys) phys.style.display = (['simple', 'bundle', 'variable'].includes(type)) ? 'block' : 'none';
-            if(digi) digi.style.display = (type === 'digital') ? 'block' : 'none';
-            if(bund) bund.style.display = (type === 'bundle') ? 'block' : 'none';
-            if(subscription) subscription.style.display = (type === 'subscription') ? 'block' : 'none';
+            if (phys) phys.style.display = (['simple', 'bundle', 'variable', 'book'].includes(type)) ? 'block' : 'none';
+            if (digi) digi.style.display = (type === 'digital' || type === 'book') ? 'block' : 'none';
+            if (bund) bund.style.display = (type === 'bundle') ? 'block' : 'none';
+            if (subscription) subscription.style.display = (type === 'subscription') ? 'block' : 'none';
+            if (external) external.style.display = (type === 'external') ? 'block' : 'none';
+            if (book) book.style.display = (type === 'book') ? 'block' : 'none';
 
             if (type === 'variable') {
-                if(vari) vari.style.display = 'block';
-                if(prInv) prInv.style.display = 'none';
-                if(priceReq) priceReq.required = false;
-                if(stockReq) stockReq.required = false;
+                if (vari) vari.style.display = 'block';
+                if (prInv) prInv.style.display = 'none';
+                if (priceReq) priceReq.required = false;
+                if (stockReq) stockReq.required = false;
             } else {
-                if(vari) vari.style.display = 'none';
-                if(prInv) prInv.style.display = 'block';
-                if(priceReq) priceReq.required = true;
-                if(stockReq) stockReq.required = true;
+                if (vari) vari.style.display = 'none';
+                if (prInv) prInv.style.display = 'block';
+                if (priceReq) priceReq.required = true;
+                if (stockReq) stockReq.required = true;
             }
         }
 
@@ -716,32 +1018,32 @@
             const container = document.getElementById('digital-assets-container');
             const row = document.createElement('tr');
             row.id = `asset-row-${assetIndex}`;
-            
+
             row.innerHTML = `
-                <td>
-                    <select name="digital_assets[${assetIndex}][type]" class="form-select form-select-sm" onchange="toggleAssetInput(${assetIndex}, this.value)">
-                        <option value="download">Downloadable File</option>
-                        <option value="stream">Streamable Media</option>
-                        <option value="link">External Link / URL</option>
-                    </select>
-                </td>
-                <td>
-                    <div id="asset-file-${assetIndex}">
-                        <input type="file" name="digital_assets[${assetIndex}][file]" class="form-control form-control-sm">
-                    </div>
-                    <div id="asset-link-${assetIndex}" style="display: none;">
-                        <input type="url" name="digital_assets[${assetIndex}][link]" class="form-control form-control-sm" placeholder="https://...">
-                    </div>
-                </td>
-                <td>
-                    <input type="number" name="digital_assets[${assetIndex}][limit]" class="form-control form-control-sm" placeholder="Unlimited">
-                </td>
-                <td class="text-center">
-                    <button type="button" class="btn btn-link text-danger p-0" onclick="removeAssetRow(${assetIndex})">
-                        <i class="fas fa-trash"></i>
-                    </button>
-                </td>
-            `;
+                                            <td>
+                                                <select name="digital_assets[${assetIndex}][type]" class="form-select form-select-sm" onchange="toggleAssetInput(${assetIndex}, this.value)">
+                                                    <option value="download">Downloadable File</option>
+                                                    <option value="stream">Streamable Media</option>
+                                                    <option value="link">External Link / URL</option>
+                                                </select>
+                                            </td>
+                                            <td>
+                                                <div id="asset-file-${assetIndex}">
+                                                    <input type="file" name="digital_assets[${assetIndex}][file]" class="form-control form-control-sm">
+                                                </div>
+                                                <div id="asset-link-${assetIndex}" style="display: none;">
+                                                    <input type="url" name="digital_assets[${assetIndex}][link]" class="form-control form-control-sm" placeholder="https://...">
+                                                </div>
+                                            </td>
+                                            <td>
+                                                <input type="number" name="digital_assets[${assetIndex}][limit]" class="form-control form-control-sm" placeholder="Unlimited">
+                                            </td>
+                                            <td class="text-center">
+                                                <button type="button" class="btn btn-link text-danger p-0" onclick="removeAssetRow(${assetIndex})">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </td>
+                                        `;
             container.appendChild(row);
             assetIndex++;
         }
@@ -750,11 +1052,11 @@
             const fileDiv = document.getElementById(`asset-file-${index}`);
             const linkDiv = document.getElementById(`asset-link-${index}`);
             if (value === 'link') {
-                if(fileDiv) fileDiv.style.display = 'none';
-                if(linkDiv) linkDiv.style.display = 'block';
+                if (fileDiv) fileDiv.style.display = 'none';
+                if (linkDiv) linkDiv.style.display = 'block';
             } else {
-                if(fileDiv) fileDiv.style.display = 'block';
-                if(linkDiv) linkDiv.style.display = 'none';
+                if (fileDiv) fileDiv.style.display = 'block';
+                if (linkDiv) linkDiv.style.display = 'none';
             }
         }
 
@@ -793,7 +1095,7 @@
             });
         }
 
-        $('#category_select').change(function() {
+        $('#category_select').change(function () {
             loadCategoryAttributes($(this).find(':selected').data('id'));
         });
 
@@ -804,12 +1106,12 @@
             const div = document.createElement('div');
             div.className = 'row g-2 mb-2 attribute-row bg-light rounded-3 p-2';
             div.innerHTML = `
-                <div class="col-md-5"><input type="text" name="attributes[${manualAttrIdx}][name]" class="form-control form-control-sm border-0 bg-transparent" placeholder="Name"></div>
-                <div class="col-md-6"><input type="text" name="attributes[${manualAttrIdx}][value]" class="form-control form-control-sm border-0 bg-transparent fw-medium" placeholder="Value"></div>
-                <div class="col-md-1 d-flex align-items-center justify-content-center">
-                    <button type="button" class="btn btn-link text-danger p-0 shadow-none" onclick="removeRow(this)"><i class="fas fa-trash-alt"></i></button>
-                </div>
-            `;
+                                            <div class="col-md-5"><input type="text" name="attributes[${manualAttrIdx}][name]" class="form-control form-control-sm border-0 bg-transparent" placeholder="Name"></div>
+                                            <div class="col-md-6"><input type="text" name="attributes[${manualAttrIdx}][value]" class="form-control form-control-sm border-0 bg-transparent fw-medium" placeholder="Value"></div>
+                                            <div class="col-md-1 d-flex align-items-center justify-content-center">
+                                                <button type="button" class="btn btn-link text-danger p-0 shadow-none" onclick="removeRow(this)"><i class="fas fa-trash-alt"></i></button>
+                                            </div>
+                                        `;
             container.appendChild(div);
             manualAttrIdx++;
         }
@@ -823,7 +1125,7 @@
         const galleryPreview = document.getElementById('gallery-preview-container');
         let galleryFiles = new DataTransfer();
 
-        if(galleryInput) {
+        if (galleryInput) {
             galleryInput.addEventListener('change', function (e) {
                 const newFiles = Array.from(e.target.files);
                 newFiles.forEach(file => { galleryFiles.items.add(file); });
@@ -833,17 +1135,24 @@
         }
 
         function updateGalleryPreview() {
-            if(!galleryPreview) return;
+            if (!galleryPreview) return;
             galleryPreview.innerHTML = '';
             Array.from(galleryFiles.files).forEach((file, index) => {
-                const reader = new FileReader();
-                reader.onload = function (e) {
-                    const div = document.createElement('div');
-                    div.className = 'gallery-preview-item staged';
-                    div.innerHTML = `<img src="${e.target.result}"><button type="button" class="gallery-delete-btn" onclick="removeStagedImage(${index})"><i class="fas fa-times"></i></button>`;
-                    galleryPreview.appendChild(div);
+                const div = document.createElement('div');
+                div.className = 'gallery-preview-item staged';
+                
+                if (file.type.startsWith('video/')) {
+                    div.innerHTML = `<video src="${URL.createObjectURL(file)}" style="width:100%; height:100%; object-fit:cover;"></video>
+                                    <button type="button" class="gallery-delete-btn" onclick="removeStagedImage(${index})"><i class="fas fa-times"></i></button>`;
+                } else {
+                    const reader = new FileReader();
+                    reader.onload = function (e) {
+                        div.innerHTML = `<img src="${e.target.result}" style="width:100%; height:100%; object-fit:cover;">
+                                        <button type="button" class="gallery-delete-btn" onclick="removeStagedImage(${index})"><i class="fas fa-times"></i></button>`;
+                    }
+                    reader.readAsDataURL(file);
                 }
-                reader.readAsDataURL(file);
+                galleryPreview.appendChild(div);
             });
         }
 
@@ -861,7 +1170,7 @@
                 method: 'POST',
                 headers: { 'X-CSRF-TOKEN': '{{ csrf_token() }}' }
             }).then(response => {
-                if(response.ok) {
+                if (response.ok) {
                     btn.closest('.gallery-preview-item').classList.add('fade-out');
                     setTimeout(() => btn.closest('.gallery-preview-item').remove(), 300);
                 } else {
@@ -871,18 +1180,99 @@
         }
 
         function openImageModal(src) {
-             const html = `
-                <div class="modal fade" id="imagePop" tabindex="-1">
-                    <div class="modal-dialog modal-dialog-centered modal-lg">
-                        <div class="modal-content border-0 bg-transparent">
-                            <div class="modal-body p-0 text-center"><img src="${src}" class="img-fluid rounded shadow-lg"></div>
-                        </div>
-                    </div>
-                </div>`;
+            const html = `
+                                            <div class="modal fade" id="imagePop" tabindex="-1">
+                                                <div class="modal-dialog modal-dialog-centered modal-lg">
+                                                    <div class="modal-content border-0 bg-transparent">
+                                                        <div class="modal-body p-0 text-center"><img src="${src}" class="img-fluid rounded shadow-lg"></div>
+                                                    </div>
+                                                </div>
+                                            </div>`;
             $('#imagePop').remove();
             $('body').append(html);
             $('#imagePop').modal('show');
         }
+
+        let pricingInx = 0;
+        function addBookPricingRow(data = {}) {
+            const container = document.getElementById('book-pricing-container');
+            if (!container) return;
+            const card = document.createElement('div');
+            card.className = 'pricing-row-card p-3 mb-3 border rounded-4 bg-white shadow-sm';
+            card.innerHTML = `
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="small fw-bold text-muted mb-1">Format Title</label>
+                        <input type="text" name="book_pricing[${pricingInx}][format]" class="form-control form-control-sm" placeholder="Kindle Edition" value="${data.format || ''}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="small fw-bold text-muted mb-1">Price ($)</label>
+                        <input type="number" name="book_pricing[${pricingInx}][price]" class="form-control form-control-sm fw-bold" placeholder="0.00" step="0.01" value="${data.price || ''}">
+                    </div>
+                    <div class="col-md-5">
+                        <label class="small fw-bold text-muted mb-1">Note / Tagline</label>
+                        <input type="text" name="book_pricing[${pricingInx}][note]" class="form-control form-control-sm" placeholder="Available instantly" value="${data.note || ''}">
+                    </div>
+                    <div class="col-md-1 d-flex align-items-end justify-content-center">
+                        <button type="button" class="btn btn-sm btn-outline-danger border-0" onclick="this.closest('.pricing-row-card').remove()">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="small fw-bold text-muted mb-1">Buy Box Title</label>
+                        <input type="text" name="book_pricing[${pricingInx}][title]" class="form-control form-control-sm" placeholder="e.g. Buy The Art of Agentic Coding" value="${data.title || ''}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="small fw-bold text-muted mb-1">Buy Box Description</label>
+                        <input type="text" name="book_pricing[${pricingInx}][description]" class="form-control form-control-sm" placeholder="e.g. Master the future of software engineering" value="${data.description || ''}">
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <label class="small fw-bold text-muted mb-1">Asset Type</label>
+                        <select name="book_pricing[${pricingInx}][type]" class="form-select form-select-sm" onchange="toggleAssetInput(${pricingInx}, this.value)">
+                            <option value="file" ${data.type === 'file' || !data.type ? 'selected' : ''}>Upload File</option>
+                            <option value="link" ${data.type === 'link' ? 'selected' : ''}>URL / Link</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-9" id="asset-container-${pricingInx}">
+                        <div class="asset-input-file" style="display: ${data.type === 'link' ? 'none' : 'block'}">
+                            <label class="small fw-bold text-muted mb-1">Upload Asset (PDF, MP3, MP4, etc.)</label>
+                            <input type="file" name="book_pricing_files[${pricingInx}]" class="form-control form-control-sm">
+                            ${data.file_url ? `<div class="mt-1 small"><a href="${data.file_url}" target="_blank" class="text-primary fw-bold text-decoration-none"><i class="fas fa-external-link-alt me-1"></i> Current: ${data.file_name || 'View File'}</a></div>` : ''}
+                            <input type="hidden" name="book_pricing[${pricingInx}][file_url]" value="${data.file_url || ''}">
+                            <input type="hidden" name="book_pricing[${pricingInx}][file_name]" value="${data.file_name || ''}">
+                        </div>
+                        <div class="asset-input-link" style="display: ${data.type === 'link' ? 'block' : 'none'}">
+                            <label class="small fw-bold text-muted mb-1">Asset URL / External Link</label>
+                            <input type="url" name="book_pricing[${pricingInx}][link]" class="form-control form-control-sm" placeholder="https://example.com/file" value="${data.link || ''}">
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(card);
+            pricingInx++;
+        }
+
+        function toggleAssetInput(inx, value) {
+            const container = document.getElementById(`asset-container-${inx}`);
+            const fileInput = container.querySelector('.asset-input-file');
+            const linkInput = container.querySelector('.asset-input-link');
+            if (value === 'link') {
+                fileInput.style.display = 'none';
+                linkInput.style.display = 'block';
+            } else {
+                fileInput.style.display = 'block';
+                linkInput.style.display = 'none';
+            }
+        }
+
+        @if($product->book_pricing)
+            @foreach($product->book_pricing as $pricing)
+                addBookPricingRow(@json($pricing));
+            @endforeach
+        @endif
 
         // --- SEO Tag Logic ---
         function initTagInput(containerId, visualInputId, hiddenInputId) {
@@ -890,7 +1280,7 @@
             const visualInput = document.getElementById(visualInputId);
             const hiddenInput = document.getElementById(hiddenInputId);
             if (!container || !visualInput || !hiddenInput) return;
-            
+
             let tags = hiddenInput.value ? hiddenInput.value.split(',').map(t => t.trim()).filter(t => t) : [];
             const render = () => {
                 container.querySelectorAll('.tag-pill').forEach(el => el.remove());
@@ -903,7 +1293,7 @@
             };
             window.removeTag = (idx) => { tags.splice(idx, 1); update(); };
             const update = () => { hiddenInput.value = tags.join(','); render(); };
-            
+
             visualInput.addEventListener('keydown', (e) => {
                 if ((e.key === 'Enter' || e.key === ',') && visualInput.value.trim()) {
                     e.preventDefault();
@@ -977,7 +1367,7 @@
             function addTag(name) {
                 name = name.trim();
                 if (!name || tags.includes(name)) { input.value = ''; dropdown.style.display = 'none'; return; }
-                
+
                 fetch('{{ route("seller.product-tags.store") }}', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json', 'X-CSRF-TOKEN': '{{ csrf_token() }}' },

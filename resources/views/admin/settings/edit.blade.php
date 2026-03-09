@@ -33,13 +33,12 @@
                             <div class="col-md-6">
                                 <label class="form-label">Site Logo</label>
                                 @if($settings->logo)
-                                    <div class="mb-2">
+                                    <div class="mb-2 logo-preview-container">
                                         <img src="{{ asset('storage/' . $settings->logo) }}" alt="Current Logo"
-                                            style="max-height: 80px; border: 1px solid #dee2e6; border-radius: 8px; padding: 8px; background: white;">
+                                            class="img-thumbnail" style="max-height: 80px; padding: 8px; background: white;">
 
-                                        <button type="button" class="btn btn-sm btn-outline-danger ms-2"
-                                            onclick="event.preventDefault(); removeLogo();">
-                                            <i class="fas fa-trash"></i> Remove Logo
+                                        <button type="button" class="btn btn-sm btn-danger ms-2" onclick="confirmRemoveLogo()">
+                                            <i class="fas fa-trash me-1"></i> Remove
                                         </button>
                                     </div>
                                 @else
@@ -313,15 +312,20 @@
 @push('admin-scripts')
     <script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.6.1/cropper.min.js"></script>
     <script>
-        function removeLogo() {
-            if (confirm('Are you sure you want to remove the logo?')) {
-                var form = document.getElementById('removeLogoForm');
-                if (form) {
-                    form.submit();
-                } else {
-                    alert('Error: Could not find the form to remove logo.');
+        function confirmRemoveLogo() {
+            Swal.fire({
+                title: 'Are you sure?',
+                text: "You are about to remove the site logo.",
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#d33',
+                cancelButtonColor: '#3085d6',
+                confirmButtonText: 'Yes, remove it!'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    document.getElementById('removeLogoForm').submit();
                 }
-            }
+            });
         }
 
         document.addEventListener('DOMContentLoaded', function () {

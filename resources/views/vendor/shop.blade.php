@@ -400,6 +400,8 @@
                                   $imageUrl = $p->main_image;
                                 } elseif ($p->image && !str_starts_with($p->image, 'http')) {
                                   $imageUrl = asset('storage/' . $p->image);
+                                } else if (!$p->image) {
+                                  $imageUrl = 'https://motobros.com/wp-content/uploads/2024/09/no-image.jpeg';
                                 }
                                 $href = route('product.show', $p->slug ?? $p->id);
                                 $discountPercent = 0;
@@ -412,7 +414,7 @@
                                     <div class="product-card-large">
                                         <div class="product-image">
                                           <img src="{{ $imageUrl }}" alt="{{ $p->name }}"
-                                            onerror="this.src='https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&h=600&fit=crop'">
+                                            onerror="this.src='https://motobros.com/wp-content/uploads/2024/09/no-image.jpeg'">
                                           <div class="product-overlay">
                                             <button class="overlay-btn" onclick="openQuickView({{ $p->id }})">Quick View</button>
                                           </div>

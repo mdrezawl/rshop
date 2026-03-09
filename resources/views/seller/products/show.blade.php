@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="container-fluid py-4">
-        <div class="d-flex justify-content-between align-items-center mb-4">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
             <div>
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb mb-0">
@@ -13,15 +13,16 @@
                         <li class="breadcrumb-item active">{{ Str::limit($product->name, 30) }}</li>
                     </ol>
                 </nav>
-                <h3 class="fw-bold mb-0">Product Details</h3>
+                <h3 class="fw-bold mb-0 mt-2">Product Details</h3>
             </div>
-            <div class="d-flex gap-2">
-                <a href="{{ route('seller.products.edit', $product->id) }}" class="btn btn-primary shadow-sm">
-                    <i class="fas fa-edit me-1"></i> Edit Product
+            <div class="d-flex flex-wrap gap-2">
+                <a href="{{ route('seller.products.edit', $product->id) }}"
+                    class="btn btn-primary shadow-sm d-flex align-items-center">
+                    <i class="fas fa-edit me-2"></i> Edit Product
                 </a>
                 <a href="{{ route('product.show', $product->slug) }}" target="_blank"
-                    class="btn btn-outline-primary shadow-sm">
-                    <i class="fas fa-external-link-alt me-1"></i> View on Site
+                    class="btn btn-outline-primary shadow-sm d-flex align-items-center">
+                    <i class="fas fa-external-link-alt me-2"></i> View on Site
                 </a>
             </div>
         </div>
@@ -133,7 +134,8 @@
                                                     {{ $variant->size }}
                                                 </td>
                                                 <td class="fw-bold text-primary">
-                                                    {{ $currentCurrency ?? '$' }}{{ number_format($variant->price, 2) }}</td>
+                                                    {{ $currentCurrency ?? '$' }}{{ number_format($variant->price, 2) }}
+                                                </td>
                                                 <td>
                                                     <span
                                                         class="badge {{ $variant->stock <= 2 ? 'bg-danger' : 'bg-light text-dark' }} border">

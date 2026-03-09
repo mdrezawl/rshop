@@ -76,6 +76,22 @@
                             </div>
                         </div>
 
+                        <hr>
+
+                        <h6 class="text-danger mb-3">📢 Global Announcement Bar</h6>
+                        <div class="mb-3">
+                            <label class="form-label">Announcement Text (Visible at the very top of the site)</label>
+                            <input type="text" name="announcement_text" class="form-control"
+                                value="{{ $content['announcement_text'] ?? '' }}"
+                                placeholder="Example: 🔥 FLASH SALE! Use code SAVE20 for 20% off all orders!">
+                        </div>
+
+                        <div class="mb-4">
+                            <label class="form-label">Announcement Link (Learn More URL)</label>
+                            <input type="text" name="announcement_url" class="form-control"
+                                value="{{ $content['announcement_url'] ?? '#' }}" placeholder="https://...">
+                        </div>
+
                         <div class="d-flex justify-content-end">
                             <button type="submit" class="btn btn-primary px-4">
                                 <i class="fas fa-save me-2"></i>Save Changes

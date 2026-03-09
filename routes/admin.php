@@ -159,6 +159,9 @@ Route::middleware(['auth:admin', 'admin'])->group(function () {
         Route::get('settings/contact', [App\Http\Controllers\Admin\SettingsController::class, 'contactSettings'])->name('settings.contact');
         Route::put('settings/contact', [App\Http\Controllers\Admin\SettingsController::class, 'updateContactSettings'])->name('settings.contact.update');
         Route::post('settings/logo/remove', [App\Http\Controllers\Admin\SettingsController::class, 'removeLogo'])->name('settings.remove-logo');
+
+        // Pages
+        Route::resource('pages', App\Http\Controllers\Admin\PageController::class);
     });
 
     // Media

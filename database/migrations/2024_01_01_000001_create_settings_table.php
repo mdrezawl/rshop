@@ -4,15 +4,14 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-return new class extends Migration
-{
+return new class extends Migration {
     public function up()
     {
         Schema::create('settings', function (Blueprint $table) {
             $table->id();
             $table->string('facebook_pixel_id')->nullable();
             $table->text('home_page_content')->nullable();
-            $table->string('company_name')->default('Gadexbd');
+            $table->string('company_name')->default('rubbyanbd');
             $table->string('email')->default('gadgetexpress.onlineshop@gmail.com');
             $table->string('phone')->default('+31684328575');
             $table->string('facebook_url')->default('https://www.facebook.com/gadgetexpress07');
@@ -29,7 +28,7 @@ return new class extends Migration
         // Insert default settings
         DB::table('settings')->insert([
             'id' => 1,
-            'company_name' => 'Gadexbd',
+            'company_name' => 'rubbyanbd',
             'email' => 'gadgetexpress.onlineshop@gmail.com',
             'phone' => '+31684328575',
             'facebook_url' => 'https://www.facebook.com/gadgetexpress07',

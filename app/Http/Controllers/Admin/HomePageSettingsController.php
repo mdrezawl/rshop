@@ -27,6 +27,8 @@ class HomePageSettingsController extends Controller
             'top_link_2_url' => 'nullable|string|max:255',
             'top_link_3_text' => 'nullable|string|max:255',
             'top_link_3_url' => 'nullable|string|max:255',
+            'announcement_text' => 'nullable|string|max:255',
+            'announcement_url' => 'nullable|string|max:255',
         ]);
 
         $settings = Setting::getInstance();
@@ -41,6 +43,8 @@ class HomePageSettingsController extends Controller
             'top_link_2_url',
             'top_link_3_text',
             'top_link_3_url',
+            'announcement_text',
+            'announcement_url'
         ]));
 
         $settings->update(['home_page_content' => $newContent]);

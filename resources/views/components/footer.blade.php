@@ -33,9 +33,9 @@
                         @endforeach
                     @else
                         <!-- Defaults if empty -->
-                        <li><a href="#">Help Center</a></li>
-                        <li><a href="#">Track Order</a></li>
-                        <li><a href="#">Returns & Refunds</a></li>
+                        <li><a href="{{ route('help-center') }}">Customer Service</a></li>
+                        <li><a href="{{ route('track-order') }}">Track Order</a></li>
+                        <li><a href="{{ route('help-center.category', 'returns') }}">Returns & Refunds</a></li>
                         <li><a href="{{ route('contact') }}">Contact Us</a></li>
                     @endif
                 </ul>
@@ -51,8 +51,8 @@
                         @endforeach
                     @else
                         <!-- Defaults if empty -->
-                        <li><a href="{{ route('about') }}">About Us</a></li>
-                        <li><a href="{{ route('seller.register') }}">🏪 Sell on Rubbyn</a></li>
+                        <li><a href="{{ route('page.show', 'about') }}">About Us</a></li>
+                        <li><a href="{{ route('seller.login') }}">🏪 Sell on Rubbyn</a></li>
                         <li>
                             @if(auth('seller')->check())
                                 <a href="{{ route('seller.dashboard') }}">Seller Dashboard</a>
@@ -66,6 +66,7 @@
                                 💰 Affiliate Program
                             </a>
                         </li>
+                        <li><a href="{{ route('page.show', 'advertise') }}">📢 Advertise with Us</a></li>
                     @endif
                 </ul>
             </div>
@@ -109,9 +110,11 @@
 
             </p>
             <div class="footer-legal">
-                <a href="{{ route('privacy-policy') }}">Privacy Policy</a>
-                <a href="{{ route('terms-of-service') }}">Terms of Service</a>
-                <a href="{{ route('cookie-policy') }}">Cookie Policy</a>
+                <a href="{{ route('help-center') }}">Help Center</a>
+                <a href="{{ route('page.show', 'privacy-policy') }}">Privacy Policy</a>
+                <a href="{{ route('page.show', 'terms-of-service') }}">Terms of Service</a>
+                <a href="{{ route('page.show', 'cookie-policy') }}">Cookie Policy</a>
+                <a href="{{ route('page.show', 'advertise') }}">Advertise</a>
             </div>
         </div>
     </div>
@@ -126,16 +129,16 @@
         </svg>
         <span>Home</span>
     </a>
-    <a href="{{ route('cart.index') }}" class="mobile-nav-item {{ request()->routeIs('cart.index') ? 'active' : '' }}">
+    <a href="{{ route('compare.index') }}"
+        class="mobile-nav-item {{ request()->routeIs('compare.index') ? 'active' : '' }}">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="9" cy="21" r="1"></circle>
-            <circle cx="20" cy="21" r="1"></circle>
-            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path>
+            <polyline points="16 3 21 3 21 8 16 8"></polyline>
+            <line x1="4" y1="20" x2="21" y2="3"></line>
+            <polyline points="21 16 21 21 16 21"></polyline>
+            <line x1="15" y1="15" x2="21" y2="21"></line>
+            <line x1="4" y1="4" x2="9" y2="9"></line>
         </svg>
-        <span>Cart</span>
-        @if(isset($sharedCartCount) && $sharedCartCount > 0)
-            <span class="mobile-nav-badge">{{ $sharedCartCount }}</span>
-        @endif
+        <span>Compare</span>
     </a>
     <a href="{{ route('wishlist.index') }}"
         class="mobile-nav-item {{ request()->routeIs('wishlist.index') ? 'active' : '' }}">

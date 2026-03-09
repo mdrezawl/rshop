@@ -185,6 +185,16 @@ class ProductController extends Controller
             // Check if product is variable
             $isVariable = $product->product_type === 'variable' && $product->variants->isNotEmpty();
 
+            $bookFormats = collect();
+            if ($product->product_type === 'book') {
+                $baseName = trim(preg_split('/[-–]/', $product->name)[0]);
+                if (!empty($baseName)) {
+                    $bookFormats = Product::where('product_type', 'book')
+                        ->where('name', 'like', $baseName . '%')
+                        ->get();
+                }
+            }
+
             // Get related products
             $category = $product->categories->first();
             $relatedProducts = collect();
@@ -201,14 +211,19 @@ class ProductController extends Controller
             }
 
             // Prepare view variables
-            $mainImage = $product->main_image;
-            if (strpos($mainImage, 'http') === false) {
+            $mainImage = $product->image;
+            if ($mainImage && strpos($mainImage, 'http') === false) {
                 $mainImage = asset('uploads/' . $mainImage);
             }
 
-            $images = $product->images->pluck('image_url');
+            $images = $product->images;
             if ($images->isEmpty() && $product->image) {
-                $images = collect([$product->image]);
+                $images = collect([
+                    (object)[
+                        'image_url' => $product->image,
+                        'type' => $product->is_cover_video ? 'video' : 'image'
+                    ]
+                ]);
             }
 
             $sku = $product->sku;
@@ -296,12 +311,14 @@ class ProductController extends Controller
             $ratingAvg = 0;
             $ratingCount = 0;
             $canReview = false;
+            $bookFormats = collect();
         }
 
         return view('product', compact(
             'product',
             'category',
             'isVariable',
+            'bookFormats',
             'mainImage',
             'images',
             'sku',
@@ -552,7 +569,12 @@ class ProductController extends Controller
         $productQuery = Product::where('stock', '>', 0);
 
         if ($categoryFilter !== 'all') {
-            $cat = Category::where('name', $categoryFilter)->first();
+            if (is_numeric($categoryFilter)) {
+                $cat = Category::find($categoryFilter);
+            } else {
+                $cat = Category::where('name', $categoryFilter)->first();
+            }
+
             if ($cat) {
                 $productQuery->whereHas('categories', function ($q) use ($cat) {
                     $q->where('categories.id', $cat->id);

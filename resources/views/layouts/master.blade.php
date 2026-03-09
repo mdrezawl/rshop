@@ -65,20 +65,27 @@
 
     @if($seo->schema)
         <script type="application/ld+json">
-                                        {!! $seo->schema !!}
-                                    </script>
+                                                {!! $seo->schema !!}
+                                            </script>
     @endif
 
     @if(isset($product))
         <script type="application/ld+json">
-                                        {!! $seoService->generateProductSchema($product) !!}
-                                    </script>
+                                                {!! $seoService->generateProductSchema($product) !!}
+                                            </script>
     @endif
 
     {!! \App\Models\Setting::getInstance()->head_code !!}
 </head>
 
 <body>
+    @php
+        $settings = \App\Models\Setting::getInstance();
+        $announcement = $settings->home_page_content['announcement_text'] ?? null;
+        $announcementLink = $settings->home_page_content['announcement_url'] ?? '#';
+    @endphp
+
+
     <!-- Header -->
     @include('components.header')
 

@@ -46,19 +46,54 @@ class ProductController extends Controller
             'discount_price' => 'nullable|numeric|min:0',
             'stock' => $request->product_type === 'variable' ? 'nullable|integer|min:0' : 'required|integer|min:0',
             'category' => 'required|string',
-            'product_image' => 'nullable|image|max:5120',
+            'product_image' => 'nullable|file|mimes:jpeg,png,jpg,gif,svg,mp4,mov,avi,wmv|max:204800',
+            'gallery_images.*' => 'nullable|file|mimes:jpeg,png,jpg,gif,svg,mp4,mov,avi,wmv|max:204800',
+            'preview_audio_file' => 'nullable|file|mimes:mp3,wav,ogg,mp4|max:102400',
+            'preview_pdf_file' => 'nullable|file|mimes:pdf|max:102400',
             'meta_title' => 'nullable|string|max:255',
             'meta_description' => 'nullable|string',
             'meta_keywords' => 'nullable|string',
         ]);
 
         $imageUrl = null;
+        $isCoverVideo = false;
         if ($request->hasFile('product_image')) {
-            $uploadResult = $cloudinary->upload($request->file('product_image')->getRealPath(), 'products');
+            $file = $request->file('product_image');
+            $uploadResult = $cloudinary->upload($file->getRealPath(), 'products', 'auto');
             $imageUrl = $uploadResult['secure_url'];
+            $isCoverVideo = Str::startsWith($file->getMimeType(), 'video/');
         }
 
         $slug = Str::slug($request->name) . '-' . time();
+
+        $previewAudio = $request->preview_audio;
+        if ($request->hasFile('preview_audio_file')) {
+            $audioRes = $cloudinary->upload($request->file('preview_audio_file')->getRealPath(), 'product_previews', 'video'); // Video type for audio
+            $previewAudio = $audioRes['secure_url'];
+        }
+
+        $previewPdf = $request->preview_pdf;
+        if ($request->hasFile('preview_pdf_file')) {
+            $pdfRes = $cloudinary->upload($request->file('preview_pdf_file')->getRealPath(), 'product_previews', 'auto');
+            $previewPdf = $pdfRes['secure_url'];
+        }
+
+        $bookPricing = $request->book_pricing;
+        if ($request->product_type === 'book' && is_array($bookPricing)) {
+            foreach ($bookPricing as $index => &$item) {
+                if ($request->hasFile("book_pricing_files.{$index}")) {
+                    try {
+                        $file = $request->file("book_pricing_files.{$index}");
+                        $res = $cloudinary->upload($file->getRealPath(), 'book_assets', 'auto');
+                        $item['file_url'] = $res['secure_url'];
+                        $item['file_name'] = $file->getClientOriginalName();
+                        $item['type'] = 'file';
+                    } catch (\Exception $e) {
+                        \Illuminate\Support\Facades\Log::error('Book asset upload failed: ' . $e->getMessage());
+                    }
+                }
+            }
+        }
 
         $product = Product::create([
             'name' => $request->name,
@@ -73,9 +108,25 @@ class ProductController extends Controller
             'category' => $request->category,
             'stock' => $request->stock ?? 0,
             'image' => $imageUrl,
+            'is_cover_video' => $isCoverVideo,
             'is_admin_product' => true,
             'seller_id' => null,
             'product_type' => $request->product_type ?? 'simple',
+            'is_digital' => ($request->product_type === 'digital' || $request->product_type === 'book' || $request->is_digital),
+            'is_external' => ($request->product_type === 'external' || $request->is_external),
+            'external_url' => $request->external_url,
+            'external_button_text' => $request->external_button_text,
+            'preview_audio' => $previewAudio,
+            'preview_pdf' => $previewPdf,
+            'author' => $request->author,
+            'narrator' => $request->narrator,
+            'listening_length' => $request->listening_length,
+            'publication_date' => $request->publication_date,
+            'language' => $request->language,
+            'publisher' => $request->publisher,
+            'book_format' => $request->book_format,
+            'is_best_seller' => $request->has('is_best_seller'),
+            'book_pricing' => $request->book_pricing,
             'custom_attributes' => $request->custom_attributes,
             'weight' => $request->weight,
             'length' => $request->length,
@@ -132,11 +183,13 @@ class ProductController extends Controller
         }
 
         if ($request->hasFile('gallery_images')) {
-            foreach ($request->file('gallery_images') as $index => $imageFile) {
-                $galResult = $cloudinary->upload($imageFile->getRealPath(), 'product_gallery');
+            foreach ($request->file('gallery_images') as $index => $file) {
+                $galResult = $cloudinary->upload($file->getRealPath(), 'product_gallery', 'auto');
+                $type = Str::startsWith($file->getMimeType(), 'video/') ? 'video' : 'image';
                 ProductImage::create([
                     'product_id' => $product->id,
                     'image_url' => $galResult['secure_url'],
+                    'type' => $type,
                     'sort_order' => $index,
                     'is_primary' => false,
                 ]);
@@ -182,6 +235,28 @@ class ProductController extends Controller
             }
         }
 
+        // Auto-create Book Attributes for Specifications Tab
+        if ($product->product_type === 'book') {
+            $bookAttrs = [
+                'Author' => $product->author,
+                'Narrator' => $product->narrator,
+                'Publisher' => $product->publisher,
+                'Publication Date' => $product->publication_date ? \Carbon\Carbon::parse($product->publication_date)->format('M d, Y') : null,
+                'Language' => $product->language,
+                'Listening Length' => $product->listening_length,
+                'Format' => $product->book_format,
+            ];
+
+            foreach ($bookAttrs as $name => $value) {
+                if (!empty($value)) {
+                    ProductAttribute::updateOrCreate(
+                        ['product_id' => $product->id, 'attr_name' => $name],
+                        ['attr_value' => $value]
+                    );
+                }
+            }
+        }
+
         // Update product stock and price for variable products
         if ($product->product_type === 'variable' && $product->variants()->exists()) {
             $totalStock = $product->variants()->sum('stock');
@@ -213,7 +288,10 @@ class ProductController extends Controller
             'name' => 'required|string|max:255',
             'price' => $request->product_type === 'variable' ? 'nullable|numeric|min:0' : 'required|numeric|min:0',
             'stock' => $request->product_type === 'variable' ? 'nullable|integer|min:0' : 'required|integer|min:0',
-            'product_image' => 'nullable|image|max:5120',
+            'product_image' => 'nullable|file|mimes:jpeg,png,jpg,gif,svg,mp4,mov,avi,wmv|max:204800',
+            'gallery_images.*' => 'nullable|file|mimes:jpeg,png,jpg,gif,svg,mp4,mov,avi,wmv|max:204800',
+            'preview_audio_file' => 'nullable|file|mimes:mp3,wav,ogg,mp4|max:102400',
+            'preview_pdf_file' => 'nullable|file|mimes:pdf|max:102400',
             'meta_title' => 'nullable|string|max:255',
             'meta_description' => 'nullable|string',
             'meta_keywords' => 'nullable|string',
@@ -231,11 +309,60 @@ class ProductController extends Controller
             'category',
             'stock',
             'product_type',
+            'is_digital',
+            'is_external',
+            'external_url',
+            'external_button_text',
+            'preview_audio',
+            'preview_pdf',
+            'author',
+            'narrator',
+            'listening_length',
+            'publication_date',
+            'language',
+            'publisher',
+            'book_format',
+            'book_pricing',
             'custom_attributes',
+            'weight',
+            'length',
+            'width',
+            'height',
             'meta_title',
             'meta_description',
             'meta_keywords',
         ]);
+
+        if ($request->product_type === 'book') {
+            $pricing = $request->book_pricing ?? [];
+            foreach ($pricing as $index => &$item) {
+                if ($request->hasFile("book_pricing_files.{$index}")) {
+                    try {
+                        $file = $request->file("book_pricing_files.{$index}");
+                        $res = $cloudinary->upload($file->getRealPath(), 'book_assets', 'auto');
+                        $item['file_url'] = $res['secure_url'];
+                        $item['file_name'] = $file->getClientOriginalName();
+                        $item['type'] = 'file';
+                    } catch (\Exception $e) {
+                        \Illuminate\Support\Facades\Log::error('Book asset upload failed: ' . $e->getMessage());
+                    }
+                }
+            }
+            $data['book_pricing'] = $pricing;
+        }
+
+        if ($request->hasFile('preview_audio_file')) {
+            $audioRes = $cloudinary->upload($request->file('preview_audio_file')->getRealPath(), 'product_previews', 'video');
+            $data['preview_audio'] = $audioRes['secure_url'];
+        }
+
+        if ($request->hasFile('preview_pdf_file')) {
+            $pdfRes = $cloudinary->upload($request->file('preview_pdf_file')->getRealPath(), 'product_previews', 'auto');
+            $data['preview_pdf'] = $pdfRes['secure_url'];
+        }
+
+        $data['is_digital'] = ($request->product_type === 'digital' || $request->product_type === 'book' || $request->is_digital);
+        $data['is_external'] = ($request->product_type === 'external' || $request->is_external);
 
         $data['price'] = $data['price'] ?? 0;
         $data['stock'] = $data['stock'] ?? 0;
@@ -243,9 +370,13 @@ class ProductController extends Controller
         $data['tags'] = $request->tags ? explode(',', $request->tags) : [];
 
         if ($request->hasFile('product_image')) {
-            $uploadResult = $cloudinary->upload($request->file('product_image')->getRealPath(), 'products');
+            $file = $request->file('product_image');
+            $uploadResult = $cloudinary->upload($file->getRealPath(), 'products', 'auto');
             $data['image'] = $uploadResult['secure_url'];
+            $data['is_cover_video'] = Str::startsWith($file->getMimeType(), 'video/');
         }
+
+        $data['is_best_seller'] = $request->has('is_best_seller');
 
         $product->update($data);
 
@@ -292,11 +423,13 @@ class ProductController extends Controller
         }
 
         if ($request->hasFile('gallery_images')) {
-            foreach ($request->file('gallery_images') as $index => $imageFile) {
-                $galResult = $cloudinary->upload($imageFile->getRealPath(), 'product_gallery');
+            foreach ($request->file('gallery_images') as $index => $file) {
+                $galResult = $cloudinary->upload($file->getRealPath(), 'product_gallery', 'auto');
+                $type = Str::startsWith($file->getMimeType(), 'video/') ? 'video' : 'image';
                 ProductImage::create([
                     'product_id' => $product->id,
                     'image_url' => $galResult['secure_url'],
+                    'type' => $type,
                     'sort_order' => $product->images()->count() + $index,
                     'is_primary' => false,
                 ]);
@@ -339,6 +472,28 @@ class ProductController extends Controller
                         'attr_name' => $attr['name'],
                         'attr_value' => $attr['value'],
                     ]);
+                }
+            }
+        }
+
+        // Auto-sync Book Attributes for Specifications Tab
+        if ($product->product_type === 'book') {
+            $bookAttrs = [
+                'Author' => $product->author,
+                'Narrator' => $product->narrator,
+                'Publisher' => $product->publisher,
+                'Publication Date' => $product->publication_date ? \Carbon\Carbon::parse($product->publication_date)->format('M d, Y') : null,
+                'Language' => $product->language,
+                'Listening Length' => $product->listening_length,
+                'Format' => $product->book_format,
+            ];
+
+            foreach ($bookAttrs as $name => $value) {
+                if (!empty($value)) {
+                    ProductAttribute::updateOrCreate(
+                        ['product_id' => $product->id, 'attr_name' => $name],
+                        ['attr_value' => $value]
+                    );
                 }
             }
         }

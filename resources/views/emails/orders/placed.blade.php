@@ -21,6 +21,28 @@
         **Total:** {{ number_format($order->total_price, 2) }}
     </x-mail::panel>
 
+    @php
+        $digitalItems = $order->items->filter(function ($item) {
+            return $item->product && $item->product->is_digital;
+        });
+    @endphp
+
+    @if($digitalItems->count() > 0 && $order->payment_status === 'paid')
+        <x-mail::panel>
+            ## 📥 Your Digital Downloads
+            Thank you for your digital purchase! You can access your files below:
+
+            @foreach($digitalItems as $item)
+                @if($item->product->files->count() > 0)
+                    ### {{ $item->name }}
+                    @foreach($item->product->files as $file)
+                        - [{{ $file->file_name ?: 'Download file' }}]({{ $file->file_path }})
+                    @endforeach
+                @endif
+            @endforeach
+        </x-mail::panel>
+    @endif
+
     You can view your order status and history at any time by clicking the button below:
 
     <x-mail::button :url="route('orders.index')">

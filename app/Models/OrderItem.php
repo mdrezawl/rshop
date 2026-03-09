@@ -21,6 +21,7 @@ class OrderItem extends Model
         'discount_amount',
         'line_subtotal',
         'line_total',
+        'selected_format',
     ];
 
     protected $casts = [
@@ -45,5 +46,20 @@ class OrderItem extends Model
     public function variant()
     {
         return $this->belongsTo(ProductVariant::class);
+    }
+
+    public function getFormatAsset()
+    {
+        if (!$this->selected_format || !$this->product || !is_array($this->product->book_pricing)) {
+            return null;
+        }
+
+        foreach ($this->product->book_pricing as $pricing) {
+            if (isset($pricing['format']) && $pricing['format'] === $this->selected_format) {
+                return (object)$pricing;
+            }
+        }
+
+        return null;
     }
 }

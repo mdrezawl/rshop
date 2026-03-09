@@ -39,49 +39,105 @@
                 <div class="card border-0 shadow-sm mb-4">
                     <div class="card-body">
                         <div class="text-center mb-3">
-                            <div class="avatar-circle-lg bg-primary text-white mx-auto mb-3">
-                                {{ strtoupper(substr($affiliate->name ?? 'A', 0, 1)) }}
-                            </div>
+                            @if($affiliate->profile_image)
+                                <img src="{{ asset('storage/' . $affiliate->profile_image) }}" alt="{{ $affiliate->name }}" 
+                                    class="avatar-circle-lg mx-auto mb-3" style="object-fit: cover;">
+                            @else
+                                <div class="avatar-circle-lg bg-primary text-white mx-auto mb-3">
+                                    {{ strtoupper(substr($affiliate->name ?? 'A', 0, 1)) }}
+                                </div>
+                            @endif
                             <h5 class="mb-1">{{ $affiliate->name ?? 'N/A' }}</h5>
-                            <p class="text-muted small">{{ $affiliate->email ?? 'N/A' }}</p>
+                            <p class="text-muted small mb-1">{{ $affiliate->email ?? 'N/A' }}</p>
+                            <p class="text-primary fw-bold small">@ {{ $affiliate->username }}</p>
                         </div>
 
                         <hr>
 
-                        <div class="mb-3">
-                            <label class="text-muted small">Affiliate Code</label>
-                            <div>
-                                <code class="bg-light px-2 py-1 rounded">{{ $affiliate->affiliate_code }}</code>
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <label class="text-muted small d-block">Affiliate Code</label>
+                                <code class="bg-light px-2 py-1 rounded small">{{ $affiliate->affiliate_code }}</code>
+                            </div>
+                            <div class="col-6">
+                                <label class="text-muted small d-block">Phone</label>
+                                <span class="small">{{ $affiliate->phone ?? 'N/A' }}</span>
                             </div>
                         </div>
 
                         <div class="mb-3">
-                            <label class="text-muted small">Commission Rate</label>
-                            <div>
-                                <span
-                                    class="badge bg-success fs-6">{{ number_format($affiliate->commission_rate, 2) }}%</span>
-                            </div>
-                        </div>
-
-                        <div class="mb-3">
-                            <label class="text-muted small">Status</label>
-                            <div>
-                                @if($affiliate->status === 'active')
-                                    <span class="badge bg-success">Active</span>
-                                @elseif($affiliate->status === 'pending')
-                                    <span class="badge bg-warning">Pending</span>
-                                @elseif($affiliate->status === 'suspended')
-                                    <span class="badge bg-danger">Suspended</span>
+                            <label class="text-muted small d-block">Address</label>
+                            <p class="small mb-0">
+                                @if($affiliate->address || $affiliate->city || $affiliate->country)
+                                    {{ $affiliate->address }}<br>
+                                    {{ $affiliate->city }}, {{ $affiliate->country }}
                                 @else
-                                    <span class="badge bg-secondary">{{ ucfirst($affiliate->status) }}</span>
+                                    N/A
                                 @endif
+                            </p>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-6">
+                                <label class="text-muted small d-block">Commission Rate</label>
+                                <span class="badge bg-success">{{ number_format($affiliate->commission_rate, 2) }}%</span>
+                            </div>
+                            <div class="col-6">
+                                <label class="text-muted small d-block">Status</label>
+                                <div>
+                                    @if($affiliate->status === 'active')
+                                        <span class="badge bg-success">Active</span>
+                                    @elseif($affiliate->status === 'pending')
+                                        <span class="badge bg-warning">Pending</span>
+                                    @elseif($affiliate->status === 'suspended')
+                                        <span class="badge bg-danger">Suspended</span>
+                                    @else
+                                        <span class="badge bg-secondary">{{ ucfirst($affiliate->status) }}</span>
+                                    @endif
+                                </div>
                             </div>
                         </div>
 
-                        <div class="mb-3">
-                            <label class="text-muted small">Member Since</label>
-                            <div>{{ $affiliate->created_at->format('M d, Y') }}</div>
+                        <div class="mb-0">
+                            <label class="text-muted small d-block">Member Since</label>
+                            <div class="small">{{ $affiliate->created_at->format('M d, Y') }}</div>
                         </div>
+                    </div>
+                </div>
+
+                <!-- Payment Info Card -->
+                <div class="card border-0 shadow-sm mb-4">
+                    <div class="card-header bg-white">
+                        <h6 class="mb-0">Payment Details</h6>
+                    </div>
+                    <div class="card-body">
+                        @if($affiliate->bank_name || $affiliate->account_number || $affiliate->paypal_email || $affiliate->payoneer_email)
+                            @if($affiliate->bank_name)
+                                <div class="mb-3">
+                                    <label class="text-muted small d-block">Bank Information</label>
+                                    <p class="small mb-1"><strong>Bank:</strong> {{ $affiliate->bank_name }}</p>
+                                    <p class="small mb-1"><strong>Acc:</strong> {{ $affiliate->account_number }}</p>
+                                    <p class="small mb-0"><strong>Routing:</strong> {{ $affiliate->routing_code }}</p>
+                                </div>
+                                <hr class="my-2">
+                            @endif
+                            
+                            @if($affiliate->paypal_email)
+                                <div class="mb-2">
+                                    <label class="text-muted small d-block">PayPal Email</label>
+                                    <p class="small mb-0">{{ $affiliate->paypal_email }}</p>
+                                </div>
+                            @endif
+
+                            @if($affiliate->payoneer_email)
+                                <div class="mb-0">
+                                    <label class="text-muted small d-block">Payoneer Email</label>
+                                    <p class="small mb-0">{{ $affiliate->payoneer_email }}</p>
+                                </div>
+                            @endif
+                        @else
+                            <p class="text-muted small text-center mb-0">No payment info provided</p>
+                        @endif
                     </div>
                 </div>
 

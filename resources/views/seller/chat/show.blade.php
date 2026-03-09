@@ -6,39 +6,39 @@
             <div class="col-12">
                 <div class="card border-0 shadow-sm d-flex flex-column"
                     style="height: calc(100vh - 150px); min-height: 500px;">
-                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                        <div class="d-flex align-items-center">
+                    <div class="card-header bg-white py-3 d-flex flex-column flex-sm-row justify-content-between align-items-start align-items-sm-center gap-3">
+                        <div class="d-flex align-items-center w-100 w-sm-auto">
                             <a href="{{ route('seller.chat.index') }}"
-                                class="btn btn-sm btn-light border rounded-circle me-3">
+                                class="btn btn-sm btn-light border rounded-circle me-3 flex-shrink-0">
                                 <i class="fas fa-arrow-left"></i>
                             </a>
-                            <div>
+                            <div class="text-truncate">
                                 @if($conversation->admin_id)
                                     <h6 class="mb-0 fw-bold">Support Team <span class="badge bg-danger ms-1">Admin</span></h6>
                                     <small class="text-muted">Official Support Channel</small>
                                 @else
-                                    <h6 class="mb-0 fw-bold">{{ $conversation->user->name ?? 'Customer' }}</h6>
+                                    <h6 class="mb-0 fw-bold text-truncate">{{ $conversation->user->name ?? 'Customer' }}</h6>
                                     <small class="text-muted">Chat history</small>
                                 @endif
                             </div>
                         </div>
                         @if($conversation->product)
-                            <div class="d-flex align-items-center bg-light p-2 rounded border">
-                                <img src="{{ $conversation->product->mainImage }}" class="rounded me-2"
+                            <div class="d-flex align-items-center bg-light p-2 rounded border w-100 w-sm-auto">
+                                <img src="{{ $conversation->product->mainImage }}" class="rounded me-2 flex-shrink-0"
                                     style="width: 35px; height: 35px; object-fit: cover;">
-                                <div class="small">
+                                <div class="small flex-grow-1 min-w-0">
                                     <div class="fw-bold text-truncate" style="max-width: 200px;">
                                         {{ $conversation->product->name }}
                                     </div>
                                     <div class="text-primary">{{ $currentCurrency ?? '$' }}{{ number_format($conversation->product->final_price, 2) }}</div>
                                 </div>
                                 <a href="{{ route('product.show', $conversation->product->slug) }}" target="_blank"
-                                    class="btn btn-sm btn-link text-muted">
+                                    class="btn btn-sm btn-link text-muted ms-auto flex-shrink-0">
                                     <i class="fas fa-external-link-alt"></i>
                                 </a>
                             </div>
                         @elseif($conversation->admin_id)
-                            <div class="d-flex align-items-center bg-light p-2 rounded border">
+                            <div class="d-flex align-items-center bg-light p-2 rounded border w-100 w-sm-auto">
                                 <div class="small text-secondary">
                                     <i class="fas fa-info-circle me-1"></i> Admin Support
                                 </div>

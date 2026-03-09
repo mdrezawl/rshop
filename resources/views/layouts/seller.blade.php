@@ -22,80 +22,94 @@
 
     <style>
         body {
-            font-family: 'Inter', 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: #f8fafc;
-            color: #1e293b;
+            font-family: 'Outfit', 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background-color: #f0f2f5;
+            color: #2d3748;
         }
 
 
         .seller-navbar {
-            background: #ffffff;
-            padding: 1rem 0;
-            box-shadow: 0 4px 6px rgba(17, 45, 78, 0.1);
-            border-bottom: 1px solid #dbe2ef;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            padding: 0.75rem 0;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+            position: sticky;
+            top: 0;
+            z-index: 1040;
         }
 
         .seller-navbar .navbar-brand {
-            color: #112d4e;
-            font-weight: 700;
-            font-size: 1.5rem;
+            color: #1a202c;
+            font-weight: 800;
+            font-size: 1.4rem;
+            letter-spacing: -0.5px;
         }
 
         .seller-navbar .nav-link {
-            color: #1e293b;
-            font-weight: 500;
-            padding: 0.5rem 1rem;
-            border-radius: 8px;
-            transition: all 0.3s;
+            color: #4a5568;
+            font-weight: 600;
+            padding: 0.6rem 1.25rem;
+            border-radius: 12px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
         }
 
         .seller-navbar .nav-link:hover {
-            background: #f0f4ff;
+            background: rgba(63, 114, 175, 0.08);
             color: #3f72af;
+            transform: translateY(-1px);
         }
 
         .seller-navbar .nav-link.active {
-            background: #f0f4ff;
-            color: #3f72af;
+            background: #3f72af;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(63, 114, 175, 0.25);
         }
 
         .seller-sidebar {
-            background: white;
+            background: #ffffff;
             min-height: calc(100vh - 72px);
-            border-right: 1px solid #e5e7eb;
-            padding: 1.5rem 0;
+            border-right: 1px solid #e2e8f0;
+            padding: 2rem 1rem;
+            position: sticky;
+            top: 72px;
         }
 
         .sidebar-link {
             display: flex;
             align-items: center;
-            padding: 0.75rem 1.5rem;
-            color: #374151;
+            padding: 0.85rem 1.25rem;
+            color: #718096;
             text-decoration: none;
-            transition: all 0.3s;
-            border-left: 3px solid transparent;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-radius: 14px;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
         }
 
         .sidebar-link:hover {
-            background: #f9fafb;
-            color: #667eea;
+            background: #f7fafc;
+            color: #3f72af;
+            padding-left: 1.5rem;
         }
 
         .sidebar-link.active {
-            background: #f0f4ff;
-            color: #667eea;
-            border-left-color: #667eea;
+            background: linear-gradient(135deg, #3f72af 0%, #2c5282 100%);
+            color: #ffffff;
             font-weight: 600;
+            box-shadow: 0 4px 15px rgba(63, 114, 175, 0.3);
         }
 
         .sidebar-link i {
             width: 24px;
-            margin-right: 12px;
+            margin-right: 14px;
+            font-size: 1.1rem;
         }
 
         .main-content {
             min-height: calc(100vh - 72px);
-            padding: 0;
+            padding: 2rem;
             display: flex;
             flex-direction: column;
         }
@@ -107,16 +121,19 @@
         /* Mobile Bottom Nav */
         .mobile-bottom-nav {
             position: fixed;
-            bottom: 0;
+            bottom: 0px;
             left: 0;
             right: 0;
-            background: white;
-            border-top: 1px solid #e5e7eb;
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-top: 1px solid rgba(0, 0, 0, 0.05);
             display: flex;
             justify-content: space-around;
-            padding: 0.5rem 0;
-            z-index: 1030;
-            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+            padding: 0.75rem 0.5rem;
+            z-index: 1050;
+            box-shadow: 0 -10px 30px rgba(0, 0, 0, 0.08);
+            border-radius: 24px 24px 0 0;
         }
 
         .mobile-nav-item {
@@ -124,20 +141,25 @@
             flex-direction: column;
             align-items: center;
             text-decoration: none;
-            color: #64748b;
-            font-size: 0.7rem;
-            width: 100%;
-            padding: 0.25rem 0;
+            color: #a0aec0;
+            font-size: 0.65rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            flex: 1;
         }
 
         .mobile-nav-item i {
-            font-size: 1.25rem;
-            margin-bottom: 0.25rem;
+            font-size: 1.4rem;
+            margin-bottom: 4px;
+            transition: transform 0.3s;
         }
 
         .mobile-nav-item.active {
             color: #3f72af;
-            font-weight: 600;
+        }
+
+        .mobile-nav-item.active i {
+            transform: translateY(-5px);
         }
 
         @media (min-width: 768px) {
@@ -148,9 +170,27 @@
 
         @media (max-width: 767.98px) {
             body {
-                padding-bottom: 70px;
+                padding-bottom: 90px;
                 /* Height of bottom nav */
             }
+
+            .main-content {
+                padding: 1.25rem;
+            }
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #3f72af 0%, #2c5282 100%);
+            border: none;
+            box-shadow: 0 4px 12px rgba(63, 114, 175, 0.2);
+            padding: 0.6rem 1.5rem;
+            font-weight: 600;
+            border-radius: 12px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(63, 114, 175, 0.3);
         }
     </style>
 </head>

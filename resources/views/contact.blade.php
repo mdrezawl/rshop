@@ -43,11 +43,24 @@
 @endpush
 
 @section('content')
-    <div class="contact-section py-5">
+    <div class="contact-section py-5 position-relative">
+        @auth('admin')
+            @if($adminPage)
+                <a href="{{ route('admin.pages.edit', $adminPage) }}" class="btn btn-warning shadow-sm position-absolute"
+                    style="top: 20px; right: 20px; z-index: 1000;">
+                    <i class="fas fa-edit me-2"></i>Edit Contact Us Page Text
+                </a>
+            @endif
+        @endauth
         <div class="container">
             <div class="text-center mb-5">
-                <h2 class="fw-bold">Contact Us</h2>
-                <p class="text-muted">Have questions? We'd love to hear from you.</p>
+                @if($page)
+                    <h2 class="fw-bold">{{ $page->title }}</h2>
+                    <div class="text-muted">{!! $page->content !!}</div>
+                @else
+                    <h2 class="fw-bold">Contact Us</h2>
+                    <p class="text-muted">Have questions? We'd love to hear from you.</p>
+                @endif
             </div>
 
             <div class="row g-4">
@@ -126,7 +139,8 @@
                             <div>
                                 <h6 class="mb-1">Phone</h6>
                                 <p class="text-muted mb-0">
-                                    {!! nl2br(e($settings->phone ?? '+880 1234 567890' . "\n" . '+880 1234 567891')) !!}</p>
+                                    {!! nl2br(e($settings->phone ?? '+880 1234 567890' . "\n" . '+880 1234 567891')) !!}
+                                </p>
                             </div>
                         </div>
                     </div>

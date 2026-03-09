@@ -98,7 +98,7 @@ productSliders.forEach((slider) => {
 });
 
 // Add to Cart Functionality
-window.addToCart = function (productId, quantity = 1, variantId = null, btnElement = null, buyNow = false) {
+window.addToCart = function (productId, quantity = 1, variantId = null, btnElement = null, buyNow = false, selectedFormat = null) {
   const btn = btnElement || (typeof event !== 'undefined' ? (event.target.closest('.add-to-cart-btn') || event.target) : null);
   const originalHtml = btn ? btn.innerHTML : null;
 
@@ -113,6 +113,7 @@ window.addToCart = function (productId, quantity = 1, variantId = null, btnEleme
   formData.append('product_id', productId);
   formData.append('quantity', quantity);
   if (variantId) formData.append('variant_id', variantId);
+  if (selectedFormat) formData.append('selected_format', selectedFormat);
 
   return fetch('/cart/add', {
     method: 'POST',
@@ -258,7 +259,47 @@ window.addToWishlist = function (productId, btnElement) {
     });
 };
 
-// Category Menu Toggle (for mobile)
+// Category Menu Toggle (for desktop dropdown and mobile)
+const allCategoriesBtn = document.getElementById("allCategoriesBtn");
+const allCategoriesDropdown = document.getElementById("allCategoriesDropdown");
+
+if (allCategoriesBtn && allCategoriesDropdown) {
+  const overlay = document.getElementById('mobileSidebarOverlay');
+
+  allCategoriesBtn.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const isShowing = allCategoriesDropdown.classList.contains("show");
+
+    if (isShowing) {
+      allCategoriesDropdown.classList.remove("show");
+      if (overlay) overlay.classList.remove("active");
+      document.body.style.overflow = '';
+    } else {
+      allCategoriesDropdown.classList.add("show");
+      if (overlay) overlay.classList.add("active");
+      document.body.style.overflow = 'hidden';
+    }
+  });
+
+  document.addEventListener("click", (e) => {
+    if (!allCategoriesBtn.contains(e.target) && !allCategoriesDropdown.contains(e.target)) {
+      if (allCategoriesDropdown.classList.contains("show")) {
+        allCategoriesDropdown.classList.remove("show");
+        if (overlay) overlay.classList.remove("active");
+        document.body.style.overflow = '';
+      }
+    }
+  });
+
+  if (overlay) {
+    overlay.addEventListener("click", () => {
+      allCategoriesDropdown.classList.remove("show");
+      overlay.classList.remove("active");
+      document.body.style.overflow = '';
+    });
+  }
+}
+
 const categoryMenuBtn = document.getElementById("categoryMenuBtn");
 let categoryMenuOpen = false;
 
@@ -607,7 +648,7 @@ style.textContent = `
 document.head.appendChild(style);
 
 // Live Search Functionality
-const searchInputs = document.querySelectorAll('#searchInput, #mobileSearchInput');
+const searchInputs = document.querySelectorAll('#searchInput, #mobileSearchInput, #overlaySearchInput');
 
 searchInputs.forEach(input => {
   // Create results container

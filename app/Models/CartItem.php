@@ -18,6 +18,7 @@ class CartItem extends Model
         'delivery_option_id',
         'delivery_location',
         'delivery_address',
+        'selected_format',
     ];
 
     protected $casts = [

@@ -5,14 +5,15 @@
         <div class="row">
             <div class="col-12">
                 <div class="card border-0 shadow-sm">
-                    <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
-                        <div>
+                    <div
+                        class="card-header bg-white py-3 d-flex flex-column flex-sm-row justify-content-between align-items-center gap-3">
+                        <div class="text-center text-sm-start">
                             <h5 class="mb-0 fw-bold text-primary"><i class="fas fa-comments me-2"></i>My Chats</h5>
                             <p class="text-muted small mb-0">Respond to customers and contact support.</p>
                         </div>
                         <form action="{{ route('seller.chat.contact-support') }}" method="POST">
                             @csrf
-                            <button type="submit" class="btn btn-primary rounded-pill shadow-sm">
+                            <button type="submit" class="btn btn-primary rounded-pill shadow-sm text-nowrap">
                                 <i class="fas fa-headset me-2"></i> Contact Support
                             </button>
                         </form>
@@ -20,7 +21,7 @@
                     <div class="card-body p-0">
                         <div class="table-responsive">
                             <table class="table table-hover align-middle mb-0">
-                                <thead class="bg-light">
+                                <thead class="bg-light text-nowrap">
                                     <tr>
                                         <th class="ps-4">Customer</th>
                                         <th>Linked Product</th>
@@ -36,23 +37,24 @@
                                             <td class="ps-4">
                                                 <div class="d-flex align-items-center">
                                                     @if($conversation->admin_id)
-                                                        <div class="avatar-sm bg-danger text-white rounded-circle me-3 d-flex align-items-center justify-content-center"
+                                                        <div class="avatar-sm bg-danger text-white rounded-circle me-3 d-flex align-items-center justify-content-center flex-shrink-0"
                                                             style="width: 40px; height: 40px;">
                                                             <i class="fas fa-user-shield"></i>
                                                         </div>
                                                         <div>
-                                                            <div class="text-dark">Support Team <span
+                                                            <div class="text-dark fw-bold text-nowrap">Support Team <span
                                                                     class="badge bg-danger ms-1">Admin</span></div>
                                                             <small
                                                                 class="text-muted">{{ $conversation->last_message_at ? $conversation->last_message_at->diffForHumans() : '' }}</small>
                                                         </div>
                                                     @else
-                                                        <div class="avatar-sm bg-primary text-white rounded-circle me-3 d-flex align-items-center justify-content-center"
+                                                        <div class="avatar-sm bg-primary text-white rounded-circle me-3 d-flex align-items-center justify-content-center flex-shrink-0"
                                                             style="width: 40px; height: 40px;">
                                                             {{ strtoupper(substr($conversation->user->name ?? 'C', 0, 1)) }}
                                                         </div>
                                                         <div>
-                                                            <div class="text-dark">{{ $conversation->user->name ?? 'Customer' }}
+                                                            <div class="text-dark fw-bold text-nowrap">
+                                                                {{ $conversation->user->name ?? 'Customer' }}
                                                             </div>
                                                             <small
                                                                 class="text-muted">{{ $conversation->last_message_at ? $conversation->last_message_at->diffForHumans() : '' }}</small>
@@ -90,7 +92,7 @@
                                             </td>
                                             <td class="text-end pe-4">
                                                 <a href="{{ route('seller.chat.show', $conversation->id) }}"
-                                                    class="btn btn-sm btn-outline-primary rounded-pill px-3">
+                                                    class="btn btn-sm btn-outline-primary rounded-pill px-3 text-nowrap">
                                                     <i class="fas fa-reply me-1"></i> Open Chat
                                                 </a>
                                             </td>

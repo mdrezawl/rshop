@@ -11,6 +11,7 @@
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     @stack('admin-styles')
 
     <!-- Admin Styles -->
@@ -28,9 +29,10 @@
         .sidebar {
             position: fixed;
             top: 0;
+            bottom: 0;
             left: 0;
             width: var(--sidebar-width);
-            height: 100vh;
+            height: 100%;
             background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
             color: #fff;
             z-index: 1000;
@@ -57,7 +59,7 @@
 
         .sidebar-nav {
             padding: 1rem 0;
-            height: calc(100vh - var(--header-height));
+            height: calc(100% - var(--header-height));
             overflow-y: auto;
         }
 
@@ -335,6 +337,15 @@
                         </li>
                     @endif
 
+                    @if(auth()->guard('admin')->user()->is_super_admin || auth()->guard('admin')->user()->hasPermission('dashboard'))
+                        <li class="nav-item">
+                            <a class="nav-link {{ request()->routeIs('admin.pages.*') ? 'active' : '' }}"
+                                href="{{ route('admin.pages.index') }}">
+                                <i class="fas fa-file-alt"></i> Pages
+                            </a>
+                        </li>
+                    @endif
+
                     @if(auth()->guard('admin')->user()->is_super_admin || auth()->guard('admin')->user()->hasPermission('categories'))
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('admin.categories.*') ? 'active' : '' }}"
@@ -442,6 +453,17 @@
 
 
 
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('admin.support-tickets.*') ? 'active' : '' }}"
+                            href="{{ route('admin.support-tickets.index') }}">
+                            <i class="fas fa-ticket-alt"></i> Support Tickets
+                            @if(isset($adminPendingTicketsCount) && $adminPendingTicketsCount > 0)
+                                <span class="badge bg-danger rounded-pill ms-auto">{{ $adminPendingTicketsCount }}</span>
+                            @endif
+                        </a>
+                    </li>
+
+
                     @if(auth()->guard('admin')->user()->is_super_admin || auth()->guard('admin')->user()->hasPermission('affiliates'))
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('admin.affiliates.*') ? 'active' : '' }}"
@@ -489,6 +511,8 @@
                     @endif
 
                     @if(auth()->guard('admin')->user()->is_super_admin || auth()->guard('admin')->user()->hasPermission('settings'))
+
+
                         <li class="nav-item">
                             <a class="nav-link {{ request()->routeIs('admin.home-page.*') ? 'active' : '' }}"
                                 href="{{ route('admin.home-page.index') }}">

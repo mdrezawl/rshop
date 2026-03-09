@@ -63,17 +63,40 @@ class CloudinaryService
             // Fallback to local storage if Cloudinary fails (e.g. cURL error, timeout)
             \Illuminate\Support\Facades\Log::error('Cloudinary upload failed: '.$e->getMessage());
 
+            $folder = str_replace(' ', '_', $folder);
             $destinationPath = public_path("uploads/{$folder}");
 
             if (! file_exists($destinationPath)) {
                 mkdir($destinationPath, 0755, true);
             }
 
-            // Generate a unique filename
-            $filename = uniqid('local_').'_'.time().'.jpg'; // Defaulting to jpg for safety if ext unknown
+            // Generate a unique filename with correct extension
+            $extension = 'jpg'; // Default
+            if (is_string($file) && file_exists($file)) {
+                $finfo = finfo_open(FILEINFO_MIME_TYPE);
+                $mimeType = finfo_file($finfo, $file);
+                finfo_close($finfo);
+                
+                $mimes = [
+                    'video/mp4' => 'mp4',
+                    'video/quicktime' => 'mov',
+                    'video/x-msvideo' => 'avi',
+                    'video/x-ms-wmv' => 'wmv',
+                    'audio/mpeg' => 'mp3',
+                    'audio/wav' => 'wav',
+                    'application/pdf' => 'pdf',
+                    'image/png' => 'png',
+                    'image/jpeg' => 'jpg',
+                    'image/gif' => 'gif',
+                    'image/svg+xml' => 'svg'
+                ];
+                $extension = $mimes[$mimeType] ?? 'bin';
+            }
+
+            $filename = uniqid('local_').'_'.time().'.'.$extension;
 
             // If $file is a path (string)
-            if (is_string($file)) {
+            if (is_string($file) && file_exists($file)) {
                 copy($file, $destinationPath.'/'.$filename);
             }
 

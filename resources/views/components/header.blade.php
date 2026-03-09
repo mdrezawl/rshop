@@ -1,125 +1,197 @@
 <!-- Top Header Bar -->
-@push('styles')
-    <style>
-        .search-bar-enhanced {
-            position: relative;
+<style>
+    /* PREMIUM MOBILE HEADER FIXES - STRICTLY SCOPED */
+    @media (max-width: 991px) {
+
+        /* Hide unwanted elements */
+        .category-nav {
+            display: none !important;
         }
 
-        .search-input-wrapper {
-            position: relative;
+        .mobile-search-bar-inline {
+            display: none !important;
         }
 
-
-
-        .dropdown-arrow {
-            transition: transform var(--transition-fast);
+        .mobile-menu-toggle {
+            width: 42px;
+            height: 42px;
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: transparent !important;
+            color: #1e293b !important;
+            border: 1px solid transparent !important;
+            transition: all 0.2s ease;
+            margin-right: 12px;
+            padding: 0;
         }
 
-        .account-btn.active .dropdown-arrow {
-            transform: rotate(180deg);
+        .nav-left {
+            display: flex !important;
+            align-items: center !important;
         }
 
-        .account-btn span {
-            max-width: 100px;
-            overflow: hidden;
-            text-overflow: ellipsis;
-            white-space: nowrap;
+        .main-header {
+            padding: 12px 0 !important;
+            background: rgba(255, 255, 255, 0.95) !important;
+            backdrop-filter: blur(15px) !important;
+            -webkit-backdrop-filter: blur(15px) !important;
+            border-bottom: 1px solid rgba(226, 232, 240, 0.8) !important;
+            position: sticky !important;
+            top: 0 !important;
+            z-index: 1000 !important;
         }
 
-        /* Compact Mobile Header */
-        @media (max-width: 991px) {
-            .main-header {
-                padding: 8px 0 0 0 !important;
-                box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06) !important;
-            }
-
-            .logo img {
-                max-height: 36px !important;
-            }
-
-            .search-bar-enhanced {
-                border-radius: 12px !important;
-                background: #f1f5f9 !important;
-                border: 1px solid #e2e8f0 !important;
-                box-shadow: none !important;
-            }
-
-            .search-bar-enhanced .search-input {
-                padding: 8px 0 !important;
-                font-size: 0.875rem !important;
-            }
-
-            .search-input-wrapper {
-                padding: 0 12px !important;
-                gap: 8px !important;
-            }
-
-            .nav-icon-btn {
-                padding: 4px 8px !important;
-            }
-
-            .nav-icon-btn svg {
-                width: 20px !important;
-                height: 20px !important;
-            }
-
-            .mobile-menu-toggle {
-                margin-right: 12px !important;
-            }
-
-            .mobile-menu-toggle svg {
-                width: 21px !important;
-                height: 21px !important;
-            }
-
-            .container {
-                padding-left: 12px !important;
-                padding-right: 12px !important;
-            }
-
-            /* Professional Category Pills on Mobile */
-            .category-nav {
-                padding: 4px 0 12px 0 !important;
-                background: #fff !important;
-                border-bottom: 1px solid #f1f5f9 !important;
-            }
-
-            .category-links {
-                display: flex !important;
-                flex-wrap: nowrap !important;
-                overflow-x: auto !important;
-                gap: 8px !important;
-                padding: 4px 0 !important;
-                margin: 0 -4px !important;
-                -webkit-overflow-scrolling: touch;
-            }
-
-            .category-links::-webkit-scrollbar {
-                display: none;
-            }
-
-            .category-link {
-                white-space: nowrap !important;
-                padding: 6px 14px !important;
-                background: #fff !important;
-                border: 1px solid #e2e8f0 !important;
-                border-radius: 99px !important;
-                font-size: 0.8125rem !important;
-                font-weight: 500 !important;
-                color: #475569 !important;
-                transition: all 0.2s ease !important;
-            }
-
-            .category-link:active {
-                background: #f1f5f9 !important;
-            }
-
-            .category-link::after {
-                display: none !important;
-            }
+        .logo img {
+            max-height: 28px !important;
         }
-    </style>
-@endpush
+
+        .nav-right {
+            display: flex !important;
+            align-items: center !important;
+            gap: 12px !important;
+            flex: 1 !important;
+            justify-content: flex-end !important;
+        }
+
+        .mobile-search-trigger {
+            width: 42px;
+            height: 42px;
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            background: #f8fafc !important;
+            color: #1e293b !important;
+            border: 1px solid #e2e8f0 !important;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.02);
+            transition: all 0.2s ease;
+        }
+
+        .cart-btn {
+            width: 42px;
+            height: 42px;
+            background: #112d4e !important;
+            color: white !important;
+            border-radius: 12px !important;
+            display: flex !important;
+            align-items: center;
+            justify-content: center;
+            padding: 0 !important;
+            position: relative !important;
+        }
+
+        .cart-btn .badge {
+            position: absolute !important;
+            top: -5px !important;
+            right: -5px !important;
+            background: #f43f5e !important;
+            border: 2px solid #fff !important;
+            font-size: 10px !important;
+            padding: 2px 5px !important;
+        }
+    }
+
+    /* SEARCH OVERLAY - HIDDEN ON DESKTOP BY DEFAULT */
+    .search-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(255, 255, 255, 0.98);
+        backdrop-filter: blur(25px);
+        -webkit-backdrop-filter: blur(25px);
+        z-index: 99999;
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+        display: none;
+        /* Crucial: display none on desktop */
+        flex-direction: column;
+        padding: 24px;
+    }
+
+    /* Show only on mobile when active */
+    @media (max-width: 991px) {
+        .search-overlay {
+            display: flex;
+        }
+    }
+
+    .search-overlay.active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .search-overlay-header {
+        display: flex;
+        justify-content: flex-end;
+        margin-bottom: 25px;
+    }
+
+    .close-search-overlay {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: #f1f5f9;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #475569;
+        font-size: 28px;
+    }
+
+    .search-overlay-content {
+        width: 100%;
+        transform: translateY(20px);
+        opacity: 0;
+        transition: all 0.4s ease;
+    }
+
+    .search-overlay.active .search-overlay-content {
+        transform: translateY(0);
+        opacity: 1;
+    }
+
+    .search-overlay-form {
+        position: relative;
+        margin-bottom: 30px;
+    }
+
+    .search-overlay-input {
+        width: 100%;
+        padding: 18px 20px 18px 56px;
+        font-size: 1.1rem;
+        border: 2px solid #e2e8f0;
+        border-radius: 18px;
+        background: white;
+        outline: none;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+    }
+
+    .search-overlay-form svg {
+        position: absolute;
+        left: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #94a3b8;
+    }
+
+    .popular-tag {
+        display: inline-block;
+        padding: 10px 18px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        color: #475569;
+        text-decoration: none;
+        margin: 4px;
+    }
+</style>
 
 <div class="top-header d-none d-md-block">
     <div class="container">
@@ -129,9 +201,7 @@
         @endphp
         <div class="top-header-content">
             <div class="top-left">
-                <div class="top-left">
-                    <span>{{ $content['top_left_text_1'] ?? '🛍️ Shop your favorite products' }}</span>
-                </div>
+                <span>{{ $content['top_left_text_1'] ?? '🛍️ Shop your favorite products' }}</span>
             </div>
             <div class="top-right">
                 <a href="{{ $content['top_link_1_url'] ?? route('seller.register') }}"
@@ -145,22 +215,20 @@
                 <span class="divider">|</span>
                 <a href="{{ route('affiliate.login') }}" class="top-link">💰 Affiliate Program</a>
                 <span class="divider">|</span>
-                <a href="{{ $content['top_link_2_url'] ?? '#' }}"
+                <a href="{{ $content['top_link_2_url'] ?? route('help-center') }}"
                     class="top-link">{{ $content['top_link_2_text'] ?? 'Help & Support' }}</a>
                 <span class="divider">|</span>
-                <a href="{{ $content['top_link_3_url'] ?? route('account.index', ['tab' => 'orders']) }}"
+                <a href="{{ $content['top_link_3_url'] ?? route('track-order') }}"
                     class="top-link">{{ $content['top_link_3_text'] ?? 'Track Order' }}</a>
             </div>
         </div>
     </div>
 </div>
 
-<!-- Main Navigation -->
 <header class="main-header">
     <div class="container">
         <nav class="navbar">
             <div class="nav-left">
-                <!-- Mobile Menu Toggle -->
                 <button class="mobile-menu-toggle d-lg-none" id="mobileMenuToggle">
                     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -168,7 +236,6 @@
                         <line x1="3" y1="18" x2="21" y2="18"></line>
                     </svg>
                 </button>
-
                 <div class="logo">
                     <a href="{{ route('home') }}" class="text-decoration-none">
                         @if(get_logo())
@@ -199,16 +266,19 @@
                         </svg>
                         <input type="text" name="q" placeholder="Search for products, brands and more..."
                             class="search-input" id="searchInput" value="{{ request('q') }}" autocomplete="off" />
-
                     </div>
-                    <button type="submit" class="search-btn" id="searchBtn">
-                        <span>Search</span>
-                    </button>
+                    <button type="submit" class="search-btn" id="searchBtn"><span>Search</span></button>
                 </form>
             </div>
 
             <div class="nav-right">
-                <!-- Quick Actions -->
+                <button class="mobile-search-trigger d-lg-none" id="mobileSearchTrigger">
+                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.5">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                </button>
                 <div class="quick-actions d-none d-lg-flex">
                     <a href="{{ route('products.index', ['deals' => 1]) }}" class="quick-action-btn"
                         title="Today's Deals">
@@ -220,7 +290,6 @@
                         <span class="quick-action-label">Deals</span>
                     </a>
                 </div>
-
                 <a href="{{ route('compare.index') }}" class="nav-icon-btn d-none d-lg-flex" title="Compare Products">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <polyline points="16 3 21 3 21 8 16 8"></polyline>
@@ -230,9 +299,6 @@
                         <line x1="4" y1="4" x2="9" y2="9"></line>
                     </svg>
                     <span>Compare</span>
-                    @if(session('compare_count', 0) > 0)
-                        <span class="badge">{{ session('compare_count') }}</span>
-                    @endif
                 </a>
                 <a href="{{ route('wishlist.index') }}" class="nav-icon-btn d-none d-lg-flex">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -241,14 +307,6 @@
                         </path>
                     </svg>
                     <span>Wishlist</span>
-                    @php
-                        $wishlistCount = 0;
-                        if (auth()->check() && auth()->user()->wishlist) {
-                            $wishlistCount = auth()->user()->wishlist->items->count();
-                        }
-                    @endphp
-                    <span class="badge" id="wishlist-count-badge"
-                        style="{{ $wishlistCount > 0 ? '' : 'display: none;' }}">{{ $wishlistCount }}</span>
                 </a>
                 <a href="{{ route('cart.index') }}" class="nav-icon-btn cart-btn">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -259,8 +317,6 @@
                     <span class="d-none d-lg-block">Cart</span>
                     <span class="badge" id="cart-count-badge">{{ $sharedCartCount ?? 0 }}</span>
                 </a>
-
-                <!-- User Account with Dropdown -->
                 <div class="nav-account-dropdown d-none d-lg-block">
                     <button class="nav-icon-btn account-btn" id="accountBtn">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -283,80 +339,104 @@
                                 <a href="{{ route('account.index') }}" class="dropdown-link">My Profile</a>
                                 <a href="{{ route('account.index', ['tab' => 'orders']) }}" class="dropdown-link">My
                                     Orders</a>
-                                @if(auth('affiliate')->check())
-                                    <a href="{{ route('affiliate.dashboard') }}" class="dropdown-link">💰 Affiliate
-                                        Dashboard</a>
-                                @else
-                                    <a href="{{ route('affiliate.register') }}" class="dropdown-link">💰 Join Affiliate
-                                        Program</a>
-                                @endif
-                                <form action="{{ route('logout') }}" method="POST" class="d-inline">
-                                    @csrf
-                                    <button type="submit" class="dropdown-link border-0 bg-transparent w-100 text-start"
-                                        style="padding: 10px 15px;">Logout</button>
+                                <form action="{{ route('logout') }}" method="POST" class="d-inline">@csrf<button
+                                        type="submit"
+                                        class="dropdown-link border-0 bg-transparent w-100 text-start">Logout</button>
                                 </form>
                             </div>
                         @else
-                            <div class="dropdown-header">
-                                <p class="dropdown-greeting">Welcome back!</p>
-                                <p class="dropdown-subtitle">Sign in to access your account</p>
-                            </div>
-                            <div class="dropdown-actions">
-                                <a href="{{ route('login') }}" class="dropdown-btn dropdown-btn-primary">Sign In</a>
-                                <a href="{{ route('register') }}" class="dropdown-btn dropdown-btn-secondary">Create
-                                    Account</a>
+                            <div class="p-3">
+                                <a href="{{ route('login') }}" class="btn btn-primary w-100 mb-2">Sign In</a>
+                                <a href="{{ route('register') }}" class="btn btn-outline-primary w-100">Create Account</a>
                             </div>
                         @endauth
                     </div>
                 </div>
             </div>
         </nav>
-
-        <!-- Mobile Search Bar (Visible only on mobile) -->
-        <div class="d-lg-none py-0 mb-1">
-            <form action="{{ route('products.index') }}" method="GET" class="search-bar-enhanced w-100">
-                <div class="search-input-wrapper w-100">
-                    <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="2">
-                        <circle cx="11" cy="11" r="8"></circle>
-                        <path d="m21 21-4.35-4.35"></path>
-                    </svg>
-                    <input type="text" name="q" placeholder="Search..." class="search-input w-100"
-                        id="mobileSearchInput" value="{{ request('q') }}" autocomplete="off" />
-
-                </div>
-            </form>
-        </div>
     </div>
 </header>
 
-<!-- Category Navigation (Desktop) -->
+<!-- Category Navigation (Desktop Only on Mobile via CSS) -->
 <div class="category-nav">
     <div class="container">
         <div class="category-menu">
-            <div class="category-menu-btn d-none d-lg-flex" style="cursor: default;">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <line x1="3" y1="12" x2="21" y2="12"></line>
-                    <line x1="3" y1="6" x2="21" y2="6"></line>
-                    <line x1="3" y1="18" x2="21" y2="18"></line>
-                </svg>
-                All Categories
+            <div class="category-menu-dropdown-wrapper">
+                <button class="category-menu-btn d-none d-lg-flex" id="allCategoriesBtn">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="3" y1="12" x2="21" y2="12"></line>
+                        <line x1="3" y1="6" x2="21" y2="6"></line>
+                        <line x1="3" y1="18" x2="21" y2="18"></line>
+                    </svg>
+                    All Categories
+                </button>
+                <div class="category-dropdown-content" id="allCategoriesDropdown">
+                    <div class="mobile-sidebar-header"
+                        style="position: sticky; top: 0; z-index: 10; background: var(--bg-primary);">
+                        <div class="logo">
+                            @if(get_logo())
+                                <img src="{{ get_logo() }}" alt="{{ get_site_name() }}" style="max-height: 40px;">
+                            @else
+                                <h3 class="m-0 text-primary fw-bold">{{ get_site_name() }}</h3>
+                            @endif
+                        </div>
+                        <button class="close-sidebar-btn" onclick="document.getElementById('allCategoriesBtn').click()">
+                            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <line x1="18" y1="6" x2="6" y2="18"></line>
+                                <line x1="6" y1="6" x2="18" y2="18"></line>
+                            </svg>
+                        </button>
+                    </div>
+                    <div
+                        style="padding: 15px 20px; font-weight: bold; color: #94a3b8; font-size: 0.85rem; text-transform: uppercase;">
+                        All Categories</div>
+                    <div class="dropdown-category-grid">
+                        @if(isset($menuCategories) && count($menuCategories) > 0)
+                            @foreach($menuCategories as $cat)
+                                <a href="{{ route('category.show', $cat->id) }}" class="dropdown-category-item">
+                                    <span class="category-icon">📁</span>
+                                    {{ $cat->name }}
+                                </a>
+                            @endforeach
+                        @else
+                            <p class="p-3 text-muted">No categories available</p>
+                        @endif
+                    </div>
+                </div>
             </div>
             <div class="category-links">
                 @if(isset($menuCategories) && count($menuCategories) > 0)
                     @foreach((is_array($menuCategories) ? array_slice($menuCategories, 0, 9) : $menuCategories->take(9)) as $cat)
                         <a href="{{ route('category.show', $cat->id) }}" class="category-link">{{ $cat->name }}</a>
                     @endforeach
-                @else
-                    <a href="{{ route('products.index', ['deals' => 1]) }}" class="category-link">Today's Deals</a>
-                    <a href="#" class="category-link">Electronics</a>
-                    <a href="#" class="category-link">Fashion</a>
-                    <a href="#" class="category-link">Home & Living</a>
-                    <a href="#" class="category-link">Beauty & Health</a>
-                    <a href="#" class="category-link">Sports</a>
-                    <a href="#" class="category-link">Groceries</a>
-                    <a href="#" class="category-link">Toys & Games</a>
-                    <a href="#" class="category-link">Gift Cards</a>
+                @endif
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Beautiful Search Overlay (Mobile Only Trigger) -->
+<div class="search-overlay" id="searchOverlay">
+    <div class="search-overlay-header">
+        <button class="close-search-overlay" id="closeSearchOverlay">&times;</button>
+    </div>
+    <div class="search-overlay-content">
+        <form action="{{ route('products.index') }}" method="GET" class="search-overlay-form">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                <circle cx="11" cy="11" r="8"></circle>
+                <path d="m21 21-4.35-4.35"></path>
+            </svg>
+            <input type="text" name="q" placeholder="What are you looking for?" class="search-overlay-input"
+                id="overlaySearchInput" autocomplete="off" />
+        </form>
+        <div class="popular-searches">
+            <p class="fw-bold text-muted small text-uppercase mb-3">Popular Categories</p>
+            <div class="popular-tags">
+                @if(isset($menuCategories))
+                    @foreach((is_array($menuCategories) ? array_slice($menuCategories, 0, 8) : $menuCategories->take(8)) as $cat)
+                        <a href="{{ route('category.show', $cat->id) }}" class="popular-tag">{{ $cat->name }}</a>
+                    @endforeach
                 @endif
             </div>
         </div>
@@ -459,8 +539,8 @@
 
         <div class="mobile-menu-title">Settings & Support</div>
         <nav class="mobile-nav-links">
-            <a href="#" class="mobile-link">Help Center</a>
-            <a href="{{ route('account.index', ['tab' => 'orders']) }}" class="mobile-link">Track Order</a>
+            <a href="{{ route('help-center') }}" class="mobile-link">Help Center</a>
+            <a href="{{ route('track-order') }}" class="mobile-link">Track Order</a>
             @auth
                 <form action="{{ route('logout') }}" method="POST" class="d-block mt-2">
                     @csrf
@@ -476,44 +556,26 @@
 @push('scripts')
     <script>
         document.addEventListener('DOMContentLoaded', function () {
-            const mobileMenuToggle = document.getElementById('mobileMenuToggle');
-            const mobileSidebar = document.getElementById('mobileSidebar');
-            const mobileSidebarOverlay = document.getElementById('mobileSidebarOverlay');
-            const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+            // Search Overlay Logic
+            const mobileSearchTrigger = document.getElementById('mobileSearchTrigger');
+            const searchOverlay = document.getElementById('searchOverlay');
+            const closeSearchOverlay = document.getElementById('closeSearchOverlay');
+            const overlaySearchInput = document.getElementById('overlaySearchInput');
 
-            function openSidebar() {
-                mobileSidebar.classList.add('active');
-                mobileSidebarOverlay.classList.add('active');
-                document.body.style.overflow = 'hidden';
+            if (mobileSearchTrigger && searchOverlay) {
+                mobileSearchTrigger.addEventListener('click', () => {
+                    searchOverlay.classList.add('active');
+                    document.body.style.overflow = 'hidden';
+                    setTimeout(() => overlaySearchInput.focus(), 300);
+                });
 
-                // Reset scroll position
-                const content = mobileSidebar.querySelector('.mobile-sidebar-content');
-                if (content) {
-                    content.scrollTop = 0;
-                }
+                closeSearchOverlay.addEventListener('click', () => {
+                    searchOverlay.classList.remove('active');
+                    document.body.style.overflow = '';
+                });
             }
 
-            function closeSidebar() {
-                mobileSidebar.classList.remove('active');
-                mobileSidebarOverlay.classList.remove('active');
-                document.body.style.overflow = '';
-            }
-
-            if (mobileMenuToggle) {
-                mobileMenuToggle.addEventListener('click', openSidebar);
-            }
-
-            if (closeSidebarBtn) {
-                closeSidebarBtn.addEventListener('click', closeSidebar);
-            }
-
-            if (mobileSidebarOverlay) {
-                mobileSidebarOverlay.addEventListener('click', closeSidebar);
-            }
-
-
-
-            // Account Dropdown Logic
+            // Account Dropdown Logic (Desktop)
             const accountBtn = document.getElementById('accountBtn');
             const accountDropdown = document.getElementById('accountDropdown');
 
@@ -522,13 +584,34 @@
                     e.stopPropagation();
                     accountDropdown.classList.toggle('active');
                 });
-
                 document.addEventListener('click', function (e) {
                     if (!accountBtn.contains(e.target) && !accountDropdown.contains(e.target)) {
                         accountDropdown.classList.remove('active');
                     }
                 });
             }
+
+            // Mobile Sidebar Logic
+            const mobileMenuToggle = document.getElementById('mobileMenuToggle');
+            const mobileSidebar = document.getElementById('mobileSidebar');
+            const mobileSidebarOverlay = document.getElementById('mobileSidebarOverlay');
+            const closeSidebarBtn = document.getElementById('closeSidebarBtn');
+
+            function openSidebar() {
+                if (mobileSidebar) mobileSidebar.classList.add('active');
+                if (mobileSidebarOverlay) mobileSidebarOverlay.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeSidebar() {
+                if (mobileSidebar) mobileSidebar.classList.remove('active');
+                if (mobileSidebarOverlay) mobileSidebarOverlay.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+
+            if (mobileMenuToggle) mobileMenuToggle.addEventListener('click', openSidebar);
+            if (closeSidebarBtn) closeSidebarBtn.addEventListener('click', closeSidebar);
+            if (mobileSidebarOverlay) mobileSidebarOverlay.addEventListener('click', closeSidebar);
         });
     </script>
 @endpush

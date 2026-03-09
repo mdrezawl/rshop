@@ -246,7 +246,7 @@
                     <h1 class="welcome-text">Create Account</h1>
                     <p class="sub-text">Fill in your details to start earning commissions.</p>
 
-                    <form method="POST" action="{{ route('affiliate.register.submit') }}">
+                    <form method="POST" action="{{ route('affiliate.register.submit') }}" enctype="multipart/form-data">
                         @csrf
 
                         @if(session('error'))
@@ -256,75 +256,172 @@
                             </div>
                         @endif
 
-                        <div class="row">
-                            <div class="col-12">
-                                <div class="form-floating mb-3">
-                                    <input type="text" class="form-control @error('name') is-invalid @enderror" id="name"
-                                        name="name" value="{{ old('name') }}" placeholder="Full Name" required autofocus>
-                                    <label for="name">Full Name *</label>
-                                    @error('name')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
+                        <!-- Section: Basic Information -->
+                        <div class="mb-4">
+                            <h5 class="text-primary fw-bold small text-uppercase mb-3"><i class="fas fa-user-circle me-2"></i>Basic Information</h5>
+                            <div class="row">
+                                <div class="col-12">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control @error('name') is-invalid @enderror" id="name"
+                                            name="name" value="{{ old('name') }}" placeholder="Full Name" required autofocus>
+                                        <label for="name">Full Name *</label>
+                                        @error('name')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="email" class="form-control @error('email') is-invalid @enderror" id="email"
+                                            name="email" value="{{ old('email') }}" placeholder="name@example.com" required>
+                                        <label for="email">Email Address *</label>
+                                        @error('email')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control @error('phone') is-invalid @enderror" id="phone"
+                                            name="phone" value="{{ old('phone') }}" placeholder="Phone Number" required>
+                                        <label for="phone">Phone Number *</label>
+                                        @error('phone')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="mb-3">
+                                <label class="form-label text-muted small">Profile Image (optional)</label>
+                                <input type="file" name="profile_image" class="form-control @error('profile_image') is-invalid @enderror" accept="image/*">
+                                @error('profile_image')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <!-- Section: Address Information -->
+                        <div class="mb-4">
+                            <h5 class="text-primary fw-bold small text-uppercase mb-3"><i class="fas fa-map-marker-alt me-2"></i>Address Information</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control @error('country') is-invalid @enderror" id="country"
+                                            name="country" value="{{ old('country') }}" placeholder="Country">
+                                        <label for="country">Country</label>
+                                        @error('country')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3">
+                                        <input type="text" class="form-control @error('city') is-invalid @enderror" id="city"
+                                            name="city" value="{{ old('city') }}" placeholder="City">
+                                        <label for="city">City</label>
+                                        @error('city')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-floating mb-3">
+                                <textarea class="form-control @error('address') is-invalid @enderror" id="address"
+                                    name="address" placeholder="Address">{{ old('address') }}</textarea>
+                                <label for="address">Full Address</label>
+                                @error('address')
+                                    <div class="invalid-feedback">{{ $message }}</div>
+                                @enderror
+                            </div>
+                        </div>
+
+                        <!-- Section: Payment Information -->
+                        <div class="mb-4">
+                            <h5 class="text-primary fw-bold small text-uppercase mb-3"><i class="fas fa-university me-2"></i>Payment Information</h5>
+                            
+                            <div class="form-floating mb-4">
+                                <select class="form-select border-primary shadow-sm" id="payout_method" onchange="togglePaymentFields()">
+                                    <option value="bank" selected>🏦 Bank Transfer</option>
+                                    <option value="paypal">💳 PayPal</option>
+                                    <option value="payoneer">🟦 Payoneer</option>
+                                </select>
+                                <label for="payout_method" class="fw-bold text-primary">Select Preferred Payout Method</label>
+                            </div>
+
+                            <!-- Bank Fields -->
+                            <div id="payment_bank" class="payment-method-fields p-3 bg-light rounded shadow-sm mb-3">
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="form-floating mb-3">
+                                            <input type="text" class="form-control" name="bank_name" id="bank_name"
+                                                value="{{ old('bank_name') }}" placeholder="Bank Name">
+                                            <label for="bank_name">Bank Name</label>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-floating mb-3">
+                                            <input type="text" class="form-control" name="account_number" id="account_number"
+                                                value="{{ old('account_number') }}" placeholder="Account Number">
+                                            <label for="account_number">Account Number</label>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="form-floating mb-0">
+                                    <input type="text" class="form-control" name="routing_code" id="routing_code"
+                                        value="{{ old('routing_code') }}" placeholder="Routing / Swift Code">
+                                    <label for="routing_code">Routing / Swift Code</label>
+                                </div>
+                            </div>
+
+                            <!-- PayPal Fields -->
+                            <div id="payment_paypal" class="payment-method-fields p-3 bg-light rounded shadow-sm mb-3" style="display: none;">
+                                <div class="form-floating mb-0">
+                                    <input type="email" class="form-control" name="paypal_email" id="paypal_email"
+                                        value="{{ old('paypal_email') }}" placeholder="PayPal Email">
+                                    <label for="paypal_email">PayPal Registered Email</label>
+                                </div>
+                            </div>
+
+                            <!-- Payoneer Fields -->
+                            <div id="payment_payoneer" class="payment-method-fields p-3 bg-light rounded shadow-sm mb-3" style="display: none;">
+                                <div class="form-floating mb-0">
+                                    <input type="email" class="form-control" name="payoneer_email" id="payoneer_email"
+                                        value="{{ old('payoneer_email') }}" placeholder="Payoneer Email">
+                                    <label for="payoneer_email">Payoneer Registered Email</label>
                                 </div>
                             </div>
                         </div>
 
-                        <div class="form-floating mb-3">
-                            <input type="email" class="form-control @error('email') is-invalid @enderror" id="email"
-                                name="email" value="{{ old('email') }}" placeholder="name@example.com" required>
-                            <label for="email">Email Address *</label>
-                            @error('email')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <!-- Phone Number -->
-                        <div class="form-floating mb-3">
-                            <input type="text" class="form-control @error('phone') is-invalid @enderror" id="phone"
-                                name="phone" value="{{ old('phone') }}" placeholder="Phone Number">
-                            <label for="phone">Phone Number</label>
-                            @error('phone')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <!-- Payment Details -->
-                        <div class="form-floating mb-3">
-                            <textarea class="form-control @error('payment_details') is-invalid @enderror"
-                                id="payment_details" name="payment_details"
-                                placeholder="Payment Details">{{ old('payment_details') }}</textarea>
-                            <label for="payment_details">Payment Details (Optional)</label>
-                            <div class="form-text small">PayPal email, bank account, etc. You can add this later.</div>
-                            @error('payment_details')
-                                <div class="invalid-feedback">{{ $message }}</div>
-                            @enderror
-                        </div>
-
-                        <hr class="my-4 border-secondary-subtle">
-                        <h5 class="mb-3 text-secondary fw-bold small text-uppercase ls-1">Account Security</h5>
-
-                        <div class="row">
-                            <div class="col-md-6">
-                                <div class="form-floating mb-4 position-relative">
-                                    <input type="password" class="form-control @error('password') is-invalid @enderror"
-                                        id="password" name="password" placeholder="Password" required>
-                                    <label for="password">Password *</label>
-                                    <span class="password-toggle" onclick="togglePassword('password', this)">
-                                        <i class="fas fa-eye"></i>
-                                    </span>
-                                    @error('password')
-                                        <div class="invalid-feedback">{{ $message }}</div>
-                                    @enderror
+                        <!-- Section: Security -->
+                        <div class="mb-4">
+                            <h5 class="text-primary fw-bold small text-uppercase mb-3"><i class="fas fa-lock me-2"></i>Account Security</h5>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3 position-relative">
+                                        <input type="password" class="form-control @error('password') is-invalid @enderror"
+                                            id="password" name="password" placeholder="Password" required>
+                                        <label for="password">Password *</label>
+                                        <span class="password-toggle" onclick="togglePassword('password', this)">
+                                            <i class="fas fa-eye"></i>
+                                        </span>
+                                        @error('password')
+                                            <div class="invalid-feedback">{{ $message }}</div>
+                                        @enderror
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="col-md-6">
-                                <div class="form-floating mb-4 position-relative">
-                                    <input type="password" class="form-control" id="password_confirmation"
-                                        name="password_confirmation" placeholder="Confirm Password" required>
-                                    <label for="password_confirmation">Confirm *</label>
-                                    <span class="password-toggle" onclick="togglePassword('password_confirmation', this)">
-                                        <i class="fas fa-eye"></i>
-                                    </span>
+                                <div class="col-md-6">
+                                    <div class="form-floating mb-3 position-relative">
+                                        <input type="password" class="form-control" id="password_confirmation"
+                                            name="password_confirmation" placeholder="Confirm Password" required>
+                                        <label for="password_confirmation">Confirm Password *</label>
+                                        <span class="password-toggle" onclick="togglePassword('password_confirmation', this)">
+                                            <i class="fas fa-eye"></i>
+                                        </span>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -333,10 +430,10 @@
                             <input class="form-check-input @error('terms') is-invalid @enderror" type="checkbox"
                                 name="terms" id="terms" value="1" required>
                             <label class="form-check-label text-muted" for="terms">
-                                I agree to the <a href="{{ route('terms-of-service') }}" target="_blank"
+                                I agree to the <a href="{{ route('page.show', 'terms-of-service') }}" target="_blank"
                                     class="text-primary">Terms of Service</a>
-                                and <a href="{{ route('privacy-policy') }}" target="_blank" class="text-primary">Privacy
-                                    Policy</a>
+                                and <a href="{{ route('page.show', 'privacy-policy') }}" target="_blank"
+                                    class="text-primary">Privacy Policy</a>
                             </label>
                             @error('terms')
                                 <div class="invalid-feedback">{{ $message }}</div>
@@ -374,5 +471,23 @@
                 iconBase.classList.add('fa-eye');
             }
         }
+
+        function togglePaymentFields() {
+            const method = document.getElementById('payout_method').value;
+            const fields = document.querySelectorAll('.payment-method-fields');
+            
+            // Hide all payment method fields
+            fields.forEach(field => field.style.display = 'none');
+            
+            // Show selected method fields
+            const selectedField = document.getElementById('payment_' + method);
+            if (selectedField) {
+                selectedField.style.display = 'block';
+                selectedField.classList.add('animate__animated', 'animate__fadeIn');
+            }
+        }
+
+        // Initialize display on page load
+        document.addEventListener('DOMContentLoaded', togglePaymentFields);
     </script>
 @endpush

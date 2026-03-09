@@ -15,6 +15,8 @@
             padding: 2rem;
             background: #f8f9fa;
             min-height: calc(100vh - 140px);
+            box-sizing: border-box;
+            width: 100%;
         }
 
         /* Stats Grid */
@@ -196,6 +198,8 @@
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
             border: 1px solid rgba(0, 0, 0, 0.05);
             margin-bottom: 2rem;
+            box-sizing: border-box;
+            width: 100%;
         }
 
         .card-header-custom {
@@ -233,22 +237,30 @@
             display: flex;
             align-items: center;
             gap: 0;
+            width: 87%;
+            box-sizing: border-box;
         }
 
         .code-display input {
             flex: 1;
+            min-width: 0;
             padding: 0.75rem 1rem;
             border: 1px solid #d1d5db;
             border-right: none;
             border-radius: 0.5rem 0 0 0.5rem;
             background: #f9fafb;
             font-family: 'Courier New', monospace;
-            font-size: 1.125rem;
+            font-size: 1rem;
             font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-sizing: border-box;
         }
 
         .code-display button {
             padding: 0.75rem 1.5rem;
+            flex-shrink: 0;
             border: 1px solid #3b82f6;
             border-radius: 0 0.5rem 0.5rem 0;
             background: #3b82f6;
@@ -270,6 +282,8 @@
             font-size: 1.125rem;
             font-weight: 700;
             color: #10b981;
+            box-sizing: border-box;
+            width: 87%;
         }
 
         /* Table Styles */
@@ -370,11 +384,13 @@
                 padding: 1rem;
             }
 
-            .stats-grid {
-                grid-template-columns: 1fr;
+            .dashboard-card {
+                padding: 1.25rem;
             }
 
-            .quick-actions {
+            .stats-grid,
+            .quick-actions,
+            .affiliate-info-grid {
                 grid-template-columns: 1fr;
             }
 
@@ -580,85 +596,86 @@
                     </div>
                 </div>
             </div>
+        </div>
 
-            <!-- Recent Commissions -->
-            <div class="dashboard-card">
-                <div class="card-header-custom">
-                    <h3 class="card-title-custom">Recent Commissions</h3>
-                    @if($recentCommissions->count() > 0)
-                        <a href="{{ route('affiliate.commissions') }}"
-                            style="color: #667eea; text-decoration: none; font-weight: 600;">View All →</a>
-                    @endif
-                </div>
-
+        <!-- Recent Commissions -->
+        <div class="dashboard-card">
+            <div class="card-header-custom">
+                <h3 class="card-title-custom">Recent Commissions</h3>
                 @if($recentCommissions->count() > 0)
-                    <div class="table-responsive">
-                        <table class="dashboard-table">
-                            <thead>
-                                <tr>
-                                    <th>Date</th>
-                                    <th>Order</th>
-                                    <th>Product</th>
-                                    <th>Amount</th>
-                                    <th>Commission</th>
-                                    <th>Status</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                @foreach($recentCommissions as $commission)
-                                    <tr>
-                                        <td>
-                                            <strong>{{ $commission->created_at->format('M d, Y') }}</strong><br>
-                                            <small style="color: #9ca3af;">{{ $commission->created_at->format('h:i A') }}</small>
-                                        </td>
-                                        <td><strong>#{{ $commission->order->order_number }}</strong></td>
-                                        <td>{{ $commission->product->name ?? 'N/A' }}</td>
-                                        <td><strong>${{ number_format($commission->order_amount, 2) }}</strong></td>
-                                        <td style="color: #10b981; font-weight: 700;">
-                                            ${{ number_format($commission->commission_amount, 2) }}</td>
-                                        <td>
-                                            <span class="status-badge status-{{ $commission->status }}">
-                                                {{ ucfirst($commission->status) }}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                @endforeach
-                            </tbody>
-                        </table>
-                    </div>
-                @else
-                    <div class="empty-state">
-                        <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                        </svg>
-                        <h4>No commissions yet</h4>
-                        <p>Start sharing your affiliate links to earn!</p>
-                    </div>
+                    <a href="{{ route('affiliate.commissions') }}"
+                        style="color: #667eea; text-decoration: none; font-weight: 600;">View All →</a>
                 @endif
             </div>
+
+            @if($recentCommissions->count() > 0)
+                <div class="table-responsive">
+                    <table class="dashboard-table">
+                        <thead>
+                            <tr>
+                                <th>Date</th>
+                                <th>Order</th>
+                                <th>Product</th>
+                                <th>Amount</th>
+                                <th>Commission</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach($recentCommissions as $commission)
+                                <tr>
+                                    <td>
+                                        <strong>{{ $commission->created_at->format('M d, Y') }}</strong><br>
+                                        <small style="color: #9ca3af;">{{ $commission->created_at->format('h:i A') }}</small>
+                                    </td>
+                                    <td><strong>#{{ $commission->order->order_number }}</strong></td>
+                                    <td>{{ $commission->product->name ?? 'N/A' }}</td>
+                                    <td><strong>${{ number_format($commission->order_amount, 2) }}</strong></td>
+                                    <td style="color: #10b981; font-weight: 700;">
+                                        ${{ number_format($commission->commission_amount, 2) }}</td>
+                                    <td>
+                                        <span class="status-badge status-{{ $commission->status }}">
+                                            {{ ucfirst($commission->status) }}
+                                        </span>
+                                    </td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+            @else
+                <div class="empty-state">
+                    <svg fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
+                    </svg>
+                    <h4>No commissions yet</h4>
+                    <p>Start sharing your affiliate links to earn!</p>
+                </div>
+            @endif
         </div>
+    </div>
 @endsection
 
-    @push('admin-scripts')
-        <script>
-            function copyAffiliateCode() {
-                copyToClipboard('affiliateCode', event.target);
-            }
+@push('admin-scripts')
+    <script>
+        function copyAffiliateCode() {
+            copyToClipboard('affiliateCode', event.target);
+        }
 
-            function copyToClipboard(elementId, button) {
-                const input = document.getElementById(elementId);
-                input.select();
-                document.execCommand('copy');
+        function copyToClipboard(elementId, button) {
+            const input = document.getElementById(elementId);
+            input.select();
+            document.execCommand('copy');
 
-                const originalText = button.textContent;
-                button.textContent = 'Copied!';
-                button.style.background = '#10b981';
+            const originalText = button.textContent;
+            button.textContent = 'Copied!';
+            button.style.background = '#10b981';
 
-                setTimeout(() => {
-                    button.textContent = originalText;
-                    button.style.background = '#3b82f6';
-                }, 2000);
-            }
-        </script>
-    @endpush
+            setTimeout(() => {
+                button.textContent = originalText;
+                button.style.background = '#3b82f6';
+            }, 2000);
+        }
+    </script>
+@endpush

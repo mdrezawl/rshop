@@ -16,6 +16,8 @@ class Affiliate extends Authenticatable
         'email',
         'password',
         'phone',
+        'username',
+        'profile_image',
         'affiliate_code',
         'status',
         'commission_rate',
@@ -25,6 +27,14 @@ class Affiliate extends Authenticatable
         'total_clicks',
         'total_conversions',
         'payment_details',
+        'bank_name',
+        'account_number',
+        'routing_code',
+        'paypal_email',
+        'payoneer_email',
+        'country',
+        'city',
+        'address',
         'approved_at',
     ];
 
@@ -169,5 +179,15 @@ class Affiliate extends Authenticatable
     {
         $this->decrement('pending_earnings', $amount);
         $this->increment('paid_earnings', $amount);
+    }
+    /**
+     * Get profile image URL
+     */
+    public function getProfileImageUrl(): string
+    {
+        if ($this->profile_image) {
+            return asset('storage/' . $this->profile_image);
+        }
+        return 'https://ui-avatars.com/api/?name=' . urlencode($this->name) . '&background=3b82f6&color=fff';
     }
 }

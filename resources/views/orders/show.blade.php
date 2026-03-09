@@ -145,6 +145,33 @@
                                                         <i class="bi bi-lock me-1"></i> Subscription will be activated after order is confirmed.
                                                     </div>
                                                 @endif
+
+                                                {{-- Book Asset Access --}}
+                                                @php $bookAsset = $item->getFormatAsset(); @endphp
+                                                @if((in_array($order->order_status, ['delivered', 'completed']) || $order->payment_status === 'paid') && $bookAsset)
+                                                    <div class="mt-3">
+                                                        <h6 class="small fw-bold text-success mb-2"><i class="bi bi-journal-check me-1"></i> {{ $item->selected_format }} Asset:</h6>
+                                                        <div class="d-flex flex-wrap gap-2">
+                                                            @if(isset($bookAsset->type) && $bookAsset->type === 'link')
+                                                                <a href="{{ $bookAsset->link }}" target="_blank" class="btn btn-success btn-sm rounded-pill px-3 py-1" style="font-size: 0.75rem;">
+                                                                    <i class="bi bi-link-45deg"></i> Open Asset
+                                                                </a>
+                                                            @elseif(isset($bookAsset->file_url) && $bookAsset->file_url)
+                                                                <a href="{{ $bookAsset->file_url }}" target="_blank" class="btn btn-success btn-sm rounded-pill px-3 py-1" style="font-size: 0.75rem;">
+                                                                    <i class="bi bi-download"></i> Download {{ $bookAsset->file_name ?: 'File' }}
+                                                                </a>
+                                                            @elseif(isset($bookAsset->link) && $bookAsset->link)
+                                                                <a href="{{ $bookAsset->link }}" target="_blank" class="btn btn-success btn-sm rounded-pill px-3 py-1" style="font-size: 0.75rem;">
+                                                                    <i class="bi bi-link-45deg"></i> Open Asset
+                                                                </a>
+                                                            @endif
+                                                        </div>
+                                                    </div>
+                                                @elseif($bookAsset && !in_array($order->order_status, ['delivered', 'completed']) && $order->payment_status !== 'paid')
+                                                    <div class="mt-2 small text-muted italic">
+                                                        <i class="bi bi-lock me-1"></i> {{ $item->selected_format }} will be available after payment is confirmed.
+                                                    </div>
+                                                @endif
                                             </div>
                                         </div>
                                     </td>

@@ -62,31 +62,44 @@
         /* Keyword Tags Styles */
         .tags-input-container {
             border: 1px solid #ced4da;
-            padding: 0.375rem 0.75rem;
-            border-radius: 0.375rem;
+            padding: 0.5rem 1rem;
+            border-radius: 10px;
             display: flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 0.25rem;
+            gap: 0.5rem;
             background-color: #fff;
-            min-height: 38px;
+            min-height: 48px;
             cursor: text;
+            transition: all 0.2s ease;
         }
 
         .tags-input-container:focus-within {
-            border-color: #86b7fe;
-            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+            border-color: #0d6efd;
+            box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.15);
+        }
+
+        .tags-input-field {
+            border: none !important;
+            outline: none !important;
+            background: transparent !important;
+            flex-grow: 1;
+            min-width: 150px;
+            padding: 0.25rem 0;
+            font-size: 0.95rem;
         }
 
         .tag-pill {
-            background-color: #e9ecef;
-            color: #495057;
-            padding: 0.15rem 0.5rem;
-            border-radius: 50rem;
-            font-size: 0.875rem;
+            background-color: #f1f3f5;
+            color: #212529;
+            padding: 0.35rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.85rem;
+            font-weight: 500;
             display: flex;
             align-items: center;
-            gap: 0.35rem;
+            gap: 0.5rem;
+            border: 1px solid #dee2e6;
         }
 
         .tag-pill .remove-tag {
@@ -153,7 +166,10 @@
                                     onchange="toggleProductType()">
                                     <option value="simple" {{ ($product->product_type ?? 'simple') == 'simple' ? 'selected' : '' }}>Simple Physical Product</option>
                                     <option value="variable" {{ ($product->product_type ?? '') == 'variable' ? 'selected' : '' }}>Variable Product (Color, Size, etc)</option>
+                                    <option value="book" {{ ($product->product_type ?? '') == 'book' ? 'selected' : '' }}>Book
+                                        / Publishing</option>
                                     <option value="digital" {{ ($product->product_type ?? '') == 'digital' ? 'selected' : '' }}>Digital Product (Download)</option>
+                                    <option value="external" {{ ($product->product_type ?? '') == 'external' ? 'selected' : '' }}>External / Affiliate Product</option>
                                     <option value="subscription" {{ ($product->product_type ?? '') == 'subscription' ? 'selected' : '' }}>Subscription Plan</option>
                                     <option value="bundle" {{ ($product->product_type ?? '') == 'bundle' ? 'selected' : '' }}>
                                         Product Bundle</option>
@@ -305,6 +321,32 @@
                     </div>
                 </div>
 
+                <!-- External Affiliate Options -->
+                <div class="card mb-4" id="external-options" style="display: none;">
+                    <div class="card-header bg-white py-3 border-bottom-0">
+                        <h5 class="mb-0 fw-bold text-dark"><i
+                                class="fas fa-external-link-alt me-2 text-primary"></i>Affiliate / External Details</h5>
+                    </div>
+                    <div class="card-body pt-0">
+                        <div class="row g-3">
+                            <div class="col-md-8">
+                                <label class="form-label small fw-bold text-muted uppercase">Product URL *</label>
+                                <input type="url" name="external_url" class="form-control"
+                                    value="{{ old('external_url', $product->external_url) }}"
+                                    placeholder="https://example.com/...">
+                                <small class="text-muted">The destination link when the user clicks the buy button.</small>
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold text-muted uppercase">Button Text</label>
+                                <input type="text" name="external_button_text" class="form-control"
+                                    value="{{ old('external_button_text', $product->external_button_text) }}"
+                                    placeholder="Get it Now">
+                                <small class="text-muted">Default: "Buy Now"</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Variable Product Options -->
                 <div class="card mb-4" id="variable-options" style="display: none;">
                     <div class="card-header d-flex justify-content-between align-items-center">
@@ -399,6 +441,100 @@
                                 <label class="form-label">Key Features (Comma separated)</label>
                                 <textarea name="custom_attributes[plan_features]" class="form-control" rows="2"
                                     placeholder="Advanced Analytics, API Access, 24/7 Support">{{ $product->custom_attributes['plan_features'] ?? '' }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Book Information Details -->
+                <div class="card mb-4" id="book-options" style="display: none;">
+                    <div class="card-header bg-white py-3 border-bottom-0">
+                        <h5 class="mb-0 fw-bold text-dark d-flex align-items-center">
+                            <i class="fas fa-book-open me-2 text-primary"></i>Book Information & Details
+                        </h5>
+                    </div>
+                    <div class="card-body pt-0">
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold text-muted uppercase">Author *</label>
+                                <input type="text" name="author" class="form-control" placeholder="e.g. Morgan Housel" value="{{ old('author', $product->author) }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold text-muted uppercase">Narrator (Optional)</label>
+                                <input type="text" name="narrator" class="form-control" placeholder="For audiobooks" value="{{ old('narrator', $product->narrator) }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label small fw-bold text-muted uppercase">Publisher</label>
+                                <input type="text" name="publisher" class="form-control" placeholder="e.g. Harriman House" value="{{ old('publisher', $product->publisher) }}">
+                            </div>
+                        </div>
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-3">
+                                <label class="form-label small fw-bold text-muted uppercase">Publication Date</label>
+                                <input type="date" name="publication_date" class="form-control" value="{{ old('publication_date', ($product->publication_date ? \Carbon\Carbon::parse($product->publication_date)->format('Y-m-d') : '')) }}">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-bold text-muted uppercase">Language</label>
+                                <input type="text" name="language" class="form-control" placeholder="e.g. English" value="{{ old('language', $product->language ?? 'English') }}">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-bold text-muted uppercase">Listening Length</label>
+                                <input type="text" name="listening_length" class="form-control" placeholder="e.g. 5h 53m" value="{{ old('listening_length', $product->listening_length) }}">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label small fw-bold text-muted uppercase">Format Detail</label>
+                                <input type="text" name="book_format" class="form-control" placeholder="e.g. Unabridged" value="{{ old('book_format', $product->book_format) }}">
+                            </div>
+                        </div>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-12">
+                                <div class="form-check form-switch custom-switch">
+                                    <input class="form-check-input" type="checkbox" name="is_best_seller" id="is_best_seller" value="1" {{ old('is_best_seller', $product->is_best_seller) ? 'checked' : '' }}>
+                                    <label class="form-check-label fw-bold text-dark" for="is_best_seller">
+                                        <i class="fas fa-crown text-warning me-1"></i> Mark as Best Seller
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h6 class="small fw-bold text-muted uppercase mb-3 mt-4">Price Options (Formats like Kindle, Hardcover)</h6>
+                        <div class="p-3 bg-light rounded-4 mb-4 border border-dashed">
+                            <div id="book-pricing-container">
+                                <!-- Rows added via JS -->
+                            </div>
+                            <button type="button" class="btn btn-sm btn-white border px-3 rounded-pill mt-2" onclick="addBookPricingRow()">
+                                <i class="fas fa-plus me-1"></i> Add Format Option
+                            </button>
+                            <small class="text-muted d-block mt-2">Example: Kindle Edition | $10.44 | Available instantly</small>
+                        </div>
+
+                        <hr class="text-muted opacity-25">
+                        <h6 class="small fw-bold text-muted uppercase mb-3 mt-4">Preview & Sample Files</h6>
+                        <div class="row g-4">
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted uppercase">Audio Preview (MP3)</label>
+                                <input type="file" name="preview_audio_file" class="form-control mb-2" accept="audio/*">
+                                <input type="url" name="preview_audio" class="form-control" value="{{ old('preview_audio', $product->preview_audio) }}" placeholder="Or link to audio">
+                                @if($product->preview_audio)
+                                    <div class="mt-2">
+                                        <audio controls class="w-100" style="height: 35px;">
+                                            <source src="{{ $product->preview_audio }}" type="audio/mpeg">
+                                        </audio>
+                                    </div>
+                                @endif
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label small fw-bold text-muted uppercase">PDF Sample (Read Only)</label>
+                                <input type="file" name="preview_pdf_file" class="form-control mb-2" accept="application/pdf">
+                                <input type="url" name="preview_pdf" class="form-control" value="{{ old('preview_pdf', $product->preview_pdf) }}" placeholder="Or link to PDF">
+                                @if($product->preview_pdf)
+                                    <div class="mt-2">
+                                        <a href="{{ $product->preview_pdf }}" target="_blank" class="btn btn-sm btn-outline-info">
+                                            <i class="fas fa-file-pdf me-1"></i> View Current Sample
+                                        </a>
+                                    </div>
+                                @endif
                             </div>
                         </div>
                     </div>
@@ -509,16 +645,22 @@
                                 class="bg-light rounded p-2 mb-2 d-flex align-items-center justify-content-center"
                                 style="min-height: 200px;">
                                 @if($product->image)
-                                    <img src="{{ strpos($product->image, 'http') === false ? asset('storage/' . $product->image) : $product->image }}"
-                                        class="img-fluid rounded" style="max-height: 200px;">
+                                    @if($product->is_cover_video)
+                                        <video src="{{ strpos($product->image, 'http') === false ? asset('storage/' . $product->image) : $product->image }}"
+                                            class="img-fluid rounded" style="max-height: 200px;" controls></video>
+                                    @else
+                                        <img src="{{ strpos($product->image, 'http') === false ? asset('storage/' . $product->image) : $product->image }}"
+                                            class="img-fluid rounded" style="max-height: 200px;">
+                                    @endif
                                 @else
                                     <i class="fas fa-cloud-upload-alt fa-3x text-muted"></i>
                                 @endif
                             </div>
                             <label class="btn btn-outline-primary w-100">
-                                Change Image
-                                <input type="file" name="product_image" class="d-none" id="product_image" accept="image/*">
+                                Change Media
+                                <input type="file" name="product_image" class="d-none" id="product_image" accept="image/*,video/*">
                             </label>
+                            <div class="text-muted small mt-2">Max: 200MB (Video) / 10MB (Image)</div>
                         </div>
                     </div>
                 </div>
@@ -534,10 +676,18 @@
                         <div class="d-flex flex-wrap gap-2 mb-3">
                             @foreach($product->images as $image)
                                 <div class="gallery-preview-item">
-                                    <img src="{{ strpos($image->image_url, 'http') === false ? asset('storage/' . $image->image_url) : $image->image_url }}"
-                                        alt="Gallery" onclick="openImageModal(this.src)">
-                                    <button type="button" class="gallery-delete-btn"
-                                        onclick="deleteExistingImage(this, {{ $image->id }})">
+                                    @php
+                                        $mediaUrl = strpos($image->image_url, 'http') === false ? asset('storage/' . $image->image_url) : $image->image_url;
+                                    @endphp
+                                    @if($image->type === 'video')
+                                        <video src="{{ $mediaUrl }}" style="width: 100%; height: 100%; object-fit: cover;" onclick="openVideoModal('{{ $mediaUrl }}')"></video>
+                                        <div class="position-absolute bottom-0 start-0 w-100 bg-dark bg-opacity-50 text-white small p-1 text-center" style="pointer-events: none;">
+                                            <i class="fas fa-video me-1"></i>
+                                        </div>
+                                    @else
+                                        <img src="{{ $mediaUrl }}" alt="Gallery" onclick="openImageModal(this.src)">
+                                    @endif
+                                    <button type="button" class="gallery-delete-btn" onclick="deleteExistingImage(this, {{ $image->id }})">
                                         <i class="fas fa-times"></i>
                                     </button>
                                 </div>
@@ -547,9 +697,9 @@
                         <div class="mb-3 text-center">
                             <label class="btn btn-outline-primary w-100 dashed-border p-3">
                                 <i class="fas fa-images fa-2x mb-2 text-primary-subtle"></i><br>
-                                <span>Click to add more images</span>
+                                <span>Click to add more media</span>
                                 <input type="file" name="gallery_images[]" id="gallery_images" class="d-none" multiple
-                                    accept="image/*">
+                                    accept="image/*,video/*">
                             </label>
                         </div>
 
@@ -605,8 +755,36 @@
         document.getElementById('product_image').onchange = function (evt) {
             const [file] = evt.target.files;
             if (file) {
-                document.getElementById('image-preview').innerHTML = `<img src="${URL.createObjectURL(file)}" class="img-fluid rounded" style="max-height: 200px;">`;
+                const preview = document.getElementById('image-preview');
+                if (file.type.startsWith('video/')) {
+                    preview.innerHTML = `<video src="${URL.createObjectURL(file)}" class="img-fluid rounded" style="max-height: 200px;" controls></video>`;
+                } else {
+                    preview.innerHTML = `<img src="${URL.createObjectURL(file)}" class="img-fluid rounded" style="max-height: 200px;">`;
+                }
             }
+        }
+
+        // Book Preview Feedback
+        const audioInput = document.querySelector('input[name="preview_audio_file"]');
+        if(audioInput) {
+            audioInput.onchange = function() {
+                if(this.files.length > 0) {
+                    const label = this.nextElementSibling;
+                    if(label && label.classList.contains('form-control')) {
+                        // Just a visual hint
+                    }
+                    alert('New Audio Preview selected: ' + this.files[0].name);
+                }
+            };
+        }
+
+        const pdfInput = document.querySelector('input[name="preview_pdf_file"]');
+        if(pdfInput) {
+            pdfInput.onchange = function() {
+                if(this.files.length > 0) {
+                    alert('New PDF Sample selected: ' + this.files[0].name);
+                }
+            };
         }
 
         let variantIndex = {{ $product->variants->count() }};
@@ -623,14 +801,14 @@
                 const row = document.createElement('div');
                 row.className = 'd-flex gap-2 mb-2 align-items-center';
                 row.innerHTML = `
-                                <input type="text" class="form-control form-control-sm" value="${v.name}" onchange="updateVariationType(${index}, 'name', this.value)" placeholder="Attribute Name">
-                                <select class="form-select form-select-sm" style="width: 120px;" onchange="updateVariationType(${index}, 'type', this.value)">
-                                    <option value="text" ${v.type === 'text' ? 'selected' : ''}>Text</option>
-                                    <option value="color" ${v.type === 'color' ? 'selected' : ''}>Color Hex</option>
-                                </select>
-                                <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeVariationType(${index})">
-                                    <i class="fas fa-times"></i>
-                                </button>`;
+                                        <input type="text" class="form-control form-control-sm" value="${v.name}" onchange="updateVariationType(${index}, 'name', this.value)" placeholder="Attribute Name">
+                                        <select class="form-select form-select-sm" style="width: 120px;" onchange="updateVariationType(${index}, 'type', this.value)">
+                                            <option value="text" ${v.type === 'text' ? 'selected' : ''}>Text</option>
+                                            <option value="color" ${v.type === 'color' ? 'selected' : ''}>Color Hex</option>
+                                        </select>
+                                        <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeVariationType(${index})">
+                                            <i class="fas fa-times"></i>
+                                        </button>`;
                 container.appendChild(row);
             });
         }
@@ -655,11 +833,11 @@
             const row = document.createElement('tr');
             row.className = 'variant-row';
             row.innerHTML = `
-                            <td><input type="text" name="variants[${variantIndex}][name]" class="form-control form-control-sm" placeholder="e.g. Red-XL"></td>
-                            <td><input type="number" step="0.01" name="variants[${variantIndex}][price]" class="form-control form-control-sm" placeholder="0.00"></td>
-                            <td><input type="number" name="variants[${variantIndex}][stock]" class="form-control form-control-sm" value="0"></td>
-                            <td><input type="file" name="variants[${variantIndex}][image]" class="form-control form-control-sm" accept="image/*"></td>
-                            <td><button type="button" class="btn btn-link text-danger p-0" onclick="removeRow(this)"><i class="fas fa-times"></i></button></td>`;
+                                    <td><input type="text" name="variants[${variantIndex}][name]" class="form-control form-control-sm" placeholder="e.g. Red-XL"></td>
+                                    <td><input type="number" step="0.01" name="variants[${variantIndex}][price]" class="form-control form-control-sm" placeholder="0.00"></td>
+                                    <td><input type="number" name="variants[${variantIndex}][stock]" class="form-control form-control-sm" value="0"></td>
+                                    <td><input type="file" name="variants[${variantIndex}][image]" class="form-control form-control-sm" accept="image/*"></td>
+                                    <td><button type="button" class="btn btn-link text-danger p-0" onclick="removeRow(this)"><i class="fas fa-times"></i></button></td>`;
             container.appendChild(row);
             variantIndex++;
         }
@@ -669,10 +847,14 @@
             const priceInput = document.querySelector('input[name="price"]');
             const stockInput = document.querySelector('input[name="stock"]');
 
-            document.getElementById('physical-options').style.display = (type === 'simple' || type === 'bundle' || type === 'variable') ? 'block' : 'none';
-            document.getElementById('digital-options').style.display = (type === 'digital') ? 'block' : 'none';
+            document.getElementById('physical-options').style.display = (type === 'simple' || type === 'bundle' || type === 'variable' || type === 'book') ? 'block' : 'none';
+            document.getElementById('digital-options').style.display = (type === 'digital' || type === 'book') ? 'block' : 'none';
             document.getElementById('bundle-options').style.display = (type === 'bundle') ? 'block' : 'none';
             document.getElementById('subscription-options').style.display = (type === 'subscription') ? 'block' : 'none';
+            document.getElementById('external-options').style.display = (type === 'external') ? 'block' : 'none';
+            if (document.getElementById('book-options')) {
+                document.getElementById('book-options').style.display = (type === 'book') ? 'block' : 'none';
+            }
 
             if (type === 'variable') {
                 document.getElementById('variable-options').style.display = 'block';
@@ -694,30 +876,30 @@
             row.id = `asset-row-${assetIndex}`;
 
             row.innerHTML = `
-                    <td>
-                        <select name="digital_assets[${assetIndex}][type]" class="form-select form-select-sm" onchange="toggleAssetInput(${assetIndex}, this.value)">
-                            <option value="download">Downloadable File</option>
-                            <option value="stream">Streamable Media</option>
-                            <option value="link">External Link / URL</option>
-                        </select>
-                    </td>
-                    <td>
-                        <div id="asset-file-${assetIndex}">
-                            <input type="file" name="digital_assets[${assetIndex}][file]" class="form-control form-control-sm">
-                        </div>
-                        <div id="asset-link-${assetIndex}" style="display: none;">
-                            <input type="url" name="digital_assets[${assetIndex}][link]" class="form-control form-control-sm" placeholder="https://...">
-                        </div>
-                    </td>
-                    <td>
-                        <input type="number" name="digital_assets[${assetIndex}][limit]" class="form-control form-control-sm" placeholder="Unlimited">
-                    </td>
-                    <td class="text-center">
-                        <button type="button" class="btn btn-link text-danger p-0" onclick="removeAssetRow(${assetIndex})">
-                            <i class="fas fa-trash"></i>
-                        </button>
-                    </td>
-                `;
+                            <td>
+                                <select name="digital_assets[${assetIndex}][type]" class="form-select form-select-sm" onchange="toggleAssetInput(${assetIndex}, this.value)">
+                                    <option value="download">Downloadable File</option>
+                                    <option value="stream">Streamable Media</option>
+                                    <option value="link">External Link / URL</option>
+                                </select>
+                            </td>
+                            <td>
+                                <div id="asset-file-${assetIndex}">
+                                    <input type="file" name="digital_assets[${assetIndex}][file]" class="form-control form-control-sm">
+                                </div>
+                                <div id="asset-link-${assetIndex}" style="display: none;">
+                                    <input type="url" name="digital_assets[${assetIndex}][link]" class="form-control form-control-sm" placeholder="https://...">
+                                </div>
+                            </td>
+                            <td>
+                                <input type="number" name="digital_assets[${assetIndex}][limit]" class="form-control form-control-sm" placeholder="Unlimited">
+                            </td>
+                            <td class="text-center">
+                                <button type="button" class="btn btn-link text-danger p-0" onclick="removeAssetRow(${assetIndex})">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </td>
+                        `;
             container.appendChild(row);
             assetIndex++;
         }
@@ -777,9 +959,9 @@
             const row = document.createElement('div');
             row.className = 'row g-2 mb-2 attribute-row';
             row.innerHTML = `
-                            <div class="col-md-5"><input type="text" name="attributes[${attrIndex}][name]" class="form-control" placeholder="Name"></div>
-                            <div class="col-md-6"><input type="text" name="attributes[${attrIndex}][value]" class="form-control" placeholder="Value"></div>
-                            <div class="col-md-1"><button type="button" class="btn btn-outline-danger w-100" onclick="removeRow(this)"><i class="fas fa-trash"></i></button></div>`;
+                                    <div class="col-md-5"><input type="text" name="attributes[${attrIndex}][name]" class="form-control" placeholder="Name"></div>
+                                    <div class="col-md-6"><input type="text" name="attributes[${attrIndex}][value]" class="form-control" placeholder="Value"></div>
+                                    <div class="col-md-1"><button type="button" class="btn btn-outline-danger w-100" onclick="removeRow(this)"><i class="fas fa-trash"></i></button></div>`;
             container.appendChild(row);
             attrIndex++;
         }
@@ -803,14 +985,25 @@
         function updateGalleryPreview() {
             galleryPreview.innerHTML = '';
             Array.from(galleryFiles.files).forEach((file, index) => {
-                const reader = new FileReader();
-                reader.onload = function (e) {
-                    const div = document.createElement('div');
-                    div.className = 'gallery-preview-item';
-                    div.innerHTML = `<img src="${e.target.result}"><button type="button" class="gallery-delete-btn" onclick="removeStagedImage(${index})"><i class="fas fa-times"></i></button>`;
-                    galleryPreview.appendChild(div);
+                const div = document.createElement('div');
+                div.className = 'gallery-preview-item';
+                const fileUrl = URL.createObjectURL(file);
+                
+                if (file.type.startsWith('video/')) {
+                    div.innerHTML = `
+                        <video src="${fileUrl}" style="width: 100%; height: 100%; object-fit: cover;" onclick="openVideoModal('${fileUrl}')"></video>
+                        <div class="position-absolute bottom-0 start-0 w-100 bg-dark bg-opacity-50 text-white small p-1 text-center" style="pointer-events: none;">
+                            <i class="fas fa-video me-1"></i> Video
+                        </div>
+                        <button type="button" class="gallery-delete-btn" onclick="removeStagedImage(${index})"><i class="fas fa-times"></i></button>
+                    `;
+                } else {
+                    div.innerHTML = `
+                        <img src="${fileUrl}" onclick="openImageModal('${fileUrl}')">
+                        <button type="button" class="gallery-delete-btn" onclick="removeStagedImage(${index})"><i class="fas fa-times"></i></button>
+                    `;
                 }
-                reader.readAsDataURL(file);
+                galleryPreview.appendChild(div);
             });
         }
 
@@ -836,20 +1029,123 @@
 
         function openImageModal(src) {
             const modalHtml = `
-                            <div class="modal fade" id="imageViewModal" tabindex="-1" aria-hidden="true" style="z-index: 1060;">
-                                <div class="modal-dialog modal-dialog-centered modal-lg">
-                                    <div class="modal-content bg-transparent border-0 shadow-none">
-                                        <div class="modal-body p-0 text-center">
-                                            <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3" data-bs-dismiss="modal"></button>
-                                            <img src="${src}" class="img-fluid rounded shadow-lg" style="max-height: 85vh;">
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>`;
-            $('#imageViewModal').remove();
-            $('body').append(modalHtml);
-            new bootstrap.Modal('#imageViewModal').show();
+                <div class="modal fade" id="mediaViewModal" tabindex="-1" aria-hidden="true" style="z-index: 1060;">
+                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                        <div class="modal-content bg-transparent border-0 shadow-none">
+                            <div class="modal-body p-0 text-center">
+                                <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3 shadow" data-bs-dismiss="modal" style="z-index: 1070; background-color: white; padding: 0.5rem;"></button>
+                                <img src="${src}" class="img-fluid rounded shadow-lg" style="max-height: 85vh;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            showModal(modalHtml);
         }
+
+        function openVideoModal(src) {
+            const modalHtml = `
+                <div class="modal fade" id="mediaViewModal" tabindex="-1" aria-hidden="true" style="z-index: 1060;">
+                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                        <div class="modal-content bg-transparent border-0 shadow-none">
+                            <div class="modal-body p-0 text-center">
+                                <button type="button" class="btn-close btn-close-white position-absolute top-0 end-0 m-3 shadow" data-bs-dismiss="modal" style="z-index: 1070; background-color: white; padding: 0.5rem;"></button>
+                                <video src="${src}" class="img-fluid rounded shadow-lg" style="max-height: 85vh;" controls autoplay></video>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+            showModal(modalHtml);
+        }
+
+        function showModal(html) {
+            const existing = document.getElementById('mediaViewModal');
+            if (existing) existing.remove();
+            document.body.insertAdjacentHTML('beforeend', html);
+            new bootstrap.Modal(document.getElementById('mediaViewModal')).show();
+        }
+
+        let pricingInx = 0;
+        function addBookPricingRow(data = {}) {
+            const container = document.getElementById('book-pricing-container');
+            if (!container) return;
+            const card = document.createElement('div');
+            card.className = 'pricing-row-card p-3 mb-3 border rounded-4 bg-white shadow-sm';
+            card.innerHTML = `
+                <div class="row g-3">
+                    <div class="col-md-4">
+                        <label class="small fw-bold text-muted mb-1">Format Title</label>
+                        <input type="text" name="book_pricing[${pricingInx}][format]" class="form-control form-control-sm" placeholder="Kindle Edition" value="${data.format || ''}">
+                    </div>
+                    <div class="col-md-2">
+                        <label class="small fw-bold text-muted mb-1">Price ($)</label>
+                        <input type="number" name="book_pricing[${pricingInx}][price]" class="form-control form-control-sm fw-bold" placeholder="0.00" step="0.01" value="${data.price || ''}">
+                    </div>
+                    <div class="col-md-5">
+                        <label class="small fw-bold text-muted mb-1">Note / Tagline</label>
+                        <input type="text" name="book_pricing[${pricingInx}][note]" class="form-control form-control-sm" placeholder="Available instantly" value="${data.note || ''}">
+                    </div>
+                    <div class="col-md-1 d-flex align-items-end justify-content-center">
+                        <button type="button" class="btn btn-sm btn-outline-danger border-0" onclick="this.closest('.pricing-row-card').remove()">
+                            <i class="fas fa-trash-alt"></i>
+                        </button>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="small fw-bold text-muted mb-1">Buy Box Title</label>
+                        <input type="text" name="book_pricing[${pricingInx}][title]" class="form-control form-control-sm" placeholder="e.g. Buy The Art of Agentic Coding" value="${data.title || ''}">
+                    </div>
+                    <div class="col-md-6">
+                        <label class="small fw-bold text-muted mb-1">Buy Box Description</label>
+                        <input type="text" name="book_pricing[${pricingInx}][description]" class="form-control form-control-sm" placeholder="e.g. Master the future of software engineering" value="${data.description || ''}">
+                    </div>
+                    
+                    <div class="col-md-3">
+                        <label class="small fw-bold text-muted mb-1">Asset Type</label>
+                        <select name="book_pricing[${pricingInx}][type]" class="form-select form-select-sm" onchange="toggleAssetInput(${pricingInx}, this.value)">
+                            <option value="file" ${data.type === 'file' || !data.type ? 'selected' : ''}>Upload File</option>
+                            <option value="link" ${data.type === 'link' ? 'selected' : ''}>URL / Link</option>
+                        </select>
+                    </div>
+                    
+                    <div class="col-md-9" id="asset-container-${pricingInx}">
+                        <div class="asset-input-file" style="display: ${data.type === 'link' ? 'none' : 'block'}">
+                            <label class="small fw-bold text-muted mb-1">Upload Asset (PDF, MP3, MP4, etc.)</label>
+                            <input type="file" name="book_pricing_files[${pricingInx}]" class="form-control form-control-sm">
+                            ${data.file_url ? `<div class="mt-1 small"><a href="${data.file_url}" target="_blank" class="text-primary fw-bold text-decoration-none"><i class="fas fa-external-link-alt me-1"></i> Current: ${data.file_name || 'View File'}</a></div>` : ''}
+                            <input type="hidden" name="book_pricing[${pricingInx}][file_url]" value="${data.file_url || ''}">
+                            <input type="hidden" name="book_pricing[${pricingInx}][file_name]" value="${data.file_name || ''}">
+                        </div>
+                        <div class="asset-input-link" style="display: ${data.type === 'link' ? 'block' : 'none'}">
+                            <label class="small fw-bold text-muted mb-1">Asset URL / External Link</label>
+                            <input type="url" name="book_pricing[${pricingInx}][link]" class="form-control form-control-sm" placeholder="https://example.com/file" value="${data.link || ''}">
+                        </div>
+                    </div>
+                </div>
+            `;
+            container.appendChild(card);
+            pricingInx++;
+        }
+
+        function toggleAssetInput(inx, value) {
+            const container = document.getElementById(`asset-container-${inx}`);
+            const fileInput = container.querySelector('.asset-input-file');
+            const linkInput = container.querySelector('.asset-input-link');
+            if (value === 'link') {
+                fileInput.style.display = 'none';
+                linkInput.style.display = 'block';
+            } else {
+                fileInput.style.display = 'block';
+                linkInput.style.display = 'none';
+            }
+        }
+
+        @if($product->book_pricing)
+            @foreach($product->book_pricing as $pricing)
+                addBookPricingRow(@json($pricing));
+            @endforeach
+        @endif
 
         // Tagging Logic
         function initTagInput(containerId, visualInputId, hiddenInputId) {

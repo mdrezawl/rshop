@@ -9,7 +9,7 @@
             border-radius: 20px;
             padding: 3rem;
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
-            max-width: 800px;
+            max-width: 100%;
             margin: 2rem auto;
         }
 
@@ -51,7 +51,7 @@
 @section('content')
     <div class="dashboard-main">
         <div class="row justify-content-center">
-            <div class="col-md-10">
+            <div class="col-12">
                 <h2 class="mb-4 fw-bold text-gray-800">My Subscription</h2>
 
                 <div class="subscription-details-card">
@@ -69,12 +69,12 @@
                                         <i class="fas fa-clock me-1"></i> {{ ceil($daysLeft) }} days remaining
                                     </small>
                                 @elseif($daysLeft == 0)
-                                     <small class="text-warning fw-bold">Expires Today!</small>
+                                    <small class="text-warning fw-bold">Expires Today!</small>
                                 @else
-                                     <small class="text-danger fw-bold">Expired</small>
+                                    <small class="text-danger fw-bold">Expired</small>
                                 @endif
                             @endif
-                            
+
                             @if($activeSubscription->status === 'pending')
                                 <div class="alert alert-warning mt-2 small p-2">
                                     <i class="fas fa-hourglass-half me-1"></i> Waiting for Admin Approval.
@@ -121,12 +121,12 @@
                 <div class="mt-5 text-center">
                     <h4 class="mb-4 fw-bold">Current Plan Features</h4>
                     <div class="row justify-content-center">
-                        <div class="col-md-8">
+                        <div class="col-12">
                             <div class="bg-white p-4 rounded-3 shadow-sm text-start">
                                 <ul class="list-unstyled mb-0 row">
                                     @if($activeSubscription->plan && is_array($activeSubscription->plan->features))
                                         @foreach($activeSubscription->plan->features as $feature)
-                                            <li class="col-md-6 mb-2">
+                                            <li class="col-md-4 mb-2">
                                                 <i class="fas fa-check-circle text-success me-2"></i> {{ $feature }}
                                             </li>
                                         @endforeach

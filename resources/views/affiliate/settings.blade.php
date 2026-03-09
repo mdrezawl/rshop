@@ -8,10 +8,12 @@
             padding: 2rem;
             background: #f8f9fa;
             min-height: calc(100vh - 140px);
+            box-sizing: border-box;
+            width: 100%;
         }
 
         .settings-container {
-            max-width: 900px;
+            max-width: 100%;
             margin: 0 auto;
         }
 
@@ -46,6 +48,8 @@
             box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
             padding: 2.5rem;
             margin-bottom: 2.5rem;
+            box-sizing: border-box;
+            width: 100%;
         }
 
         .settings-card h2 {
@@ -82,27 +86,37 @@
             border-radius: 8px;
             background: #f9fafb;
             font-size: 0.9375rem;
+            box-sizing: border-box;
+            width: 87%;
         }
 
         .code-display {
             display: flex;
             align-items: stretch;
+            width: 87%;
+            box-sizing: border-box;
         }
 
         .code-input {
             flex: 1;
+            min-width: 0;
             padding: 0.75rem 1rem;
             border: 1px solid #d1d5db;
             border-right: none;
             border-radius: 8px 0 0 8px;
             background: #f9fafb;
             font-family: 'Courier New', monospace;
-            font-size: 1.125rem;
+            font-size: 1rem;
             font-weight: 600;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            box-sizing: border-box;
         }
 
         .copy-btn {
             padding: 0.75rem 1.5rem;
+            flex-shrink: 0;
             background: #3b82f6;
             color: white;
             border: none;
@@ -255,6 +269,7 @@
             font-size: 0.9375rem;
             transition: all 0.2s;
             resize: vertical;
+            box-sizing: border-box;
         }
 
         .form-textarea:focus {
@@ -376,15 +391,26 @@
             }
 
             .settings-card {
-                padding: 1.5rem;
+                padding: 1.25rem;
+                margin-bottom: 1.5rem;
             }
 
             .info-grid {
                 grid-template-columns: 1fr;
+                gap: 1.25rem;
             }
 
             .stats-grid {
                 grid-template-columns: repeat(2, 1fr);
+                gap: 1rem;
+            }
+
+            .stat-box {
+                padding: 1.25rem 0.75rem;
+            }
+
+            .stat-value {
+                font-size: 1.25rem;
             }
 
             .quick-links {
@@ -510,6 +536,87 @@
                 </div>
             </div>
 
+            <!-- Profile & Address Settings -->
+            <div class="settings-card">
+                <h2>Profile & Address</h2>
+
+                <form action="{{ route('affiliate.settings.update') }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    @method('PUT')
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="username" class="form-label">Username / Affiliate ID</label>
+                                <input type="text" id="username" name="username" value="{{ old('username', $affiliate->username) }}" class="info-value" style="width: 100%; background: white;">
+                                @error('username')
+                                    <p class="form-error">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="phone" class="form-label">Phone Number</label>
+                                <input type="text" id="phone" name="phone" value="{{ old('phone', $affiliate->phone) }}" class="info-value" style="width: 100%; background: white;">
+                                @error('phone')
+                                    <p class="form-error">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="country" class="form-label">Country</label>
+                                <input type="text" id="country" name="country" value="{{ old('country', $affiliate->country) }}" class="info-value" style="width: 100%; background: white;">
+                                @error('country')
+                                    <p class="form-error">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="city" class="form-label">City</label>
+                                <input type="text" id="city" name="city" value="{{ old('city', $affiliate->city) }}" class="info-value" style="width: 100%; background: white;">
+                                @error('city')
+                                    <p class="form-error">{{ $message }}</p>
+                                @enderror
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address" class="form-label">Full Address</label>
+                        <textarea id="address" name="address" rows="3" class="form-textarea">{{ old('address', $affiliate->address) }}</textarea>
+                        @error('address')
+                            <p class="form-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profile_image" class="form-label">Profile Image</label>
+                        <div class="mb-3">
+                            <img src="{{ $affiliate->getProfileImageUrl() }}" alt="Profile" 
+                                style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid #f3f4f6;" 
+                                class="shadow-sm">
+                        </div>
+                        <input type="file" id="profile_image" name="profile_image" class="form-control" accept="image/*">
+                        <small class="text-muted d-block mt-2">Recommended size: 200x200px. Max size: 2MB.</small>
+                    </div>
+                        @error('profile_image')
+                            <p class="form-error">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div style="text-align: right; margin-top: 1rem;">
+                        <button type="submit" class="submit-btn">
+                            Update Profile
+                        </button>
+                    </div>
+                </form>
+            </div>
+
             <!-- Payment Settings -->
             <div class="settings-card">
                 <h2>Payment Settings</h2>
@@ -518,32 +625,53 @@
                     @csrf
                     @method('PUT')
 
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="bank_name" class="form-label">Bank Name</label>
+                                <input type="text" id="bank_name" name="bank_name" value="{{ old('bank_name', $affiliate->bank_name) }}" class="info-value" style="width: 100%; background: white;">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="account_number" class="form-label">Account Number</label>
+                                <input type="text" id="account_number" name="account_number" value="{{ old('account_number', $affiliate->account_number) }}" class="info-value" style="width: 100%; background: white;">
+                            </div>
+                        </div>
+                    </div>
+
                     <div class="form-group">
-                        <label for="payment_details" class="form-label">Payment Details</label>
-                        <textarea id="payment_details" name="payment_details" rows="6" class="form-textarea"
-                            placeholder="Enter your payment details (e.g., PayPal email, bank account info, etc.)">{{ old('payment_details', $affiliate->payment_details) }}</textarea>
-                        <p class="form-hint">
-                            This information will be used when processing your payout requests. Please ensure it's accurate
-                            and up to date.
-                        </p>
-                        @error('payment_details')
-                            <p class="form-error">{{ $message }}</p>
-                        @enderror
+                        <label for="routing_code" class="form-label">Routing / Swift Code</label>
+                        <input type="text" id="routing_code" name="routing_code" value="{{ old('routing_code', $affiliate->routing_code) }}" class="info-value" style="width: 100%; background: white;">
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="paypal_email" class="form-label">PayPal Email</label>
+                                <input type="email" id="paypal_email" name="paypal_email" value="{{ old('paypal_email', $affiliate->paypal_email) }}" class="info-value" style="width: 100%; background: white;">
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="form-group">
+                                <label for="payoneer_email" class="form-label">Payoneer Email</label>
+                                <input type="email" id="payoneer_email" name="payoneer_email" value="{{ old('payoneer_email', $affiliate->payoneer_email) }}" class="info-value" style="width: 100%; background: white;">
+                            </div>
+                        </div>
                     </div>
 
                     <div class="tips-box">
                         <h3>💡 Payment Information Tips</h3>
                         <ul>
-                            <li>• For PayPal: Include your PayPal email address</li>
-                            <li>• For Bank Transfer: Include account number, routing number, and bank name</li>
-                            <li>• For Stripe: Include your Stripe account email</li>
-                            <li>• Ensure all information is accurate to avoid payment delays</li>
+                            <li>• Ensure all bank details are correct for wire transfers</li>
+                            <li>• Use your primary PayPal email address</li>
+                            <li>• Profile image helps in verified identification</li>
                         </ul>
                     </div>
 
                     <div style="text-align: right;">
-                        <button type="submit" class="submit-btn">
-                            Save Changes
+                        <button type="submit" class="submit-btn" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%);">
+                            Save Payment Details
                         </button>
                     </div>
                 </form>

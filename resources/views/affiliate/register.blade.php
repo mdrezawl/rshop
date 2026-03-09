@@ -152,9 +152,9 @@
                             <input type="checkbox" name="terms" value="1" required
                                 class="mt-1 mr-3 h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
                             <span class="text-sm text-gray-700">
-                                I agree to the <a href="{{ route('terms-of-service') }}"
+                                I agree to the <a href="{{ route('page.show', 'terms-of-service') }}"
                                     class="text-blue-600 hover:text-blue-700 underline" target="_blank">Terms of Service</a>
-                                and <a href="{{ route('privacy-policy') }}"
+                                and <a href="{{ route('page.show', 'privacy-policy') }}"
                                     class="text-blue-600 hover:text-blue-700 underline" target="_blank">Privacy Policy</a>.
                                 I understand that my application will be reviewed by the admin team.
                             </span>

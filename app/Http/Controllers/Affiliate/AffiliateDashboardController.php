@@ -116,7 +116,9 @@ class AffiliateDashboardController extends Controller
         }
 
         if ($category) {
-            $query->where('category_id', $category);
+            $query->whereHas('categories', function ($q) use ($category) {
+                $q->where('categories.id', $category);
+            });
         }
 
         $products = $query->orderBy('name')->paginate(20);
@@ -140,7 +142,12 @@ class AffiliateDashboardController extends Controller
         $settings = \App\Models\Setting::getInstance();
         $minPayoutAmount = $settings->min_affiliate_withdrawal ?? 50.00;
 
-        return view('affiliate.payouts', compact('affiliate', 'payouts', 'minPayoutAmount'));
+        $activeMethods = \Illuminate\Support\Facades\DB::table('payment_methods')
+            ->where('is_active', true)
+            ->orderBy('sort_order')
+            ->get();
+
+        return view('affiliate.payouts', compact('affiliate', 'payouts', 'minPayoutAmount', 'activeMethods'));
     }
 
     /**
@@ -199,17 +206,38 @@ class AffiliateDashboardController extends Controller
      */
     public function updateSettings(Request $request)
     {
-        $request->validate([
-            'payment_details' => 'nullable|string|max:1000',
-        ]);
-
         $affiliate = Auth::guard('affiliate')->user();
         if (!$affiliate)
             return redirect()->route('affiliate.login')->with('error', 'You must be logged in as an affiliate to perform this action.');
 
-        $affiliate->update([
-            'payment_details' => $request->payment_details,
+        $request->validate([
+            'username' => 'required|string|max:255|unique:affiliates,username,' . $affiliate->id,
+            'phone' => 'nullable|string|max:20',
+            'bank_name' => 'nullable|string|max:255',
+            'account_number' => 'nullable|string|max:255',
+            'routing_code' => 'nullable|string|max:255',
+            'paypal_email' => 'nullable|email|max:255',
+            'payoneer_email' => 'nullable|email|max:255',
+            'country' => 'nullable|string|max:255',
+            'city' => 'nullable|string|max:255',
+            'address' => 'nullable|string|max:500',
+            'profile_image' => 'nullable|image|max:2048',
         ]);
+
+        $data = $request->only([
+            'username', 'phone', 'bank_name', 'account_number', 'routing_code', 
+            'paypal_email', 'payoneer_email', 'country', 'city', 'address'
+        ]);
+
+        if ($request->hasFile('profile_image')) {
+            // Delete old image if exists
+            if ($affiliate->profile_image && \Illuminate\Support\Facades\Storage::disk('public')->exists($affiliate->profile_image)) {
+                \Illuminate\Support\Facades\Storage::disk('public')->delete($affiliate->profile_image);
+            }
+            $data['profile_image'] = $request->file('profile_image')->store('affiliates/profiles', 'public');
+        }
+
+        $affiliate->update($data);
 
         return back()->with('success', 'Settings updated successfully.');
     }

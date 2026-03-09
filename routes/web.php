@@ -26,6 +26,7 @@ Route::group(['prefix' => 'install', 'as' => 'installer.'], function () {
 
 // Home Page
 Route::get('/', [App\Http\Controllers\HomeController::class, 'index'])->name('home');
+Route::post('/support-ticket-store', [App\Http\Controllers\SupportTicketController::class, 'store'])->name('support-ticket.store');
 
 // Product Routes
 Route::get('/product/{slug}', [App\Http\Controllers\ProductController::class, 'show'])->name('product.show');
@@ -138,6 +139,11 @@ Route::middleware(['auth:admin'])->prefix('admin')->name('admin.')->group(functi
     Route::get('/chat', [App\Http\Controllers\Admin\ChatController::class, 'index'])->name('chat.index');
     Route::post('/chat/start', [App\Http\Controllers\Admin\ChatController::class, 'start'])->name('chat.start');
     Route::get('/chat/{id}', [App\Http\Controllers\Admin\ChatController::class, 'show'])->name('chat.show');
+    // Support Ticket Admin Routes
+    Route::get('/support-tickets', [App\Http\Controllers\Admin\SupportTicketController::class, 'index'])->name('support-tickets.index');
+    Route::get('/support-tickets/{id}', [App\Http\Controllers\Admin\SupportTicketController::class, 'show'])->name('support-tickets.show');
+    Route::put('/support-tickets/{id}', [App\Http\Controllers\Admin\SupportTicketController::class, 'update'])->name('support-tickets.update');
+
     Route::post('/chat/{id}/send', [App\Http\Controllers\Admin\ChatController::class, 'sendMessage'])->name('chat.send');
 });
 Route::post('popup/view', [App\Http\Controllers\PopupController::class, 'recordView'])->name('popup.view');
@@ -155,29 +161,41 @@ Route::middleware(['auth'])->prefix('user')->name('user.')->group(function () {
 });
 
 // Static Pages
+Route::get('/track-order', [App\Http\Controllers\OrderController::class, 'track'])->name('track-order');
+
 Route::get('/contact', function () {
-    return view('contact');
+    $adminPage = null;
+    if (auth('admin')->check()) {
+        $adminPage = \App\Models\Page::where('slug', 'contact')->first();
+    }
+    $page = \App\Models\Page::where('slug', 'contact')->where('is_active', true)->first();
+    return view('contact', compact('adminPage', 'page'));
 })->name('contact');
 
 Route::post('/contact', function () {
     return back()->with('success', 'Message sent successfully!');
 })->name('contact.store');
 
-Route::get('/about', function () {
-    return view('about');
-})->name('about');
+Route::get('/rubby-nwonye', [App\Http\Controllers\HomeController::class, 'rubbyNwonye'])->name('rubby-nwonye');
 
-Route::get('/privacy-policy', function () {
-    return view('privacy-policy');
-})->name('privacy-policy');
+Route::get('/help-center', [App\Http\Controllers\HomeController::class, 'helpCenter'])->name('help-center');
+Route::get('/help-center/{slug}', [App\Http\Controllers\HomeController::class, 'helpCategory'])->name('help-center.category');
+Route::post('/faq/{id}/helpful', [App\Http\Controllers\FaqController::class, 'helpful'])->name('faq.helpful');
 
-Route::get('/terms-of-service', function () {
-    return view('terms-of-service');
-})->name('terms-of-service');
-
-Route::get('/cookie-policy', function () {
-    return view('cookie-policy');
-})->name('cookie-policy');
+// Dynamic Pages Route Catch-all
+Route::get('/{slug}', function ($slug) {
+    $page = \App\Models\Page::where('slug', $slug)->where('is_active', true)->first();
+    if ($page) {
+        return view('page', compact('page'));
+    }
+    // Fallback if static view exists for legacy hardcoded pages
+    if (in_array($slug, ['about', 'privacy-policy', 'terms-of-service', 'cookie-policy'])) {
+        if (view()->exists($slug)) {
+            return view($slug);
+        }
+    }
+    abort(404);
+})->name('page.show');
 
 // Vendor Shop
 Route::get('/vendor/{sellerId}', [App\Http\Controllers\VendorController::class, 'show'])->name('vendor.shop');

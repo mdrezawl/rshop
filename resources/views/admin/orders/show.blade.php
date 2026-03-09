@@ -43,6 +43,27 @@
                                             @if($item->variant)
                                                 <div class="small text-muted">Variant: {{ $item->variant->name }}</div>
                                             @endif
+                                            @if($item->selected_format)
+                                                <div class="small text-info">
+                                                    <i class="fas fa-book-open me-1"></i>Format: {{ $item->selected_format }}
+                                                </div>
+                                                @php $asset = $item->getFormatAsset(); @endphp
+                                                @if($asset)
+                                                    @if(isset($asset->type) && $asset->type === 'file' && isset($asset->file_url) && $asset->file_url)
+                                                        <div class="mt-1">
+                                                            <a href="{{ $asset->file_url }}" target="_blank" class="badge bg-success text-decoration-none">
+                                                                <i class="fas fa-download me-1"></i> {{ $asset->file_name ?? 'Download Asset' }}
+                                                            </a>
+                                                        </div>
+                                                    @elseif(isset($asset->type) && $asset->type === 'link' && isset($asset->link) && $asset->link)
+                                                        <div class="mt-1">
+                                                            <a href="{{ $asset->link }}" target="_blank" class="badge bg-info text-decoration-none">
+                                                                <i class="fas fa-external-link-alt me-1"></i> External Link
+                                                            </a>
+                                                        </div>
+                                                    @endif
+                                                @endif
+                                            @endif
                                         </div>
                                     </div>
                                 </td>
@@ -55,7 +76,7 @@
                         <tfoot class="bg-light">
                             <tr>
                                 <td colspan="3" class="text-end">Subtotal:</td>
-                                <td class="text-end fw-bold">{{ $currentCurrency ?? '$' }}{{ number_format($order->total_price - $order->delivery_cost + $order->coupon_discount, 2) }}</td>
+                                <td class="text-end fw-bold">{{ $currentCurrency ?? '$' }}{{ number_format($order->items->sum('line_total'), 2) }}</td>
                             </tr>
                             @if($order->coupon_discount > 0)
                             <tr>
@@ -90,8 +111,8 @@
                     <div class="card-body">
                         @if($order->shippingAddress)
                             <div class="fw-bold mb-1">{{ $order->shippingAddress->name }}</div>
-                            <div class="small text-muted mb-1">{{ $order->shippingAddress->address }}</div>
-                            <div class="small text-muted mb-1">{{ $order->shippingAddress->city }}, {{ $order->shippingAddress->state }} {{ $order->shippingAddress->zip_code }}</div>
+                            <div class="small text-muted mb-1">{{ $order->shippingAddress->line1 }}</div>
+                            <div class="small text-muted mb-1">{{ $order->shippingAddress->city }}, {{ $order->shippingAddress->state }} {{ $order->shippingAddress->postcode }}</div>
                             <div class="small text-muted mb-1">{{ $order->shippingAddress->country }}</div>
                             <div class="small fw-bold mt-2"><i class="fas fa-phone me-1"></i> {{ $order->shippingAddress->phone }}</div>
                         @else
@@ -114,6 +135,12 @@
                                 {{ ucfirst($order->payment_status) }}
                             </span>
                         </div>
+                        @if($order->deliveryOption)
+                        <div class="mb-2">
+                            <span class="text-muted small">Delivery Method:</span>
+                            <span class="fw-bold ms-1">{{ $order->deliveryOption->title }}</span>
+                        </div>
+                        @endif
                         @if($order->transaction_id)
                         <div class="mb-2">
                             <span class="text-muted small">Transaction ID:</span>

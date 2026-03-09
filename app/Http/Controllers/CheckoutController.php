@@ -177,7 +177,8 @@ class CheckoutController extends Controller
                     'order_id' => $order->id,
                     'product_id' => $item->product_id,
                     'variant_id' => $item->variant_id,
-                    'name' => $item->product->name . ($item->variant ? ' - ' . $item->variant->name : ''),
+                    'selected_format' => $item->selected_format,
+                    'name' => $item->product->name . ($item->variant ? ' - ' . $item->variant->name : '') . ($item->selected_format ? ' (' . $item->selected_format . ')' : ''),
                     'sku' => $item->variant?->sku,
                     'quantity' => $item->quantity,
                     'unit_price' => $item->price_at_add,
@@ -381,6 +382,23 @@ class CheckoutController extends Controller
     private function prepareStripeLineItems(Order $order): array
     {
         $lineItems = [];
+        
+        // If there is a discount, the safest method without a Stripe Coupon Object 
+        // is to charge the single grand total as one line item.
+        if ($order->discount_total > 0) {
+            $lineItems[] = [
+                'price_data' => [
+                    'currency' => 'usd',
+                    'product_data' => [
+                        'name' => 'Order #' . $order->order_number . ' (Discounted)',
+                    ],
+                    'unit_amount' => (int) round($order->total_price * 100),
+                ],
+                'quantity' => 1,
+            ];
+            return $lineItems;
+        }
+
         /** @var OrderItem $item */
         foreach ($order->items as $item) {
             $lineItems[] = [
@@ -389,7 +407,7 @@ class CheckoutController extends Controller
                     'product_data' => [
                         'name' => $item->name,
                     ],
-                    'unit_amount' => (int) ($item->unit_price * 100),
+                    'unit_amount' => (int) round($item->unit_price * 100),
                 ],
                 'quantity' => $item->quantity,
             ];
@@ -403,7 +421,7 @@ class CheckoutController extends Controller
                     'product_data' => [
                         'name' => 'Shipping Cost',
                     ],
-                    'unit_amount' => (int) ($order->shipping_cost * 100),
+                    'unit_amount' => (int) round($order->shipping_cost * 100),
                 ],
                 'quantity' => 1,
             ];
@@ -419,7 +437,26 @@ class CheckoutController extends Controller
 
         $order = Order::where('order_number', $orderId)->firstOrFail();
 
-        // Verify session logic could go here
+        // Verify session logic
+        if ($sessionId) {
+            try {
+                $paymentMethod = PaymentMethod::where('type', 'automated')
+                    ->where(function ($q) {
+                        $q->where('name', 'like', '%stripe%')->orWhere('name', 'like', '%Stripe%');
+                    })->first();
+
+                if ($paymentMethod && $paymentMethod->client_secret) {
+                    \Stripe\Stripe::setApiKey($paymentMethod->client_secret);
+                    $session = \Stripe\Checkout\Session::retrieve($sessionId);
+                    
+                    if ($session->payment_status !== 'paid') {
+                        return redirect()->route('checkout.payment', $orderId)->with('error', 'Payment was not completely successful. Please try again.');
+                    }
+                }
+            } catch (\Exception $e) {
+                return redirect()->route('checkout.payment', $orderId)->with('error', 'Could not verify payment session.');
+            }
+        }
 
         $order->update([
             'payment_status' => 'paid',

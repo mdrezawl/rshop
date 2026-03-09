@@ -151,13 +151,23 @@
                                                     <div class="modal-body text-start">
                                                         <div class="mb-3">
                                                             <label class="form-label">New Password</label>
-                                                            <input type="password" name="password" class="form-control"
-                                                                required minlength="8">
+                                                            <div class="input-group">
+                                                                <input type="password" name="password" id="password{{ $seller->id }}" class="form-control"
+                                                                    required minlength="8">
+                                                                <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('password{{ $seller->id }}', this)">
+                                                                    <i class="fas fa-eye"></i>
+                                                                </button>
+                                                            </div>
                                                         </div>
                                                         <div class="mb-3">
                                                             <label class="form-label">Confirm Password</label>
-                                                            <input type="password" name="password_confirmation"
-                                                                class="form-control" required minlength="8">
+                                                            <div class="input-group">
+                                                                <input type="password" name="password_confirmation" id="password_confirmation{{ $seller->id }}"
+                                                                    class="form-control" required minlength="8">
+                                                                <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('password_confirmation{{ $seller->id }}', this)">
+                                                                    <i class="fas fa-eye"></i>
+                                                                </button>
+                                                            </div>
                                                         </div>
                                                     </div>
                                                     <div class="modal-footer">
@@ -188,3 +198,22 @@
         @endif
     </div>
 @endsection
+
+@push('admin-scripts')
+<script>
+    function togglePasswordVisibility(inputId, button) {
+        const input = document.getElementById(inputId);
+        const icon = button.querySelector('i');
+        
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+    }
+</script>
+@endpush

@@ -46,20 +46,44 @@
                                                             <small class="text-muted">SKU: {{ $item->sku }}</small>
                                                         @endif
 
-                                                        @if(in_array($order->order_status, ['delivered', 'completed']) && $item->product && $item->product->product_type == 'digital' && $item->product->files->count() > 0)
+                                                        @php
+                                                            $isDigitalProduct = ($item->product && ($item->product->product_type == 'digital' || $item->product->is_digital));
+                                                            $isPaid = ($order->payment_status === 'paid' || in_array($order->order_status, ['delivered', 'completed']));
+                                                        @endphp
+                                                        @if($isPaid && $isDigitalProduct && $item->product->files->count() > 0)
                                                             <div class="mt-2 text-start">
+                                                                <div class="fw-bold small text-success mb-1 ml-1"><i class="bi bi-download me-1"></i> Download Links:</div>
                                                                 <div class="d-flex flex-wrap gap-2">
                                                                     @foreach($item->product->files as $file)
                                                                         <a href="{{ $file->file_path }}" target="_blank"
-                                                                            class="btn btn-success btn-sm rounded-pill px-2 py-0"
-                                                                            style="font-size: 0.7rem;">
+                                                                            class="btn btn-success btn-sm rounded-pill px-3 py-1"
+                                                                            style="font-size: 0.75rem;">
                                                                             @if($file->file_type == 'link')
-                                                                                <i class="bi bi-link-45deg"></i> Link
+                                                                                <i class="bi bi-link-45deg me-1"></i> {{ $file->file_name ?: 'Access Link' }}
                                                                             @else
-                                                                                <i class="bi bi-download"></i> {{ $file->file_name }}
+                                                                                <i class="bi bi-file-earmark-arrow-down me-1"></i> {{ $file->file_name ?: 'Download Asset' }}
                                                                             @endif
                                                                         </a>
                                                                     @endforeach
+                                                                </div>
+                                                            </div>
+                                                        @endif
+
+                                                        {{-- Book Asset Access --}}
+                                                        @php $bookAsset = $item->getFormatAsset(); @endphp
+                                                        @if($isPaid && $bookAsset)
+                                                            <div class="mt-2 text-start">
+                                                                <div class="fw-bold small text-success mb-1 ml-1"><i class="bi bi-journal-check me-1"></i> {{ $item->selected_format }} Asset:</div>
+                                                                <div class="d-flex flex-wrap gap-2">
+                                                                    @if(isset($bookAsset->type) && $bookAsset->type === 'link')
+                                                                        <a href="{{ $bookAsset->link }}" target="_blank" class="btn btn-success btn-sm rounded-pill px-3 py-1" style="font-size: 0.75rem;">
+                                                                            <i class="bi bi-link-45deg me-1"></i> Access Asset
+                                                                        </a>
+                                                                    @elseif(isset($bookAsset->file_url) && $bookAsset->file_url)
+                                                                        <a href="{{ $bookAsset->file_url }}" target="_blank" class="btn btn-success btn-sm rounded-pill px-3 py-1" style="font-size: 0.75rem;">
+                                                                            <i class="bi bi-file-earmark-arrow-down me-1"></i> {{ $bookAsset->file_name ?: 'Download Asset' }}
+                                                                        </a>
+                                                                    @endif
                                                                 </div>
                                                             </div>
                                                         @endif

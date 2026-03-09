@@ -866,7 +866,7 @@
                 }
                 // Fallback to placeholder
                 else {
-                  $imageUrl = 'https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&h=600&fit=crop';
+                  $imageUrl = 'https://motobros.com/wp-content/uploads/2024/09/no-image.jpeg';
                 }
 
                 $href = route('product.show', $p->slug ?? $p->id);
@@ -876,7 +876,7 @@
                 <div class="product-image">
                   <a href="{{ $href }}">
                     <img src="{{ $imageUrl }}" alt="{{ $p->name }}"
-                      onerror="this.src='https://images.unsplash.com/photo-1505740420928-5e560c06d30e?w=600&h=600&fit=crop'">
+                      onerror="this.src='https://motobros.com/wp-content/uploads/2024/09/no-image.jpeg'">
                   </a>
                   <div class="product-overlay">
                     <button class="overlay-btn" data-product-id="{{ $p->id }}" onclick="openQuickView({{ $p->id }})">

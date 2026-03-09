@@ -28,9 +28,10 @@
         .sidebar {
             position: fixed;
             top: 0;
+            bottom: 0;
             left: 0;
             width: var(--sidebar-width);
-            height: 100vh;
+            height: 100%;
             background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
             color: #fff;
             z-index: 1000;
@@ -57,7 +58,7 @@
 
         .sidebar-nav {
             padding: 1rem 0;
-            height: calc(100vh - var(--header-height));
+            height: calc(100% - var(--header-height));
             overflow-y: auto;
         }
 
@@ -169,6 +170,59 @@
                 margin-left: 0;
             }
         }
+
+        /* Mobile Bottom Nav */
+        .mobile-bottom-nav {
+            display: none;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            box-shadow: 0 -2px 10px rgba(0, 0, 0, 0.05);
+            z-index: 1000;
+            padding: 0.5rem 0.25rem;
+            border-top: 1px solid #e5e7eb;
+            padding-bottom: calc(0.5rem + env(safe-area-inset-bottom));
+        }
+
+        .mobile-bottom-nav-inner {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+        }
+
+        .mobile-nav-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-decoration: none;
+            color: #6b7280;
+            font-size: 0.75rem;
+            gap: 0.25rem;
+            padding: 0.25rem;
+            transition: color 0.2s;
+            flex: 1;
+        }
+
+        .mobile-nav-item i {
+            font-size: 1.25rem;
+        }
+
+        .mobile-nav-item.active {
+            color: #3b82f6;
+        }
+
+        @media (max-width: 768px) {
+            .mobile-bottom-nav {
+                display: block;
+            }
+
+            .main-content {
+                padding-bottom: 4rem;
+                /* For space for the fixed nav */
+            }
+        }
     </style>
 </head>
 
@@ -248,14 +302,16 @@
             </div>
             <div class="d-flex align-items-center gap-3">
                 @auth('affiliate')
-                    <span class="text-muted">Welcome, {{ auth()->guard('affiliate')->user()->name ?? 'Affiliate' }}</span>
+                    <div class="d-none d-md-block text-end me-2">
+                        <span class="d-block text-dark fw-bold small">Welcome, {{ auth()->guard('affiliate')->user()->name }}</span>
+                        <span class="d-block text-muted tiny" style="font-size: 0.7rem;">@ {{ auth()->guard('affiliate')->user()->username }}</span>
+                    </div>
                     <div class="dropdown">
-                        <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle"
+                        <a href="#" class="d-flex align-items-center text-decoration-none dropdown-toggle no-caret"
                             data-bs-toggle="dropdown">
-                            <div class="bg-primary text-white rounded-circle d-flex align-items-center justify-content-center"
-                                style="width: 36px; height: 36px;">
-                                <i class="fas fa-user"></i>
-                            </div>
+                            <img src="{{ auth()->guard('affiliate')->user()->getProfileImageUrl() }}" 
+                                alt="Profile" class="rounded-circle shadow-sm border border-2 border-white" 
+                                style="width: 40px; height: 40px; object-fit: cover;">
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end">
                             <li><a class="dropdown-item" href="{{ route('affiliate.settings') }}">Settings</a></li>
@@ -300,6 +356,34 @@
                 </p>
             </div>
         </footer>
+
+        <!-- Mobile Bottom Nav -->
+        @auth('affiliate')
+            <nav class="mobile-bottom-nav">
+                <div class="mobile-bottom-nav-inner flex-nowrap">
+                    <a href="{{ route('affiliate.dashboard') }}"
+                        class="mobile-nav-item {{ request()->routeIs('affiliate.dashboard') ? 'active' : '' }}">
+                        <i class="fas fa-home"></i>
+                        <span>Home</span>
+                    </a>
+                    <a href="{{ route('affiliate.links') }}"
+                        class="mobile-nav-item {{ request()->routeIs('affiliate.links') ? 'active' : '' }}">
+                        <i class="fas fa-link"></i>
+                        <span>Links</span>
+                    </a>
+                    <a href="{{ route('affiliate.commissions') }}"
+                        class="mobile-nav-item {{ request()->routeIs('affiliate.commissions') ? 'active' : '' }}">
+                        <i class="fas fa-dollar-sign"></i>
+                        <span>Earnings</span>
+                    </a>
+                    <a href="{{ route('affiliate.settings') }}"
+                        class="mobile-nav-item {{ request()->routeIs('affiliate.settings') ? 'active' : '' }}">
+                        <i class="fas fa-cog"></i>
+                        <span>Settings</span>
+                    </a>
+                </div>
+            </nav>
+        @endauth
     </main>
 
     <!-- Scripts -->

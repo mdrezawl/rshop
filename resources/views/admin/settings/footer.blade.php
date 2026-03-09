@@ -49,8 +49,10 @@
                                 $col1Links = $settings->footer_col1_links ?? [];
                                 if (empty($col1Links)) {
                                     $col1Links = [
-                                        ['label' => 'Help Center', 'url' => '#'],
-                                        ['label' => 'Track Order', 'url' => '#'],
+                                        ['label' => 'Help Center', 'url' => route('help-center')],
+                                        ['label' => 'Track Order', 'url' => route('track-order')],
+                                        ['label' => 'Returns & Refunds', 'url' => route('help-center.category', 'returns')],
+                                        ['label' => 'Contact Us', 'url' => route('contact')],
                                     ];
                                 }
                             @endphp
@@ -74,9 +76,24 @@
                                 </div>
                             @endforeach
                         </div>
-                        <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="addLink('col1')">
-                            <i class="fas fa-plus me-1"></i> Add Link
-                        </button>
+                        <div class="d-flex gap-2 mt-2">
+                            <button type="button" class="btn btn-sm btn-outline-primary h-100 d-flex align-items-center"
+                                onclick="addLink('col1')">
+                                <i class="fas fa-plus me-1"></i> Add Custom Link
+                            </button>
+                            <div class="input-group input-group-sm" style="max-width: 300px;">
+                                <select class="form-select" id="pageSelect-col1">
+                                    <option value="">-- Add a Footer Page --</option>
+                                    @foreach(\App\Models\Page::where('is_active', true)->get() as $p)
+                                        <option
+                                            value="{{ $p->slug == 'help-center' ? route('help-center') : ($p->slug == 'track-order' ? route('track-order') : ($p->slug == 'returns-refunds' ? route('help-center.category', 'returns') : ($p->slug == 'contact' ? route('contact') : url($p->slug)))) }}"
+                                            data-title="{{ $p->title }}">{{ $p->title }}</option>
+                                    @endforeach
+                                </select>
+                                <button type="button" class="btn btn-outline-success"
+                                    onclick="addPageLink('col1')">Add</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -98,8 +115,10 @@
                                 $col2Links = $settings->footer_col2_links ?? [];
                                 if (empty($col2Links)) {
                                     $col2Links = [
-                                        ['label' => 'About Us', 'url' => '/about'],
-                                        ['label' => 'Contact', 'url' => '/contact'],
+                                        ['label' => 'About Us', 'url' => route('page.show', 'about')],
+                                        ['label' => 'Sell on ' . config('app.name'), 'url' => route('seller.register')],
+                                        ['label' => 'Seller Login', 'url' => route('seller.login')],
+                                        ['label' => 'Affiliate Program', 'url' => route('affiliate.register')],
                                     ];
                                 }
                             @endphp
@@ -123,9 +142,24 @@
                                 </div>
                             @endforeach
                         </div>
-                        <button type="button" class="btn btn-sm btn-outline-primary mt-2" onclick="addLink('col2')">
-                            <i class="fas fa-plus me-1"></i> Add Link
-                        </button>
+                        <div class="d-flex gap-2 mt-2">
+                            <button type="button" class="btn btn-sm btn-outline-primary h-100 d-flex align-items-center"
+                                onclick="addLink('col2')">
+                                <i class="fas fa-plus me-1"></i> Add Custom Link
+                            </button>
+                            <div class="input-group input-group-sm" style="max-width: 300px;">
+                                <select class="form-select" id="pageSelect-col2">
+                                    <option value="">-- Add a Footer Page --</option>
+                                    @foreach(\App\Models\Page::where('is_active', true)->get() as $p)
+                                        <option
+                                            value="{{ $p->slug == 'help-center' ? route('help-center') : ($p->slug == 'track-order' ? route('track-order') : ($p->slug == 'returns-refunds' ? route('help-center.category', 'returns') : ($p->slug == 'contact' ? route('contact') : url($p->slug)))) }}"
+                                            data-title="{{ $p->title }}">{{ $p->title }}</option>
+                                    @endforeach
+                                </select>
+                                <button type="button" class="btn btn-outline-success"
+                                    onclick="addPageLink('col2')">Add</button>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -150,7 +184,11 @@
 
                         <div class="mb-3">
                             <label class="form-label">Payment Methods Image</label>
-                            <input type="file" name="footer_payment_image" class="form-control" accept="image/*">
+                            <input type="file" name="footer_payment_image" class="form-control" accept="image/*" id="paymentImageInput">
+                            <div id="paymentImagePreviewContainer" class="mt-2" style="display: none;">
+                                <p class="mb-1 text-muted small">New Image Preview:</p>
+                                <img src="" id="paymentImagePreview" class="img-fluid" style="max-height: 50px; border: 1px dashed #ccc; padding: 4px;">
+                            </div>
                             @if($settings->footer_payment_image)
                                 <div class="mt-2">
                                     <p class="mb-1 text-muted small">Current Image:</p>
@@ -193,19 +231,52 @@
                 const row = document.createElement('div');
                 row.className = 'row g-2 mb-2 link-row';
                 row.innerHTML = `
-                                            <div class="col-md-5">
-                                                <input type="text" name="footer_${colPrefix}_links[${count}][label]" class="form-control" placeholder="Link Label">
-                                            </div>
-                                            <div class="col-md-5">
-                                                <input type="text" name="footer_${colPrefix}_links[${count}][url]" class="form-control" placeholder="Link URL">
-                                            </div>
-                                            <div class="col-md-2">
-                                                <button type="button" class="btn btn-outline-danger w-100 remove-link-btn" onclick="removeLink(this)">
-                                                    <i class="fas fa-trash"></i>
-                                                </button>
-                                            </div>
-                                        `;
+                                                                                    <div class="col-md-5">
+                                                                                        <input type="text" name="footer_${colPrefix}_links[${count}][label]" class="form-control" placeholder="Link Label">
+                                                                                    </div>
+                                                                                    <div class="col-md-5">
+                                                                                        <input type="text" name="footer_${colPrefix}_links[${count}][url]" class="form-control" placeholder="Link URL">
+                                                                                    </div>
+                                                                                    <div class="col-md-2">
+                                                                                        <button type="button" class="btn btn-outline-danger w-100 remove-link-btn" onclick="removeLink(this)">
+                                                                                            <i class="fas fa-trash"></i>
+                                                                                        </button>
+                                                                                    </div>
+                                                                                `;
                 container.appendChild(row);
+            }
+
+            function addPageLink(colPrefix) {
+                const select = document.getElementById('pageSelect-' + colPrefix);
+                const selectedOption = select.options[select.selectedIndex];
+                if (!selectedOption.value) {
+                    alert('Please select a page first');
+                    return;
+                }
+
+                const url = selectedOption.value;
+                const label = selectedOption.getAttribute('data-title');
+
+                const container = document.getElementById(colPrefix + '-links-container');
+                const count = container.querySelectorAll('.link-row').length;
+
+                const row = document.createElement('div');
+                row.className = 'row g-2 mb-2 link-row';
+                row.innerHTML = `
+                                    <div class="col-md-5">
+                                        <input type="text" name="footer_${colPrefix}_links[${count}][label]" class="form-control" placeholder="Link Label" value="${label}">
+                                    </div>
+                                    <div class="col-md-5">
+                                        <input type="text" name="footer_${colPrefix}_links[${count}][url]" class="form-control" placeholder="Link URL" value="${url}">
+                                    </div>
+                                    <div class="col-md-2">
+                                        <button type="button" class="btn btn-outline-danger w-100 remove-link-btn" onclick="removeLink(this)">
+                                            <i class="fas fa-trash"></i>
+                                        </button>
+                                    </div>
+                                `;
+                container.appendChild(row);
+                select.value = ''; // Reset dropdown
             }
 
             function removeLink(btn) {
@@ -214,6 +285,19 @@
                 // Index re-ordering is not strictly required for PHP array handling but good for cleanliness 
                 // if we were validated strict indices. Laravel array validation works fine with missing indices.
             }
+
+            // Image Preview for Payment Methods
+            document.getElementById('paymentImageInput').addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        document.getElementById('paymentImagePreview').src = event.target.result;
+                        document.getElementById('paymentImagePreviewContainer').style.display = 'block';
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
         </script>
     @endpush
 @endsection

@@ -194,4 +194,58 @@ class HomeController extends Controller
             'onlyForYouProducts'
         ));
     }
+    public function helpCenter()
+    {
+        $adminPage = null;
+        if (auth('admin')->check()) {
+            $adminPage = \App\Models\Page::where('slug', 'help-center')->first();
+        }
+        $page = \App\Models\Page::where('slug', 'help-center')->where('is_active', true)->first();
+
+        // Fetch FAQs grouped by category
+        $faqs = \App\Models\Faq::where('is_active', true)
+            ->orderBy('category')
+            ->orderBy('sort_order')
+            ->get()
+            ->groupBy('category');
+
+        return view('help-center', compact('adminPage', 'page', 'faqs'));
+    }
+
+    public function helpCategory($slug)
+    {
+        $page = \App\Models\Page::where('slug', 'help-center-' . $slug)->first();
+
+        if (!$page) {
+            abort(404);
+        }
+
+        // We can extract icon from the hidden div if it exists, or just fallback
+        preg_match('/<div data-icon=[\'"](.*?)[\'"] class=[\'"]d-none[\'"]><\/div>/', $page->content, $matches);
+        $icon = $matches[1] ?? 'ℹ️';
+
+        $data = [
+            'title' => $page->title,
+            'icon' => $icon,
+            'content' => $page->content,
+            'description' => ''
+        ];
+
+        $adminPage = null;
+        $categoryPage = null;
+
+        $pageSlug = $slug == 'returns' ? 'returns-refunds' : $slug;
+        if (auth('admin')->check()) {
+            $adminPage = \App\Models\Page::where('slug', $pageSlug)->first();
+        }
+        $categoryPage = \App\Models\Page::where('slug', $pageSlug)->where('is_active', true)->first();
+
+        // In blade we overwrite $page with $categoryPage if it exists. Let's pass $categoryPage explicitly.
+        return view('help-category', compact('data', 'page', 'adminPage', 'categoryPage'));
+    }
+
+    public function rubbyNwonye()
+    {
+        return view('rubby-nwonye');
+    }
 }

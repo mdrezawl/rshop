@@ -79,6 +79,19 @@
       border-color: var(--primary);
       box-shadow: 0 0 0 2px rgba(27, 136, 138, 0.1);
     }
+    .gallery-thumb-wrapper {
+      position: relative;
+      border-radius: 8px;
+      overflow: hidden;
+      cursor: pointer;
+    }
+    .gallery-thumb-wrapper:hover .gallery-thumb {
+      opacity: 1;
+    }
+    .gallery-thumb-wrapper .fas.fa-play {
+      background: rgba(0,0,0,0.5);
+      border-color: #fff !important;
+    }
 
     /* Product Details */
     .product-details {
@@ -173,6 +186,49 @@
       width: 2rem;
       height: 2rem;
       padding: 0;
+    }
+
+    .btn-preview-audio {
+      background: #4f46e5;
+      color: #fff;
+      border: none;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 12px rgba(79, 70, 229, 0.2);
+    }
+    .btn-preview-audio:hover {
+      background: #4338ca;
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(79, 70, 229, 0.3);
+    }
+    .btn-read-sample {
+      background: #f59e0b;
+      color: #fff;
+      border: none;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.2);
+    }
+    .btn-read-sample:hover {
+      background: #d97706;
+      color: #fff;
+      transform: translateY(-2px);
+      box-shadow: 0 6px 15px rgba(245, 158, 11, 0.3);
+    }
+    .preview-modal .modal-content {
+      border-radius: 20px;
+      overflow: hidden;
+      border: none;
+    }
+    .preview-modal .modal-header {
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+    }
+    .audio-player-container {
+      background: #fff;
+      padding: 1rem;
+      border-radius: 12px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 1rem;
     }
 
     /* Actions */
@@ -344,6 +400,119 @@
         margin-bottom: 0;
       }
     }
+
+    /* Amazon-like Book Format Selector */
+    .format-options-container {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 1.5rem;
+    }
+    @media (min-width: 992px) {
+      .format-options-container {
+        grid-template-columns: repeat(2, 1fr); /* Keep it 2 cols for that compact Amazon feel on the right side */
+      }
+    }
+    @media (max-width: 576px) {
+      .format-options-container {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+    .format-box {
+      border: 1px solid #888c8c;
+      border-radius: 8px;
+      padding: 8px 12px;
+      text-decoration: none !important;
+      color: #0f1111 !important;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center; /* Center for Amazon feel */
+      text-align: center;
+      transition: all 0.2s ease-in-out;
+      cursor: pointer;
+      height: 100%;
+      min-height: 90px;
+      justify-content: center;
+    }
+    .format-box:hover {
+      background: #f7fafa;
+      border-color: #444;
+    }
+    .format-box.active {
+      border: 2px solid #007185;
+      background: #f0f8ff;
+      padding: 9px 13px; /* subtract 1px to offset border increase */
+    }
+    .format-box .format-title {
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 2px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #0f1111;
+    }
+    .format-box .format-subtext {
+      font-size: 11px;
+      font-weight: 400;
+      color: #565959;
+      margin-top: 2px;
+      line-height: 1.2;
+      display: -webkit-box;
+      -webkit-line-clamp: 2; /* Truncate if description is too long */
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .format-box .format-price {
+      font-size: 17px;
+      font-weight: 700;
+      color: #0f1111;
+      margin-top: 2px;
+    }
+
+    /* Amazon Buy Box Card */
+    .amazon-payment-card .fs-tiny {
+      font-size: 0.7rem;
+    }
+    .amazon-payment-card .btn-warning:hover {
+      background: #f7ca00 !important;
+    }
+    .amazon-payment-card .btn-light:hover {
+      background: #f0f2f2 !important;
+    }
+    .amazon-payment-card .border {
+      border-color: #d5d9d9 !important;
+    }
+    .amazon-payment-card h6 {
+      color: #0f1111;
+    }
+    #dynamicPrice {
+        color: #B12704 !important; /* Amazon dark red price style */
+    }
+
+    .description-text {
+       font-size: 14px;
+       line-height: 20px;
+       color: #0f1111;
+    }
+
+    /* Book Quick Facts */
+    .book-quick-facts {
+      border-color: #e7e7e7 !important;
+    }
+    .fact-icon {
+      font-size: 1.25rem;
+      color: #565959;
+    }
+    .fact-item .small.text-muted {
+      font-size: 0.7rem;
+      text-transform: capitalize;
+    }
+    .fact-item .small.fw-bold {
+      font-size: 0.8rem;
+    }
   </style>
 @endpush
 
@@ -364,21 +533,30 @@
       <!-- LEFT: Gallery -->
       <div class="col-lg-6">
         <div class="product-gallery">
-          <div class="main-image-container">
-            <img id="mainImg" src="{{ $mainImage }}" alt="{{ $product->name }}">
+          <div class="main-image-container" id="mainMediaContainer">
+            @if($product->is_cover_video)
+              <video id="mainVideo" src="{{ $mainImage }}" class="img-fluid rounded" controls autoplay muted style="max-height: 100%;"></video>
+            @else
+              <img id="mainImg" src="{{ $mainImage }}" alt="{{ $product->name }}" class="img-fluid rounded">
+            @endif
           </div>
           
           @if(isset($images) && count($images) > 0)
             <div class="thumbs-container">
               @foreach($images as $im)
                 @php
-                  // Handle both remote urls and local uploads
-                  $imgSrc = (strpos($im, 'http') === 0) ? $im : asset('uploads/' . $im);
+                  $url = strpos($im->image_url, 'http') === 0 ? $im->image_url : asset('uploads/' . $im->image_url);
                 @endphp
-                <img class="gallery-thumb" src="{{ $imgSrc }}" 
-                     alt="" 
-                     onclick="document.getElementById('mainImg').src=this.src"
-                     onerror="this.style.display='none'">
+                <div class="gallery-thumb-wrapper" style="position: relative;">
+                    @if($im->type === 'video')
+                        <video class="gallery-thumb" src="{{ $url }}" onclick="switchMedia('{{ $url }}', 'video')"></video>
+                        <div class="position-absolute top-50 start-50 translate-middle text-white pointer-events-none" style="pointer-events: none;">
+                            <i class="fas fa-play d-flex justify-content-center align-items-center rounded-circle border" style="width: 20px; height: 20px; font-size: 8px;"></i>
+                        </div>
+                    @else
+                        <img class="gallery-thumb" src="{{ $url }}" onclick="switchMedia('{{ $url }}', 'image')">
+                    @endif
+                </div>
               @endforeach
             </div>
           @endif
@@ -388,11 +566,18 @@
       <!-- RIGHT: Details -->
       <div class="col-lg-6">
         <div class="product-details">
-          @if($vendor_name)
-            <a href="{{ $product->seller_id ? route('vendor.shop', $product->seller_id) : '#' }}" class="text-decoration-none">
-              <span class="vendor-badge"><i class="bi bi-shop me-1"></i> {{ $vendor_name }}</span>
-            </a>
-          @endif
+          <div class="d-flex align-items-center gap-2 mb-2">
+            @if($product->is_best_seller)
+              <span class="badge bg-warning text-dark fw-bold px-3 py-2 rounded-0 shadow-sm" style="font-size: 0.7rem; background: #fbbf24 !important;">
+                #1 Best Seller
+              </span>
+            @endif
+            @if($vendor_name)
+              <a href="{{ $product->seller_id ? route('vendor.shop', $product->seller_id) : '#' }}" class="text-decoration-none">
+                <span class="vendor-badge"><i class="bi bi-shop me-1"></i> {{ $vendor_name }}</span>
+              </a>
+            @endif
+          </div>
           
           <h1 class="product-title">{{ $product->name }}</h1>
 
@@ -418,22 +603,188 @@
             </div>
           </div>
 
-          <div class="product-price-box">
-             <span class="current-price">{{ $currentCurrency ?? '$' }}{{ number_format($finalPrice, 2) }}</span>
-             @if($discountPct > 0)
+          <div class="product-price-box d-none">
+             <span class="current-price">
+                @if($product->book_pricing && count($product->book_pricing) > 0)
+                   {{ $currentCurrency ?? '$' }}{{ number_format($product->book_pricing[0]['price'], 2) }}
+                @else
+                   {{ $currentCurrency ?? '$' }}{{ number_format($finalPrice, 2) }}
+                @endif
+             </span>
+             @if(!($product->book_pricing && count($product->book_pricing) > 0) && $discountPct > 0)
                <span class="old-price">{{ $currentCurrency ?? '$' }}{{ number_format($oldPrice, 2) }}</span>
                <span class="discount-pill">-{{ $discountPct }}% OFF</span>
              @endif
           </div>
           
-          <p class="text-muted mb-4">
+          <p class="text-muted mb-4 description-text">
              {!! \Illuminate\Support\Str::limit(strip_tags($product->description), 200) !!}
           </p>
+
+          <!-- Book Formats Selection (Amazon Style) -->
+          @if($product->book_pricing && count($product->book_pricing) > 0)
+          <div class="format-selection-wrapper mb-4">
+              <div class="format-options-container">
+                  @foreach($product->book_pricing as $fIndex => $fItem)
+                      <div class="format-box {{ $fIndex === 0 ? 'active' : '' }}" 
+                           onclick="updateBookPrice('{{ $fItem['format'] }}', {{ $fItem['price'] }}, '{{ $fItem['note'] ?? '' }}', '{{ $fItem['title'] ?? '' }}', '{{ $fItem['description'] ?? '' }}', this)">
+                          <span class="format-title">
+                             @if(str_contains(strtolower($fItem['format']), 'audio'))
+                                <i class="bi bi-soundwave text-warning"></i>
+                             @endif
+                             {{ $fItem['format'] }}
+                          </span>
+                          <span class="format-price">{{ $currentCurrency ?? '$' }}{{ number_format($fItem['price'], 2) }}</span>
+                          @if(isset($fItem['note']) && $fItem['note'])
+                            <span class="format-subtext">{{ $fItem['note'] }}</span>
+                          @endif
+                      </div>
+                  @endforeach
+              </div>
+          </div>
+
+          <!-- Dynamic Amazon Buy Box -->
+          <div class="amazon-payment-card mb-4">
+              <div class="p-3 border rounded shadow-sm bg-white">
+                  <div class="d-flex align-items-baseline mb-2">
+                       <span class="text-danger fs-3 fw-bold me-2" id="dynamicPrice">{{ $currentCurrency ?? '$' }}{{ number_format($product->book_pricing[0]['price'] ?? 0, 2) }}</span>
+                       @if($discountPct > 0)
+                         <span class="text-muted text-decoration-line-through small">{{ $currentCurrency ?? '$' }}{{ number_format($oldPrice, 2) }}</span>
+                       @endif
+                  </div>
+                  
+                  <div class="mb-3">
+                      <h6 class="fw-bold mb-1" id="dynamicFormatTitle">{{ ($product->book_pricing[0]['title'] ?? '') ?: ($product->book_pricing[0]['format'] ?? 'Selected Format') }}</h6>
+                      <p class="text-muted small mb-0" id="dynamicFormatNote">{{ ($product->book_pricing[0]['description'] ?? '') ?: ($product->book_pricing[0]['note'] ?? '') }}</p>
+                  </div>
+                  
+                  <div class="mt-3 fs-tiny text-muted border-top pt-2">
+                        <p class="mb-1"><i class="bi bi-shield-check text-success"></i> Secure transaction</p>
+                        <p class="mb-0" id="dynamicDeliveryInfo">
+                            @php
+                                $firstFormat = strtolower($product->book_pricing[0]['format'] ?? '');
+                                $isDigital = str_contains($firstFormat, 'kindle') || str_contains($firstFormat, 'audio') || str_contains($firstFormat, 'pdf');
+                            @endphp
+                            <i class="bi bi-{{ $isDigital ? 'lightning-fill text-warning' : 'truck text-primary' }}"></i> 
+                            {{ $isDigital ? 'Instant Digital Delivery' : 'Standard Shipping available' }}
+                        </p>
+                  </div>
+              </div>
+          </div>
+          @elseif(isset($bookFormats) && $bookFormats->count() > 0)
+          <div class="format-selection-wrapper mb-4">
+              <div class="format-options-container">
+                  @foreach($bookFormats as $format)
+                      @php
+                         $formatLabel = $format->category;
+                         $subText = '';
+                         if(str_contains(strtolower($formatLabel), 'softcopy') || str_contains(strtolower($formatLabel), 'pdf')) $formatLabel = 'PDF / Softcopy';
+                         if(str_contains(strtolower($formatLabel), 'hard') || str_contains(strtolower($formatLabel), 'physical')) $formatLabel = 'Hardcover';
+                         if(str_contains(strtolower($formatLabel), 'e-book') || str_contains(strtolower($formatLabel), 'kindle')) $formatLabel = 'Kindle Edition';
+                         if(str_contains(strtolower($formatLabel), 'audio')) {
+                             $formatLabel = 'Audiobook';
+                             $subText = 'with free trial';
+                         }
+                      @endphp
+                      <a href="{{ route('product.show', $format->slug) }}" class="format-box {{ $format->id == $product->id ? 'active' : '' }}">
+                          <span class="format-title">
+                             @if($formatLabel == 'Audiobook')
+                                <i class="bi bi-soundwave text-warning"></i>
+                             @endif
+                             {{ $formatLabel }}
+                          </span>
+                          <span class="format-price">{{ $currentCurrency ?? '$' }}{{ number_format($format->price, 2) }}</span>
+                          @if($subText)
+                            <span class="format-subtext">{{ $subText }}</span>
+                          @endif
+                      </a>
+                  @endforeach
+              </div>
+          </div>
+          @endif
+
+          <!-- Book Quick Facts (Amazon Style) -->
+          @if($product->product_type === 'book' || $product->author)
+          <div class="book-quick-facts mb-4 py-3 border-top border-bottom">
+              <div class="row text-center g-3">
+                  @if($product->listening_length)
+                  <div class="col">
+                      <div class="fact-item">
+                        <div class="small text-muted mb-1">Listening Length</div>
+                        <div class="fact-icon mb-1"><i class="bi bi-headphones"></i></div>
+                        <div class="small fw-bold">{{ $product->listening_length }}</div>
+                      </div>
+                  </div>
+                  @endif
+                  
+                  @if($product->author)
+                  <div class="col">
+                      <div class="fact-item">
+                        <div class="small text-muted mb-1">Author</div>
+                        <div class="fact-icon mb-1"><i class="bi bi-pen"></i></div>
+                        <div class="small fw-bold">{{ $product->author }}</div>
+                      </div>
+                  </div>
+                  @endif
+
+                  @if($product->narrator)
+                  <div class="col">
+                      <div class="fact-item">
+                        <div class="small text-muted mb-1">Narrator</div>
+                        <div class="fact-icon mb-1"><i class="bi bi-mic"></i></div>
+                        <div class="small fw-bold">{{ $product->narrator }}</div>
+                      </div>
+                  </div>
+                  @endif
+
+                  @if($product->publication_date)
+                  <div class="col">
+                      <div class="fact-item">
+                        <div class="small text-muted mb-1">Publication date</div>
+                        <div class="fact-icon mb-1"><i class="bi bi-calendar3"></i></div>
+                        <div class="small fw-bold">{{ \Carbon\Carbon::parse($product->publication_date)->format('M d, Y') }}</div>
+                      </div>
+                  </div>
+                  @endif
+
+                  @if($product->language)
+                  <div class="col">
+                      <div class="fact-item">
+                        <div class="small text-muted mb-1">Language</div>
+                        <div class="fact-icon mb-1"><i class="bi bi-globe"></i></div>
+                        <div class="small fw-bold">{{ $product->language }}</div>
+                      </div>
+                  </div>
+                  @endif
+              </div>
+          </div>
+          @endif
+
+          <!-- Book Preview Buttons -->
+          @if($product->preview_audio || $product->preview_pdf)
+          <div class="row g-2 mb-4">
+              @if($product->preview_audio)
+              <div class="col-6">
+                  <button type="button" class="btn btn-preview-audio btn-action w-100" data-bs-toggle="modal" data-bs-target="#audioPreviewModal">
+                      <i class="bi bi-play-circle-fill me-2"></i> Listen Preview
+                  </button>
+              </div>
+              @endif
+              @if($product->preview_pdf)
+              <div class="col-6">
+                  <button type="button" class="btn btn-read-sample btn-action w-100" data-bs-toggle="modal" data-bs-target="#pdfPreviewModal">
+                      <i class="bi bi-book-half me-2"></i> Read Sample
+                  </button>
+              </div>
+              @endif
+          </div>
+          @endif
 
           <!-- Add to Cart Form -->
           <div id="cartForm" class="mb-4">
             <input type="hidden" name="product_id" value="{{ $product->id }}">
             <input type="hidden" name="variant_id" id="selectedVariantId" value="">
+            <input type="hidden" name="selected_book_format" id="selectedBookFormat" value="{{ $product->book_pricing[0]['format'] ?? '' }}">
 
             @if($product->product_type == 'variable' && count($variants) > 0)
               <div class="mb-4">
@@ -461,21 +812,29 @@
               </div>
             @endif
 
-            <div class="action-group">
-               <div class="d-flex align-items-center">
-                 <button class="btn btn-light border px-2" onclick="if(this.nextElementSibling.value > 1) this.nextElementSibling.value--">-</button>
-                 <input type="number" id="quantityInput" class="form-control border-0 text-center mx-1" value="1" min="1" style="width: 50px;">
-                 <button class="btn btn-light border px-2" onclick="this.previousElementSibling.value++">+</button>
-               </div>
-               
-               <button type="button" class="btn btn-action add-to-cart-btn" onclick="handleAddToCart({{ $product->id }}, event)">
-                 <i class="bi bi-bag-plus"></i> Add to Cart
-               </button>
-               
-               <button type="button" class="btn btn-action btn-buy-now" onclick="buyNow({{ $product->id }}, event)">
-                 Buy Now
-               </button>
-            </div>
+            @if($product->is_external || $product->product_type === 'external')
+                <div class="action-group">
+                    <a href="{{ $product->external_url ?: '#' }}" target="_blank" class="btn btn-action btn-buy-now w-100">
+                        <i class="bi bi-box-arrow-up-right me-2"></i> {{ $product->external_button_text ?: 'Buy Now' }}
+                    </a>
+                </div>
+            @else
+                <div class="action-group">
+                   <div class="d-flex align-items-center">
+                     <button class="btn btn-light border px-2" onclick="if(this.nextElementSibling.value > 1) this.nextElementSibling.value--">-</button>
+                     <input type="number" id="quantityInput" class="form-control border-0 text-center mx-1" value="1" min="1" style="width: 50px;">
+                     <button class="btn btn-light border px-2" onclick="this.previousElementSibling.value++">+</button>
+                   </div>
+                   
+                   <button type="button" class="btn btn-action add-to-cart-btn" onclick="handleAddToCart({{ $product->id }}, event)">
+                     <i class="bi bi-bag-plus"></i> Add to Cart
+                   </button>
+                   
+                   <button type="button" class="btn btn-action btn-buy-now" onclick="buyNow({{ $product->id }}, event)">
+                     Buy Now
+                   </button>
+                </div>
+            @endif
           </div>
 
           <!-- Chat Button -->
@@ -784,6 +1143,7 @@
 
     function handleAddToCart(productId, event) {
       const selectedVariantId = document.getElementById('selectedVariantId').value;
+      const selectedFormat = document.getElementById('selectedBookFormat')?.value;
       const qty = document.getElementById('quantityInput').value;
       const isVariable = {{ $product->product_type == 'variable' ? 'true' : 'false' }};
 
@@ -792,11 +1152,12 @@
         return;
       }
 
-      window.addToCart(productId, qty, selectedVariantId, event ? event.currentTarget : null);
+      window.addToCart(productId, qty, selectedVariantId, (event ? event.currentTarget : null), false, selectedFormat);
     }
 
     function buyNow(productId, event) {
       const selectedVariantId = document.getElementById('selectedVariantId').value;
+      const selectedFormat = document.getElementById('selectedBookFormat')?.value;
       const qty = document.getElementById('quantityInput').value;
       const isVariable = {{ $product->product_type == 'variable' ? 'true' : 'false' }};
 
@@ -805,7 +1166,7 @@
         return;
       }
 
-      window.addToCart(productId, qty, selectedVariantId, event ? event.currentTarget : null).then(data => {
+      window.addToCart(productId, qty, selectedVariantId, (event ? event.currentTarget : null), true, selectedFormat).then(data => {
         if (data && data.success) {
           window.location.href = '{{ route('cart.index') }}';
         }
@@ -900,15 +1261,6 @@
                 hIcon.className = 'bi bi-hand-thumbs-up';
                 nIcon.className = 'bi bi-hand-thumbs-down';
                 
-                if (data.user_vote === 'helpful') {
-                   // This part is tricky without returning user_vote, check logic later
-                   // But logic inside controller toggles. 
-                   // Ideally we reload page or better: server returns state explicitly. 
-                   // For now simple refresh or assume toggle based on click is hard.
-                   // Let's just reload or use simple feedback.
-                   // Actually, let's just update the counts. Colors might desync without full logic.
-                }
-
                 // Simple feedback toast
                showToast('Vote recorded!');
                
@@ -920,5 +1272,128 @@
         })
         .catch(err => console.error(err));
     }
+
+    function switchMedia(url, type) {
+        const container = document.getElementById('mainMediaContainer');
+        if (!container) return;
+
+        if (type === 'video') {
+            container.innerHTML = `<video id="mainVideo" src="${url}" class="img-fluid rounded" controls autoplay muted style="max-height: 100%;"></video>`;
+        } else {
+            container.innerHTML = `<img id="mainImg" src="${url}" alt="{{ $product->name }}" class="img-fluid rounded">`;
+        }
+        
+        // Update active class on thumbs
+        document.querySelectorAll('.gallery-thumb').forEach(t => t.classList.remove('active'));
+        const activeThumb = event.currentTarget.classList.contains('gallery-thumb') ? event.currentTarget : event.currentTarget.querySelector('.gallery-thumb');
+        if(activeThumb) activeThumb.classList.add('active');
+    }
   </script>
+    <!-- Audio Preview Modal -->
+    @if($product->preview_audio)
+    <div class="modal fade preview-modal" id="audioPreviewModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title fw-bold text-dark"><i class="bi bi-music-note-beamed text-primary me-2"></i> Audio Preview</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close" onclick="stopPreviewAudio()"></button>
+                </div>
+                <div class="modal-body p-4 text-center">
+                    <p class="text-muted mb-4 small">Enjoy a short preview of "{{ $product->name }}" audio version.</p>
+                    <div class="audio-player-container">
+                        <audio id="previewAudioPlayer" controls class="w-100">
+                            <source src="{{ $product->preview_audio }}" type="audio/mpeg">
+                            Your browser does not support the audio element.
+                        </audio>
+                    </div>
+                    <div class="mt-3">
+                        <span class="badge bg-light text-primary border px-3 py-2 rounded-pill">
+                            <i class="bi bi-info-circle me-1"></i> Full version available after purchase
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
+
+    <!-- PDF Preview Modal -->
+    @if($product->preview_pdf)
+    <div class="modal fade preview-modal" id="pdfPreviewModal" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-xl modal-dialog-scrollable">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="d-flex align-items-center">
+                        <i class="fas fa-file-pdf text-danger fa-2x me-3"></i>
+                        <div>
+                            <h5 class="modal-title fw-bold text-dark mb-0">Book Sample Preview</h5>
+                            <small class="text-muted">{{ $product->name }}</small>
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body p-0 bg-secondary bg-opacity-10" style="min-height: 80vh;">
+                    <iframe src="{{ $product->preview_pdf }}#toolbar=0" width="100%" height="100%" style="border: none; min-height: 80vh;"></iframe>
+                </div>
+                <div class="modal-footer justify-content-center border-top-0">
+                    <button type="button" class="btn btn-buy-now px-5 rounded-pill shadow-sm" onclick="buyNow({{ $product->id }}, event)">
+                        <i class="bi bi-cart-check-fill me-2"></i> Buy Full Version Now
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    @endif
+
+    <script>
+        function stopPreviewAudio() {
+            const player = document.getElementById('previewAudioPlayer');
+            if (player) {
+                player.pause();
+                player.currentTime = 0;
+            }
+        }
+
+        function updateBookPrice(format, price, note, title, description, element) {
+            // Update Price Display
+            const priceEl = document.querySelector('.current-price');
+            const dynamicPriceEl = document.getElementById('dynamicPrice');
+            const currency = '{{ $currentCurrency ?? "$" }}';
+            const formattedPrice = `${currency}${price.toFixed(2)}`;
+
+            if (priceEl) priceEl.textContent = formattedPrice;
+            if (dynamicPriceEl) dynamicPriceEl.textContent = formattedPrice;
+
+            // Update Format Display
+            const titleEl = document.getElementById('dynamicFormatTitle');
+            const noteEl = document.getElementById('dynamicFormatNote');
+            
+            if (titleEl) titleEl.textContent = title || format;
+            if (noteEl) noteEl.textContent = description || note;
+
+            // Update Delivery Info
+            const deliveryEl = document.getElementById('dynamicDeliveryInfo');
+            if (deliveryEl) {
+                const isDigital = format.toLowerCase().includes('kindle') || 
+                                  format.toLowerCase().includes('audio') || 
+                                  format.toLowerCase().includes('pdf');
+                
+                deliveryEl.innerHTML = isDigital ? 
+                    '<i class="bi bi-lightning-fill text-warning"></i> Instant Digital Delivery' : 
+                    '<i class="bi bi-truck text-primary"></i> Standard Shipping available';
+            }
+
+            // Update Format Hidden Input
+            const formatInput = document.getElementById('selectedBookFormat');
+            if (formatInput) formatInput.value = format;
+
+            // Update Price Input for Cart
+            const mainPriceInput = document.getElementById('main_product_price');
+            if (mainPriceInput) mainPriceInput.value = price;
+
+            // Update Active State
+            document.querySelectorAll('.format-box').forEach(box => box.classList.remove('active'));
+            element.classList.add('active');
+        }
+    </script>
 @endpush

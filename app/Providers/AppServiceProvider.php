@@ -178,6 +178,11 @@ class AppServiceProvider extends ServiceProvider
                         ->where('status', 'pending')
                         ->count();
 
+                    // Pending Tickets Count
+                    $pendingTickets = \Illuminate\Support\Facades\DB::table('support_tickets')
+                        ->where('status', 'pending')
+                        ->count();
+
                 } catch (\Exception $e) {
                 }
             }
@@ -185,6 +190,7 @@ class AppServiceProvider extends ServiceProvider
             $view->with('adminPendingOrderCount', $pendingOrders);
             $view->with('adminPendingReviewCount', $pendingReviews);
             $view->with('adminPendingSellerCount', $pendingSellers ?? 0);
+            $view->with('adminPendingTicketsCount', $pendingTickets ?? 0);
         });
 
         // Seller Unread Chat Count & Pending Orders

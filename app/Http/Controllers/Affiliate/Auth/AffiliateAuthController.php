@@ -73,21 +73,54 @@ class AffiliateAuthController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:affiliates'],
-            'phone' => ['nullable', 'string', 'max:20'],
+            'phone' => ['required', 'string', 'max:20'],
             'password' => ['required', 'confirmed', Password::defaults()],
-            'payment_details' => ['nullable', 'string'],
+            'profile_image' => ['nullable', 'image', 'max:2048'],
+            
+            // Payment Info
+            'bank_name' => ['nullable', 'string', 'max:255'],
+            'account_number' => ['nullable', 'string', 'max:255'],
+            'routing_code' => ['nullable', 'string', 'max:255'],
+            'paypal_email' => ['nullable', 'email', 'max:255'],
+            'payoneer_email' => ['nullable', 'email', 'max:255'],
+            
+            // Address Info
+            'country' => ['nullable', 'string', 'max:255'],
+            'city' => ['nullable', 'string', 'max:255'],
+            'address' => ['nullable', 'string', 'max:500'],
+            
             'terms' => ['required', 'accepted'],
         ]);
 
-        $affiliate = Affiliate::create([
+        $username = \Illuminate\Support\Str::slug($validated['name']) . '-' . rand(1000, 9999);
+        while (Affiliate::where('username', $username)->exists()) {
+            $username = \Illuminate\Support\Str::slug($validated['name']) . '-' . rand(1000, 9999);
+        }
+
+        $data = [
             'name' => $validated['name'],
+            'username' => $username,
             'email' => $validated['email'],
-            'phone' => $validated['phone'] ?? null,
+            'phone' => $validated['phone'],
             'password' => Hash::make($validated['password']),
-            'payment_details' => $validated['payment_details'] ?? null,
-            'status' => 'pending', // Pending admin approval
-            'commission_rate' => 10.00, // Default 10%
-        ]);
+            'bank_name' => $validated['bank_name'] ?? null,
+            'account_number' => $validated['account_number'] ?? null,
+            'routing_code' => $validated['routing_code'] ?? null,
+            'paypal_email' => $validated['paypal_email'] ?? null,
+            'payoneer_email' => $validated['payoneer_email'] ?? null,
+            'country' => $validated['country'] ?? null,
+            'city' => $validated['city'] ?? null,
+            'address' => $validated['address'] ?? null,
+            'affiliate_code' => $username, // Use generated username as the unique affiliate ID/code
+            'status' => 'pending', 
+            'commission_rate' => 10.00, 
+        ];
+
+        if ($request->hasFile('profile_image')) {
+            $data['profile_image'] = $request->file('profile_image')->store('affiliates/profiles', 'public');
+        }
+
+        $affiliate = Affiliate::create($data);
 
         // Auto-login after registration
         Auth::guard('affiliate')->login($affiliate);

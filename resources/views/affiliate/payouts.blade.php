@@ -135,28 +135,33 @@
         .form-label {
             display: block;
             font-size: 0.875rem;
-            font-weight: 600;
-            color: #374151;
-            margin-bottom: 0.5rem;
+            font-weight: 700;
+            color: #1a202c;
+            margin-bottom: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.025em;
         }
 
         .form-input,
         .form-select,
         .form-textarea {
             width: 100%;
-            padding: 0.75rem 1rem;
-            border: 1px solid #d1d5db;
-            border-radius: 8px;
-            font-size: 0.9375rem;
-            transition: all 0.2s;
+            padding: 1rem 1.25rem;
+            border: 2px solid transparent;
+            background-color: #f7fafc !important;
+            border-radius: 12px;
+            font-size: 1rem;
+            color: #2d3748;
+            transition: all 0.3s ease;
         }
 
         .form-input:focus,
         .form-select:focus,
         .form-textarea:focus {
             outline: none;
+            background-color: #fff !important;
             border-color: #3b82f6;
-            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+            box-shadow: 0 0 0 4px rgba(59, 130, 246, 0.1);
         }
 
         .input-with-icon {
@@ -495,13 +500,21 @@
 
                         <div class="form-group">
                             <label for="payment_method" class="form-label">Payment Method *</label>
-                            <select id="payment_method" name="payment_method" required class="form-select">
-                                <option value="">Select payment method</option>
-                                <option value="paypal">PayPal</option>
-                                <option value="bank_transfer">Bank Transfer</option>
-                                <option value="stripe">Stripe</option>
-                                <option value="other">Other</option>
-                            </select>
+                            @if($activeMethods->count() > 0)
+                                <select id="payment_method" name="payment_method" required class="form-select">
+                                    <option value="">Select payment method</option>
+                                    @foreach($activeMethods as $method)
+                                        <option value="{{ $method->type }}">
+                                            {{ $method->name }}
+                                        </option>
+                                    @endforeach
+                                </select>
+                            @else
+                                <div class="bg-red-50 text-red-600 p-3 rounded-lg border border-red-100 text-sm">
+                                    <i class="fas fa-exclamation-circle me-1"></i> No payment methods are currently active. Please
+                                    contact support.
+                                </div>
+                            @endif
                             @error('payment_method')
                                 <p class="form-error">{{ $message }}</p>
                             @enderror

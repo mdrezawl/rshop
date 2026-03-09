@@ -117,15 +117,13 @@
                             </div>
                         </div>
                     </div>
+                    <div class="card-footer d-flex justify-content-between">
+                        <a href="{{ route('admin.payment-methods.index') }}" class="btn btn-outline-secondary">Back to List</a>
+                        <button type="submit" class="btn btn-primary px-4">Save Changes</button>
+                    </div>
                 </div>
-                <div class="card-footer d-flex justify-content-between">
-                    <a href="{{ route('admin.payment-methods.index') }}" class="btn btn-outline-secondary">Back to
-                        List</a>
-                    <button type="submit" class="btn btn-primary px-4">Save Changes</button>
-                </div>
+            </form>
         </div>
-        </form>
-    </div>
     </div>
 
     <script>
