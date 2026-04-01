@@ -38,7 +38,7 @@ class CartController extends Controller
             $quantity = $request->quantity ?? 1;
             $variant = null;
             if ($request->variant_id) {
-                $variant = \App\Models\ProductVariant::find($request->variant_id);
+                $variant = ProductVariant::find($request->variant_id);
             }
 
             $selectedFormat = $request->selected_format;

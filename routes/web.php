@@ -9,6 +9,33 @@ use Illuminate\Support\Facades\Route;
 */
 
 
+// Temporary Fix for Storage Link and APP_URL online
+Route::get('/fix-storage', function () {
+    // 1. Create storage link
+    \Illuminate\Support\Facades\Artisan::call('storage:link');
+    $output = "1. Storage Link Attempted.<br>";
+
+    // 2. Fix APP_URL in .env if it's localhost
+    $envPath = base_path('.env');
+    if (file_exists($envPath)) {
+        $content = file_get_contents($envPath);
+        $currentUrl = env('APP_URL');
+        
+        // If it's localhost or IP, try to guess from request
+        if (str_contains($currentUrl, '127.0.0.1') || str_contains($currentUrl, 'localhost')) {
+            $actualUrl = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'];
+            $newContent = preg_replace('/^APP_URL=(.*)$/m', "APP_URL=" . $actualUrl, $content);
+            file_put_contents($envPath, $newContent);
+            \Illuminate\Support\Facades\Artisan::call('config:clear');
+            $output .= "2. APP_URL updated from $currentUrl to $actualUrl.<br>";
+        } else {
+            $output .= "2. APP_URL looks fine: $currentUrl<br>";
+        }
+    }
+
+    return $output . "<br>All fixes attempted. Please reload your homepage.";
+});
+
 // Installer Routes (Disabled - Application is installed)
 // Installer Routes
 Route::group(['prefix' => 'install', 'as' => 'installer.'], function () {
