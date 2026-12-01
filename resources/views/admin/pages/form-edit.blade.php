@@ -43,12 +43,47 @@
                         </div>
 
                         <div class="mb-4">
-                            <label for="content" class="form-label">Page Content <span class="text-danger">*</span></label>
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <label for="content" class="form-label mb-0">Page Content <span class="text-danger">*</span></label>
+                                <button type="button" class="btn btn-sm btn-outline-warning" data-bs-toggle="modal" data-bs-target="#aiModal">
+                                    <i class="fas fa-robot me-1"></i> Write with AI
+                                </button>
+                            </div>
                             <textarea id="summernote" name="content"
                                 required>{{ old('content', $page->content) }}</textarea>
                             @error('content')
                                 <div class="text-danger small mt-1">{{ $message }}</div>
                             @enderror
+                        </div>
+
+                        <!-- AI Modal -->
+                        <div class="modal fade" id="aiModal" tabindex="-1" aria-labelledby="aiModalLabel" aria-hidden="true">
+                            <div class="modal-dialog">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="aiModalLabel">AI Content Assistant</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="mb-3">
+                                            <label class="form-label">What should the AI write or improve?</label>
+                                            <textarea id="aiPrompt" class="form-control" rows="3" placeholder="e.g. Optimize this page for SEO about organic coffee, include a call to action..."></textarea>
+                                        </div>
+                                        <div class="form-check mb-3">
+                                            <input class="form-check-input" type="checkbox" id="includeContext" checked>
+                                            <label class="form-check-label" for="includeContext">
+                                                Include current content as context
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                                        <button type="button" class="btn btn-warning" id="generateAiBtn">
+                                            <i class="fas fa-magic me-1"></i> Generate Content
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
                         </div>
 
                         <div class="mb-4 form-check form-switch border-bottom pb-4">
@@ -107,6 +142,46 @@
                     ['insert', ['link', 'picture', 'video']],
                     ['view', ['fullscreen', 'codeview', 'help']]
                 ]
+            });
+
+            $('#generateAiBtn').on('click', function() {
+                const prompt = $('#aiPrompt').val();
+                if (!prompt) {
+                    alert('Please enter a prompt.');
+                    return;
+                }
+
+                const btn = $(this);
+                const originalText = btn.html();
+                btn.html('<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Thinking...').prop('disabled', true);
+
+                const currentContent = $('#includeContext').is(':checked') ? $('#summernote').summernote('code') : '';
+
+                $.ajax({
+                    url: "{{ route('admin.pages.ai.generate') }}",
+                    method: 'POST',
+                    data: {
+                        _token: "{{ csrf_token() }}",
+                        prompt: prompt,
+                        current_content: currentContent
+                    },
+                    success: function(response) {
+                        if (response.content) {
+                            $('#summernote').summernote('code', response.content);
+                            bootstrap.Modal.getInstance(document.getElementById('aiModal')).hide();
+                            $('#aiPrompt').val('');
+                        } else {
+                            alert('AI returned empty content.');
+                        }
+                    },
+                    error: function(xhr) {
+                        const error = xhr.responseJSON?.error || 'An error occurred while generating content.';
+                        alert(error);
+                    },
+                    complete: function() {
+                        btn.html(originalText).prop('disabled', false);
+                    }
+                });
             });
         });
     </script>

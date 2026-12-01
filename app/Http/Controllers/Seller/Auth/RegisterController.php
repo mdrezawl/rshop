@@ -33,14 +33,14 @@ class RegisterController extends Controller
         return Validator::make($data, [
             'shop_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'string', 'email', 'max:255', 'unique:sellers'],
-            'phone' => ['nullable', 'string', 'max:20'],
+            'phone' => ['required', 'string', 'max:20'], // Made required as per flow
             'password' => ['required', 'string', 'min:8', 'confirmed'],
-            'address' => ['nullable', 'string'],
+            'address' => ['required', 'string'], // Made required as per flow
             'description' => ['nullable', 'string'],
-            'personal_id' => ['required', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
-            'business_tax_id' => ['required', 'string', 'max:50'],
+            'account_type' => ['required', 'in:personal,business'],
+            'personal_id' => ['required_if:account_type,personal', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:5120'],
+            'business_tax_id' => ['required_if:account_type,business', 'nullable', 'string', 'max:50'],
             'business_entity_classification' => ['nullable', 'string'],
-            'non_us_entity_type' => ['nullable', 'string'],
             'gs1_company_prefix' => ['nullable', 'string'],
         ]);
     }
@@ -59,12 +59,28 @@ class RegisterController extends Controller
             'password' => Hash::make($data['password']),
             'address' => $data['address'] ?? null,
             'description' => $data['description'] ?? null,
+            'account_type' => $data['account_type'],
             'personal_id' => $personalIdPath,
-            'business_tax_id' => $data['business_tax_id'],
+            'business_tax_id' => $data['business_tax_id'] ?? null,
             'business_entity_classification' => $data['business_entity_classification'] ?? null,
-            'non_us_entity_type' => $data['non_us_entity_type'] ?? null,
             'gs1_company_prefix' => $data['gs1_company_prefix'] ?? null,
-            'status' => 'pending', // Default status is pending
+            'status' => 'pending',
         ]);
+    }
+
+    public function checkAvailability(Request $request)
+    {
+        $type = $request->type;
+        $value = $request->value;
+
+        if ($type === 'email') {
+            $exists = Seller::where('email', $value)->exists();
+        } elseif ($type === 'phone') {
+            $exists = Seller::where('phone', $value)->exists();
+        } else {
+            return response()->json(['available' => true]);
+        }
+
+        return response()->json(['available' => !$exists]);
     }
 }

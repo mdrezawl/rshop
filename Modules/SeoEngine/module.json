@@ -1,0 +1,14 @@
+{
+    "name": "SeoEngine",
+    "alias": "seoengine",
+    "description": "Automated OpenGraph, Twitter Cards, Schema.org JSON-LD snippets, search engine verification, and dynamic XML sitemaps.",
+    "keywords": [
+        "seo",
+        "sitemap",
+        "schema",
+        "meta"
+    ],
+    "priority": 0,
+    "providers": [],
+    "files": []
+}

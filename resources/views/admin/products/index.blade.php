@@ -101,11 +101,14 @@
                                         {{ $product->stock }}
                                     </span>
                                 </td>
-                                <td>{{ $product->seller->shop_name ?? 'Rubbyn Official' }}</td>
+                                <td>{{ $product->seller->shop_name ?? get_site_name() . ' Official' }}</td>
                                 <td>
-                                    <span class="badge bg-{{ $product->status === 'active' ? 'success' : 'secondary' }}">
-                                        {{ ucfirst($product->status ?? 'active') }}
-                                    </span>
+                                    <select onchange="updateSingleStatus({{ $product->id }}, this.value)" class="form-select form-select-sm {{ in_array($product->status, ['published', 'active']) ? 'border-success text-success' : 'border-secondary text-secondary' }}" style="width: auto; font-weight: 500;">
+                                        <option value="published" {{ $product->status === 'published' ? 'selected' : '' }}>Published</option>
+                                        <option value="draft" {{ $product->status === 'draft' ? 'selected' : '' }}>Draft</option>
+                                        <option value="active" {{ $product->status === 'active' ? 'selected' : '' }}>Active</option>
+                                        <option value="inactive" {{ $product->status === 'inactive' ? 'selected' : '' }}>Inactive</option>
+                                    </select>
                                 </td>
                                 <td>
                                     <div class="btn-group">
@@ -281,6 +284,34 @@
         idsInput.type = 'hidden';
         idsInput.name = 'ids';
         idsInput.value = JSON.stringify(ids);
+        form.appendChild(idsInput);
+        
+        const statusInput = document.createElement('input');
+        statusInput.type = 'hidden';
+        statusInput.name = 'status';
+        statusInput.value = status;
+        form.appendChild(statusInput);
+        
+        document.body.appendChild(form);
+        form.submit();
+    }
+
+    // Single Update Status
+    function updateSingleStatus(id, status) {
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = '{{ route("admin.products.bulk-status") }}';
+        
+        const csrfInput = document.createElement('input');
+        csrfInput.type = 'hidden';
+        csrfInput.name = '_token';
+        csrfInput.value = '{{ csrf_token() }}';
+        form.appendChild(csrfInput);
+        
+        const idsInput = document.createElement('input');
+        idsInput.type = 'hidden';
+        idsInput.name = 'ids';
+        idsInput.value = JSON.stringify([id.toString()]);
         form.appendChild(idsInput);
         
         const statusInput = document.createElement('input');

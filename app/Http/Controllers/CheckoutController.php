@@ -22,6 +22,14 @@ class CheckoutController extends Controller
 {
     public function index()
     {
+        if (!is_feature_enabled('EcommerceCore', true)) {
+            return redirect()->route('home')->with('info', 'E-Commerce cart & ordering is currently running in Catalog Showcase Mode.');
+        }
+
+        // Get AI customized content
+        $customPage = \App\Models\Page::where('slug', 'checkout')->where('is_active', true)->first();
+        $customContent = $customPage ? $customPage->content : null;
+
         $cart = $this->getOrCreateCart();
         $items = $cart->items()->with(['product', 'variant'])->get();
 
@@ -43,6 +51,7 @@ class CheckoutController extends Controller
         $paymentMethods = PaymentMethod::where('is_active', true)->get();
 
         return view('checkout', compact(
+            'customContent',
             'items',
             'subtotal',
             'savedAddresses',
@@ -53,6 +62,10 @@ class CheckoutController extends Controller
 
     public function store(Request $request)
     {
+        if (!is_feature_enabled('EcommerceCore', true)) {
+            return redirect()->route('home')->with('info', 'E-Commerce cart & ordering is currently running in Catalog Showcase Mode.');
+        }
+
         $request->validate([
             'address_type' => 'required|in:saved,new',
             'saved_address_id' => 'required_if:address_type,saved|exists:addresses,id',
@@ -285,6 +298,17 @@ class CheckoutController extends Controller
 
             DB::commit();
 
+            // Auto-dispatch to delivery company if configured
+            try {
+                $deliveryOption = $order->deliveryOption;
+                if ($deliveryOption && $deliveryOption->auto_send_order && in_array($deliveryOption->auto_send_status, ['on_placement', 'confirmed'])) {
+                    $dispatchService = app(\App\Services\DeliveryDispatchService::class);
+                    $dispatchService->dispatchOrder($order, $deliveryOption);
+                }
+            } catch (\Exception $e) {
+                \Log::error('Auto dispatch on order payment error: ' . $e->getMessage());
+            }
+
             // Send Email Notification
             /*
             try {
@@ -478,6 +502,17 @@ class CheckoutController extends Controller
             'details' => json_encode(['session_id' => $sessionId])
         ]);
 
+        // Auto-dispatch to delivery company if configured
+        try {
+            $deliveryOption = $order->deliveryOption;
+            if ($deliveryOption && $deliveryOption->auto_send_order && in_array($deliveryOption->auto_send_status, ['on_placement', 'confirmed', 'processing'])) {
+                $dispatchService = app(\App\Services\DeliveryDispatchService::class);
+                $dispatchService->dispatchOrder($order, $deliveryOption);
+            }
+        } catch (\Exception $e) {
+            \Log::error('Auto dispatch on Stripe success error: ' . $e->getMessage());
+        }
+
         // Send Email Notification
         /*
         try {
@@ -498,12 +533,16 @@ class CheckoutController extends Controller
 
     public function success($order_number)
     {
+        // Get AI customized content
+        $customPage = \App\Models\Page::where('slug', 'checkout-success')->where('is_active', true)->first();
+        $customContent = $customPage ? $customPage->content : null;
+
         $order = Order::where('user_id', auth()->id())
             ->where('order_number', $order_number)
             ->with(['items.product', 'payment', 'shippingAddress'])
             ->firstOrFail();
 
-        return view('order-success', compact('order'));
+        return view('order-success', compact('customContent', 'order'));
     }
 
     protected function getOrCreateCart()

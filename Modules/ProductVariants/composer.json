@@ -1,0 +1,9 @@
+{
+    "name": "rshop/productvariants",
+    "description": "Multi-attribute matrix (sizes, colors, specs) with independent variant pricing, unique SKUs, and inventory stock tracking.",
+    "extra": {
+        "laravel": {
+            "providers": []
+        }
+    }
+}

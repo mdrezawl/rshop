@@ -1,0 +1,9 @@
+{
+    "name": "rshop/customerwallet",
+    "description": "Built-in customer wallet for instant refunds, cash-back rewards, balance top-ups, and frictionless one-click checkout.",
+    "extra": {
+        "laravel": {
+            "providers": []
+        }
+    }
+}

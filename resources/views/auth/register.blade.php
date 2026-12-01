@@ -176,7 +176,7 @@
                 <div class="brand-pattern"></div>
                 <div class="brand-content">
                     <div class="mb-5">
-                        <h1 class="brand-title">Join Rubbyn Today</h1>
+                        <h1 class="brand-title">Join Rshop Today</h1>
                         <p class="brand-desc">Create your account to unlock exclusive features, track orders, and experience
                             premium shopping.</p>
                     </div>
@@ -200,7 +200,7 @@
                                 <i class="fas fa-star text-warning"></i>
                             </div>
                         </div>
-                        <p class="mb-0 text-white-50 fst-italic">"Signing up for Rubbyn was the best decision. The quality
+                        <p class="mb-0 text-white-50 fst-italic">"Signing up for Rshop was the best decision. The quality
                             of products and customer service is unmatched."</p>
                     </div>
                 </div>

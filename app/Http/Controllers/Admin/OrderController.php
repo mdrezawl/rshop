@@ -106,10 +106,12 @@ class OrderController extends Controller
 
     public function show($id)
     {
-        $order = Order::with(['user', 'items.product', 'items.variant', 'shippingAddress', 'billingAddress', 'seller'])
+        $order = Order::with(['user', 'items.product', 'items.variant', 'shippingAddress', 'billingAddress', 'seller', 'deliveryOption', 'trackingUpdates'])
             ->findOrFail($id);
 
-        return view('admin.orders.show', compact('order'));
+        $deliveryOptions = \App\Models\DeliveryOption::where('is_active', true)->get();
+
+        return view('admin.orders.show', compact('order', 'deliveryOptions'));
     }
 
     public function updateStatus(Request $request, $id)
@@ -152,6 +154,19 @@ class OrderController extends Controller
             $affiliateService->cancelOrderCommissions($order);
         }
 
+        // Auto-dispatch order to courier dashboard if configured
+        $deliveryOption = $order->deliveryOption;
+        if ($deliveryOption && $deliveryOption->auto_send_order && in_array($request->order_status, ['processing', 'shipped'])) {
+            if (!$order->consignment_id) {
+                try {
+                    $dispatchService = app(\App\Services\DeliveryDispatchService::class);
+                    $dispatchService->dispatchOrder($order, $deliveryOption);
+                } catch (\Exception $e) {
+                    \Log::error('Courier auto-dispatch error on status update: ' . $e->getMessage());
+                }
+            }
+        }
+
         // Send Email Notification
         try {
             Mail::to($order->user->email)->send(new OrderStatusUpdatedMail($order->load('user')));
@@ -160,6 +175,28 @@ class OrderController extends Controller
         }
 
         return back()->with('success', 'Order status updated successfully!');
+    }
+
+    public function dispatchCourier(Request $request, $id)
+    {
+        $order = Order::with(['shippingAddress', 'user', 'items', 'deliveryOption'])->findOrFail($id);
+
+        $deliveryOption = null;
+        if ($request->filled('delivery_option_id')) {
+            $deliveryOption = \App\Models\DeliveryOption::find($request->delivery_option_id);
+        } else {
+            $deliveryOption = $order->deliveryOption;
+        }
+
+        $dispatchService = app(\App\Services\DeliveryDispatchService::class);
+        $result = $dispatchService->dispatchOrder($order, $deliveryOption);
+
+        if (!empty($result['success'])) {
+            $tracking = $result['tracking_code'] ?? ($result['consignment_id'] ?? 'Generated');
+            return back()->with('success', "Order successfully sent to courier dashboard! Consignment/Tracking: {$tracking}");
+        }
+
+        return back()->with('error', 'Failed to dispatch to courier: ' . ($result['message'] ?? 'Unknown error'));
     }
 
     public function addBonus(Request $request, $id)

@@ -1,0 +1,35 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('seller_shop_settings', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('seller_id')->constrained()->cascadeOnDelete();
+            $table->string('ai_provider')->nullable();
+            $table->text('ai_api_key')->nullable();
+            $table->string('primary_color')->nullable();
+            $table->string('secondary_color')->nullable();
+            $table->string('font_family')->nullable();
+            $table->string('font_size')->nullable();
+            $table->longText('custom_css')->nullable();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('seller_shop_settings');
+    }
+};

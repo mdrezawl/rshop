@@ -26,11 +26,18 @@
                     <tbody>
                         @forelse($admins as $admin)
                             <tr>
-                                <td>{{ $admin->name }}</td>
+                                <td>
+                                    {{ $admin->name }}
+                                    @if($admin->id === auth()->guard('admin')->id())
+                                        <span class="badge bg-primary-subtle text-primary ms-1" style="font-size: 0.65rem;">You</span>
+                                    @endif
+                                </td>
                                 <td>{{ $admin->email }}</td>
                                 <td><span class="badge bg-secondary">{{ ucfirst($admin->role) }}</span></td>
                                 <td>
-                                    @if(is_array($admin->permissions))
+                                    @if($admin->is_super_admin)
+                                        <span class="badge bg-success">Full Access</span>
+                                    @elseif(is_array($admin->permissions))
                                         @foreach($admin->permissions as $perm => $val)
                                             @if($val)
                                                 <span class="badge bg-info-subtle text-info mb-1">{{ ucfirst($perm) }}</span>
@@ -44,17 +51,23 @@
                                 <td>
                                     <div class="btn-group">
                                         <a href="{{ route('admin.managers.edit', $admin->id) }}"
-                                            class="btn btn-sm btn-outline-info">
+                                            class="btn btn-sm btn-outline-info" title="Edit Admin">
                                             <i class="fas fa-edit"></i>
                                         </a>
-                                        <form action="{{ route('admin.managers.destroy', $admin->id) }}" method="POST"
-                                            onsubmit="return confirm('Delete this manager? This cannot be undone.')">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                <i class="fas fa-trash"></i>
-                                            </button>
-                                        </form>
+                                        
+                                        @if($admin->id !== auth()->guard('admin')->id())
+                                            <form action="{{ route('admin.managers.destroy', $admin->id) }}" method="POST"
+                                                id="delete-form-{{ $admin->id }}" class="d-inline">
+                                                @csrf
+                                                @method('DELETE')
+                                                <button type="button" class="btn btn-sm btn-outline-danger delete-btn" 
+                                                    data-id="{{ $admin->id }}"
+                                                    data-name="{{ $admin->name }}"
+                                                    title="Delete Admin">
+                                                    <i class="fas fa-trash"></i>
+                                                </button>
+                                            </form>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>
@@ -76,4 +89,36 @@
             </div>
         @endif
     </div>
+
+    @push('admin-scripts')
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const deleteButtons = document.querySelectorAll('.delete-btn');
+            
+            deleteButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const adminId = this.getAttribute('data-id');
+                    const adminName = this.getAttribute('data-name');
+                    
+                    Swal.fire({
+                        title: 'Are you sure?',
+                        text: `You are about to delete manager "${adminName}". This action cannot be undone!`,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#ef4444',
+                        cancelButtonColor: '#64748b',
+                        confirmButtonText: 'Yes, delete it!',
+                        cancelButtonText: 'Cancel',
+                        reverseButtons: true,
+                        borderRadius: '15px'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            document.getElementById('delete-form-' + adminId).submit();
+                        }
+                    });
+                });
+            });
+        });
+    </script>
+    @endpush
 @endsection

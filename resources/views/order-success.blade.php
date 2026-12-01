@@ -4,6 +4,11 @@
 
 @section('content')
     <div class="container py-5">
+        @if(isset($customContent) && $customContent)
+          <div class="custom-checkout-success-content mb-4 text-center">
+            {!! $customContent !!}
+          </div>
+        @endif
         <div class="row justify-content-center">
             <div class="col-md-8 text-center">
                 <div class="mb-4">

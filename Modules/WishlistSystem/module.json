@@ -1,0 +1,13 @@
+{
+    "name": "WishlistSystem",
+    "alias": "wishlistsystem",
+    "description": "Enables customers to bookmark favorite products, sync across sessions, and instantly move items into shopping cart.",
+    "keywords": [
+        "wishlist",
+        "favorites",
+        "save"
+    ],
+    "priority": 0,
+    "providers": [],
+    "files": []
+}

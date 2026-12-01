@@ -1,0 +1,9 @@
+{
+    "name": "rshop/announcementbar",
+    "description": "Customizable top header notification bar with alert text, promotional links, and dismissible notice badges.",
+    "extra": {
+        "laravel": {
+            "providers": []
+        }
+    }
+}

@@ -1,0 +1,15 @@
+{
+    "name": "ProductCompare",
+    "alias": "productcompare",
+    "description": "Product comparison engine allowing shoppers to compare technical specifications, features, prices, and reviews side-by-side with comparison trays.",
+    "keywords": [
+        "compare",
+        "comparison",
+        "specifications",
+        "side-by-side",
+        "product"
+    ],
+    "priority": 0,
+    "providers": [],
+    "files": []
+}

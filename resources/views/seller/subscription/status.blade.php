@@ -110,8 +110,10 @@
                                 <p class="text-muted small mb-0">Update payment method or cancel subscription.</p>
                             </div>
                             <div>
-                                <!-- Placeholder for cancellation logic -->
-                                <button class="btn btn-outline-danger" disabled>Cancel Subscription</button>
+                                <form action="{{ route('seller.subscription.cancel', $activeSubscription->id) }}" method="POST" onsubmit="return confirm('Are you sure you want to cancel your subscription?')">
+                                    @csrf
+                                    <button type="submit" class="btn btn-outline-danger">Cancel Subscription</button>
+                                </form>
                             </div>
                         </div>
                     </div>

@@ -54,23 +54,23 @@ class HeroMediaController extends Controller
         $data['is_active'] = $request->has('is_active');
 
         if ($request->hasFile('image')) {
-            $result = $cloudinaryService->upload($request->file('image')->getRealPath(), 'hero-media');
+            $result = $cloudinaryService->upload($request->file('image'), 'hero-media');
             $data['image'] = $result['secure_url'];
         }
         if ($request->hasFile('mobile_image')) {
-            $result = $cloudinaryService->upload($request->file('mobile_image')->getRealPath(), 'hero-media');
+            $result = $cloudinaryService->upload($request->file('mobile_image'), 'hero-media');
             $data['mobile_image'] = $result['secure_url'];
         }
         if ($request->hasFile('image_2')) {
-            $result = $cloudinaryService->upload($request->file('image_2')->getRealPath(), 'hero-media');
+            $result = $cloudinaryService->upload($request->file('image_2'), 'hero-media');
             $data['image_2'] = $result['secure_url'];
         }
         if ($request->hasFile('image_3')) {
-            $result = $cloudinaryService->upload($request->file('image_3')->getRealPath(), 'hero-media');
+            $result = $cloudinaryService->upload($request->file('image_3'), 'hero-media');
             $data['image_3'] = $result['secure_url'];
         }
         if ($request->hasFile('background_image')) {
-            $result = $cloudinaryService->upload($request->file('background_image')->getRealPath(), 'hero-media');
+            $result = $cloudinaryService->upload($request->file('background_image'), 'hero-media');
             $data['background_image'] = $result['secure_url'];
         }
 
@@ -113,23 +113,23 @@ class HeroMediaController extends Controller
         $data['is_active'] = $request->has('is_active');
 
         if ($request->hasFile('image')) {
-            $result = $cloudinaryService->upload($request->file('image')->getRealPath(), 'hero-media');
+            $result = $cloudinaryService->upload($request->file('image'), 'hero-media');
             $data['image'] = $result['secure_url'];
         }
         if ($request->hasFile('mobile_image')) {
-            $result = $cloudinaryService->upload($request->file('mobile_image')->getRealPath(), 'hero-media');
+            $result = $cloudinaryService->upload($request->file('mobile_image'), 'hero-media');
             $data['mobile_image'] = $result['secure_url'];
         }
         if ($request->hasFile('image_2')) {
-            $result = $cloudinaryService->upload($request->file('image_2')->getRealPath(), 'hero-media');
+            $result = $cloudinaryService->upload($request->file('image_2'), 'hero-media');
             $data['image_2'] = $result['secure_url'];
         }
         if ($request->hasFile('image_3')) {
-            $result = $cloudinaryService->upload($request->file('image_3')->getRealPath(), 'hero-media');
+            $result = $cloudinaryService->upload($request->file('image_3'), 'hero-media');
             $data['image_3'] = $result['secure_url'];
         }
         if ($request->hasFile('background_image')) {
-            $result = $cloudinaryService->upload($request->file('background_image')->getRealPath(), 'hero-media');
+            $result = $cloudinaryService->upload($request->file('background_image'), 'hero-media');
             $data['background_image'] = $result['secure_url'];
         }
 
@@ -220,19 +220,19 @@ class HeroMediaController extends Controller
 
             // Handle image upload
             if ($request->hasFile("banners.{$slot}.image")) {
-                $result = $cloudinaryService->upload($request->file("banners.{$slot}.image")->getRealPath(), 'hero-media');
+                $result = $cloudinaryService->upload($request->file("banners.{$slot}.image"), 'hero-media');
                 $data['image'] = $result['secure_url'];
             }
 
             // Handle mobile image upload
             if ($request->hasFile("banners.{$slot}.mobile_image")) {
-                $result = $cloudinaryService->upload($request->file("banners.{$slot}.mobile_image")->getRealPath(), 'hero-media');
+                $result = $cloudinaryService->upload($request->file("banners.{$slot}.mobile_image"), 'hero-media');
                 $data['mobile_image'] = $result['secure_url'];
             }
 
             // Handle background image upload
             if ($request->hasFile("banners.{$slot}.background_image")) {
-                $result = $cloudinaryService->upload($request->file("banners.{$slot}.background_image")->getRealPath(), 'hero-media');
+                $result = $cloudinaryService->upload($request->file("banners.{$slot}.background_image"), 'hero-media');
                 $data['background_image'] = $result['secure_url'];
             }
 

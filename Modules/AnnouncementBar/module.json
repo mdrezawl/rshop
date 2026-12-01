@@ -1,0 +1,14 @@
+{
+    "name": "AnnouncementBar",
+    "alias": "announcementbar",
+    "description": "Customizable top header notification bar with alert text, promotional links, and dismissible notice badges.",
+    "keywords": [
+        "announcement",
+        "bar",
+        "notice",
+        "banner"
+    ],
+    "priority": 0,
+    "providers": [],
+    "files": []
+}

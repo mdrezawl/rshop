@@ -1,0 +1,11 @@
+{
+    "name": "MultiVendor",
+    "alias": "multivendor",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\MultiVendor\\App\\Providers\\MultiVendorServiceProvider"
+    ],
+    "files": []
+}

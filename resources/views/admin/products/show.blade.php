@@ -324,7 +324,7 @@
                                     style="width: 32px; height: 32px;">
                                     <i class="fas fa-store small"></i>
                                 </div>
-                                <div class="info-value">{{ $product->seller->shop_name ?? 'Rubbyn Official' }}</div>
+                                <div class="info-value">{{ $product->seller->shop_name ?? get_site_name() . ' Official' }}</div>
                             </div>
                         </div>
 

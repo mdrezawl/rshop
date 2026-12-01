@@ -193,37 +193,87 @@
     }
 </style>
 
+@php
+    $settings = \App\Models\Setting::getInstance();
+    $content = $settings->home_page_content ?? [];
+    $headerTheme = $activeTheme ?? ($masterActiveTheme ?? ($globalActiveTheme ?? null));
+    if (!$headerTheme) {
+        try {
+            $headerTheme = \App\Models\Theme::getActive();
+        } catch (\Throwable $e) {
+            $headerTheme = null;
+        }
+    }
+    $headerArchetype = $headerTheme->archetype ?? 'ecommerce';
+    $showEcommerceHeader = ($headerArchetype === 'ecommerce') && is_feature_enabled('Ecommerce', true);
+@endphp
+
+@if(is_feature_enabled('AnnouncementBar'))
 <div class="top-header d-none d-md-block">
     <div class="container">
-        @php
-            $settings = \App\Models\Setting::getInstance();
-            $content = $settings->home_page_content ?? [];
-        @endphp
         <div class="top-header-content">
-            <div class="top-left">
-                <span>{{ $content['top_left_text_1'] ?? '🛍️ Shop your favorite products' }}</span>
-            </div>
-            <div class="top-right">
-                <a href="{{ $content['top_link_1_url'] ?? route('seller.register') }}"
-                    class="top-link">{{ $content['top_link_1_text'] ?? '🏪 Sell on ' . get_site_name() }}</a>
-                <span class="divider">|</span>
-                @if(auth('seller')->check())
-                    <a href="{{ route('seller.dashboard') }}" class="top-link">Seller Dashboard</a>
-                @else
-                    <a href="{{ route('seller.login') }}" class="top-link">Seller Login</a>
-                @endif
-                <span class="divider">|</span>
-                <a href="{{ route('affiliate.login') }}" class="top-link">💰 Affiliate Program</a>
-                <span class="divider">|</span>
-                <a href="{{ $content['top_link_2_url'] ?? route('help-center') }}"
-                    class="top-link">{{ $content['top_link_2_text'] ?? 'Help & Support' }}</a>
-                <span class="divider">|</span>
-                <a href="{{ $content['top_link_3_url'] ?? route('track-order') }}"
-                    class="top-link">{{ $content['top_link_3_text'] ?? 'Track Order' }}</a>
-            </div>
+            @if($showEcommerceHeader)
+                <div class="top-left">
+                    <span>{{ $content['top_left_text_1'] ?? '🛍️ Shop your favorite products' }}</span>
+                </div>
+                <div class="top-right">
+                    @if(is_feature_enabled('MultiVendor'))
+                        <a href="{{ $content['top_link_1_url'] ?? route('seller.register') }}"
+                            class="top-link">{{ $content['top_link_1_text'] ?? '🏪 Sell on ' . get_site_name() }}</a>
+                        <span class="divider">|</span>
+                        @if(auth('seller')->check())
+                            <a href="{{ route('seller.dashboard') }}" class="top-link">Seller Dashboard</a>
+                        @else
+                            <a href="{{ route('seller.login') }}" class="top-link">Seller Login</a>
+                        @endif
+                    @endif
+                    @if(is_feature_enabled('Affiliate'))
+                        <span class="divider">|</span>
+                        <a href="{{ route('affiliate.login') }}" class="top-link">💰 Affiliate Program</a>
+                    @endif
+                    @if(is_feature_enabled('SupportTickets'))
+                        <span class="divider">|</span>
+                        <a href="{{ $content['top_link_2_url'] ?? route('help-center') }}"
+                            class="top-link">{{ $content['top_link_2_text'] ?? 'Help & Support' }}</a>
+                    @endif
+                    @if(is_feature_enabled('OrderTracking'))
+                        <span class="divider">|</span>
+                        <a href="{{ $content['top_link_3_url'] ?? route('track-order') }}"
+                            class="top-link">{{ $content['top_link_3_text'] ?? 'Track Order' }}</a>
+                    @endif
+                </div>
+            @else
+                <div class="top-left">
+                    @if($headerArchetype === 'blog')
+                        <span>📰 {{ $headerTheme->name ?? get_site_name() }} — Editorial Journal &amp; Deep Dives</span>
+                    @elseif($headerArchetype === 'business')
+                        <span>🏢 {{ $headerTheme->name ?? get_site_name() }} — Enterprise Solutions &amp; Advisory</span>
+                    @elseif($headerArchetype === 'custom')
+                        <span>🏛️ {{ $headerTheme->name ?? get_site_name() }} — Curated Estates &amp; Living</span>
+                    @else
+                        <span>🌐 Welcome to {{ get_site_name() }}</span>
+                    @endif
+                </div>
+                <div class="top-right">
+                    <a href="{{ route('page.show', 'about') }}" class="top-link">About Us</a>
+                    <span class="divider">|</span>
+                    <a href="{{ route('contact') }}" class="top-link">Contact</a>
+                    @if($headerArchetype === 'blog')
+                        <span class="divider">|</span>
+                        <a href="{{ url('/#newsletterSection') }}" class="top-link">Newsletter</a>
+                    @elseif($headerArchetype === 'business')
+                        <span class="divider">|</span>
+                        <a href="{{ url('/#consultationSection') }}" class="top-link">Schedule Consultation</a>
+                    @elseif($headerArchetype === 'custom')
+                        <span class="divider">|</span>
+                        <a href="{{ url('/#mortgageCalculatorSection') }}" class="top-link">Mortgage Estimator</a>
+                    @endif
+                </div>
+            @endif
         </div>
     </div>
 </div>
+@endif
 
 <header class="main-header">
     <div class="container">
@@ -242,12 +292,25 @@
                             <img src="{{ get_logo() }}" alt="{{ get_site_name() }}" style="max-height: 50px;">
                         @else
                             <h1>{{ get_site_name() }}</h1>
-                            <span class="logo-tagline">Marketplace</span>
+                            <span class="logo-tagline">
+                                @if($showEcommerceHeader)
+                                    Marketplace
+                                @elseif($headerArchetype === 'blog')
+                                    Editorial &amp; Magazine
+                                @elseif($headerArchetype === 'business')
+                                    Corporate &amp; Solutions
+                                @elseif($headerArchetype === 'custom')
+                                    Real Estate &amp; Living
+                                @else
+                                    Content Hub
+                                @endif
+                            </span>
                         @endif
                     </a>
                 </div>
             </div>
 
+            @if($showEcommerceHeader)
             <div class="nav-center d-none d-lg-block">
                 <form action="{{ route('products.index') }}" method="GET" class="search-bar-enhanced">
                     <select class="category-dropdown" name="category" id="categorySelect">
@@ -270,8 +333,29 @@
                     <button type="submit" class="search-btn" id="searchBtn"><span>Search</span></button>
                 </form>
             </div>
+            @else
+            <div class="nav-center d-none d-lg-flex align-items-center justify-content-center gap-4">
+                <a href="{{ route('home') }}" class="text-decoration-none fw-semibold text-dark small">Home</a>
+                @if($headerArchetype === 'blog')
+                    <a href="{{ url('/#featuredStory') }}" class="text-decoration-none fw-semibold text-secondary small">Editor's Pick</a>
+                    <a href="{{ url('/#topicsBar') }}" class="text-decoration-none fw-semibold text-secondary small">Topics</a>
+                    <a href="{{ url('/#articlesFeed') }}" class="text-decoration-none fw-semibold text-secondary small">Articles</a>
+                    <a href="{{ url('/#newsletterSection') }}" class="text-decoration-none fw-semibold text-secondary small">Newsletter</a>
+                @elseif($headerArchetype === 'business')
+                    <a href="{{ url('/#servicesSection') }}" class="text-decoration-none fw-semibold text-secondary small">Services</a>
+                    <a href="{{ url('/#caseStudiesSection') }}" class="text-decoration-none fw-semibold text-secondary small">Case Studies</a>
+                    <a href="{{ url('/#consultationSection') }}" class="text-decoration-none fw-semibold text-secondary small">Consultation</a>
+                @elseif($headerArchetype === 'custom')
+                    <a href="{{ url('/#listingsSection') }}" class="text-decoration-none fw-semibold text-secondary small">Featured Listings</a>
+                    <a href="{{ url('/#mortgageCalculatorSection') }}" class="text-decoration-none fw-semibold text-secondary small">Mortgage Calculator</a>
+                @endif
+                <a href="{{ route('page.show', 'about') }}" class="text-decoration-none fw-semibold text-secondary small">About</a>
+                <a href="{{ route('contact') }}" class="text-decoration-none fw-semibold text-secondary small">Contact</a>
+            </div>
+            @endif
 
             <div class="nav-right">
+                @if($showEcommerceHeader)
                 <button class="mobile-search-trigger d-lg-none" id="mobileSearchTrigger">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="2.5">
@@ -279,35 +363,43 @@
                         <path d="m21 21-4.35-4.35"></path>
                     </svg>
                 </button>
-                <div class="quick-actions d-none d-lg-flex">
-                    <a href="{{ route('products.index', ['deals' => 1]) }}" class="quick-action-btn"
-                        title="Today's Deals">
-                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                            stroke-width="2">
-                            <circle cx="12" cy="12" r="10"></circle>
-                            <polyline points="12 6 12 12 16 14"></polyline>
+                @if(is_feature_enabled('FlashSales'))
+                    <div class="quick-actions d-none d-lg-flex">
+                        <a href="{{ route('products.index', ['deals' => 1]) }}" class="quick-action-btn"
+                            title="Today's Deals">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                                stroke-width="2">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <polyline points="12 6 12 12 16 14"></polyline>
+                            </svg>
+                            <span class="quick-action-label">Deals</span>
+                        </a>
+                    </div>
+                @endif
+
+                @if(is_feature_enabled('ProductCompare'))
+                    <a href="{{ route('compare.index') }}" class="nav-icon-btn d-none d-lg-flex" title="Compare Products">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <polyline points="16 3 21 3 21 8 16 8"></polyline>
+                            <line x1="4" y1="20" x2="21" y2="3"></line>
+                            <polyline points="21 16 21 21 16 21"></polyline>
+                            <line x1="15" y1="15" x2="21" y2="21"></line>
+                            <line x1="4" y1="4" x2="9" y2="9"></line>
                         </svg>
-                        <span class="quick-action-label">Deals</span>
+                        <span>Compare</span>
                     </a>
-                </div>
-                <a href="{{ route('compare.index') }}" class="nav-icon-btn d-none d-lg-flex" title="Compare Products">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <polyline points="16 3 21 3 21 8 16 8"></polyline>
-                        <line x1="4" y1="20" x2="21" y2="3"></line>
-                        <polyline points="21 16 21 21 16 21"></polyline>
-                        <line x1="15" y1="15" x2="21" y2="21"></line>
-                        <line x1="4" y1="4" x2="9" y2="9"></line>
-                    </svg>
-                    <span>Compare</span>
-                </a>
-                <a href="{{ route('wishlist.index') }}" class="nav-icon-btn d-none d-lg-flex">
-                    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path
-                            d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
-                        </path>
-                    </svg>
-                    <span>Wishlist</span>
-                </a>
+                @endif
+                @if(is_feature_enabled('WishlistSystem'))
+                    <a href="{{ route('wishlist.index') }}" class="nav-icon-btn d-none d-lg-flex">
+                        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path
+                                d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z">
+                            </path>
+                        </svg>
+                        <span>Wishlist</span>
+                    </a>
+                @endif
+                @if(is_feature_enabled('EcommerceCore', true))
                 <a href="{{ route('cart.index') }}" class="nav-icon-btn cart-btn">
                     <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
                         <circle cx="9" cy="21" r="1"></circle>
@@ -317,6 +409,25 @@
                     <span class="d-none d-lg-block">Cart</span>
                     <span class="badge" id="cart-count-badge">{{ $sharedCartCount ?? 0 }}</span>
                 </a>
+                @endif
+                @else
+                    <div class="d-none d-lg-flex align-items-center gap-2">
+                        @if($headerArchetype === 'blog')
+                            <a href="{{ url('/#newsletterSection') }}" class="btn btn-dark btn-sm rounded-pill px-3 fw-semibold">
+                                <i class="fas fa-envelope-open-text me-1"></i> Subscribe
+                            </a>
+                        @elseif($headerArchetype === 'business')
+                            <a href="{{ url('/#consultationSection') }}" class="btn btn-primary btn-sm rounded-pill px-3 fw-semibold">
+                                <i class="fas fa-calendar-check me-1"></i> Get a Quote
+                            </a>
+                        @elseif($headerArchetype === 'custom')
+                            <a href="{{ url('/#mortgageCalculatorSection') }}" class="btn btn-primary btn-sm rounded-pill px-3 fw-semibold">
+                                <i class="fas fa-calculator me-1"></i> Mortgage Calc
+                            </a>
+                        @endif
+                    </div>
+                @endif
+                @if(is_feature_enabled('UserAuth', true) || auth()->check())
                 <div class="nav-account-dropdown d-none d-lg-block">
                     <button class="nav-icon-btn account-btn" id="accountBtn">
                         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -337,8 +448,9 @@
                             </div>
                             <div class="dropdown-links">
                                 <a href="{{ route('account.index') }}" class="dropdown-link">My Profile</a>
-                                <a href="{{ route('account.index', ['tab' => 'orders']) }}" class="dropdown-link">My
-                                    Orders</a>
+                                @if($showEcommerceHeader)
+                                    <a href="{{ route('account.index', ['tab' => 'orders']) }}" class="dropdown-link">My Orders</a>
+                                @endif
                                 <form action="{{ route('logout') }}" method="POST" class="d-inline">@csrf<button
                                         type="submit"
                                         class="dropdown-link border-0 bg-transparent w-100 text-start">Logout</button>
@@ -352,11 +464,13 @@
                         @endauth
                     </div>
                 </div>
+                @endif
             </div>
         </nav>
     </div>
 </header>
 
+@if($showEcommerceHeader)
 <!-- Category Navigation (Desktop Only on Mobile via CSS) -->
 <div class="category-nav">
     <div class="container">
@@ -442,6 +556,7 @@
         </div>
     </div>
 </div>
+@endif
 
 <!-- Mobile Sidebar (Drawer) -->
 <div class="mobile-sidebar-overlay" id="mobileSidebarOverlay"></div>
@@ -474,12 +589,15 @@
                     </div>
                 </a>
             @else
+                @if(is_feature_enabled('UserAuth', true))
                 <div class="d-grid gap-2">
                     <a href="{{ route('login') }}" class="btn btn-primary">Sign In</a>
                     <a href="{{ route('register') }}" class="btn btn-outline-primary">Create Account</a>
                 </div>
+                @endif
             @endauth
 
+            @if($showEcommerceHeader)
             <div class="mobile-menu-title mt-4">Shop by Category</div>
             <nav class="mobile-nav-links">
                 @if(isset($menuCategories) && count($menuCategories) > 0)
@@ -491,11 +609,12 @@
                 @else
                     <a href="#" class="mobile-link"><span class="icon">📁</span> Electronics</a>
                     <a href="#" class="mobile-link"><span class="icon">📁</span> Fashion</a>
-                    <a href="#" class="mobile-link"><span class="icon">📁</span> Home & Garden</a>
+                    <a href="#" class="mobile-link"><span class="icon">📁</span> Home &amp; Garden</a>
                 @endif
                 <a href="{{ route('products.index') }}" class="mobile-link text-primary fw-bold">View All Categories
                     →</a>
             </nav>
+            @endif
         </div>
 
         <hr class="my-3 opacity-25">
@@ -505,42 +624,76 @@
             <a href="{{ route('home') }}" class="mobile-link">
                 <span class="icon">🏠</span> Home
             </a>
-            <a href="{{ route('products.index') }}" class="mobile-link">
-                <span class="icon">🛍️</span> All Products
-            </a>
-            <a href="{{ route('products.index', ['deals' => 1]) }}" class="mobile-link">
-                <span class="icon">🔥</span> Today's Deals
-            </a>
-            <a href="{{ route('compare.index') }}" class="mobile-link">
-                <span class="icon">⚖️</span> Compare Products
-            </a>
-
-            <a href="{{ route('seller.register') }}" class="mobile-link">
-                <span class="icon">🏪</span> Sell on {{ get_site_name() }}
-            </a>
-            @if(auth('seller')->check())
-                <a href="{{ route('seller.dashboard') }}" class="mobile-link">
-                    <span class="icon">📊</span> Seller Dashboard
+            @if($showEcommerceHeader)
+                <a href="{{ route('products.index') }}" class="mobile-link">
+                    <span class="icon">🛍️</span> All Products
                 </a>
+                @if(is_feature_enabled('FlashSales'))
+                    <a href="{{ route('products.index', ['deals' => 1]) }}" class="mobile-link">
+                        <span class="icon">🔥</span> Today's Deals
+                    </a>
+                @endif
+                @if(is_feature_enabled('ProductCompare'))
+                    <a href="{{ route('compare.index') }}" class="mobile-link">
+                        <span class="icon">⚖️</span> Compare Products
+                    </a>
+                @endif
+
+                @if(is_feature_enabled('MultiVendor'))
+                    <a href="{{ route('seller.register') }}" class="mobile-link">
+                        <span class="icon">🏪</span> Sell on {{ get_site_name() }}
+                    </a>
+                    @if(auth('seller')->check())
+                        <a href="{{ route('seller.dashboard') }}" class="mobile-link">
+                            <span class="icon">📊</span> Seller Dashboard
+                        </a>
+                    @else
+                        <a href="{{ route('seller.login') }}" class="mobile-link">
+                            <span class="icon">🔑</span> Seller Login
+                        </a>
+                    @endif
+                @endif
+
+                @if(is_feature_enabled('Affiliate'))
+                    <a href="{{ auth('affiliate')->check() ? route('affiliate.dashboard') : route('affiliate.login') }}"
+                        class="mobile-link">
+                        <span class="icon">💰</span>
+                        {{ auth('affiliate')->check() ? 'Affiliate Dashboard' : 'Affiliate Program' }}
+                    </a>
+                @endif
             @else
-                <a href="{{ route('seller.login') }}" class="mobile-link">
-                    <span class="icon">🔑</span> Seller Login
-                </a>
+                @if($headerArchetype === 'blog')
+                    <a href="{{ url('/#featuredStory') }}" class="mobile-link"><span class="icon">⭐</span> Editor's Pick</a>
+                    <a href="{{ url('/#articlesFeed') }}" class="mobile-link"><span class="icon">📰</span> All Articles</a>
+                    <a href="{{ url('/#newsletterSection') }}" class="mobile-link"><span class="icon">✉️</span> Newsletter</a>
+                @elseif($headerArchetype === 'business')
+                    <a href="{{ url('/#servicesSection') }}" class="mobile-link"><span class="icon">💼</span> Services</a>
+                    <a href="{{ url('/#caseStudiesSection') }}" class="mobile-link"><span class="icon">📁</span> Case Studies</a>
+                    <a href="{{ url('/#consultationSection') }}" class="mobile-link"><span class="icon">📅</span> Consultation</a>
+                @elseif($headerArchetype === 'custom')
+                    <a href="{{ url('/#listingsSection') }}" class="mobile-link"><span class="icon">🏡</span> Featured Listings</a>
+                    <a href="{{ url('/#mortgageCalculatorSection') }}" class="mobile-link"><span class="icon">🧮</span> Mortgage Calculator</a>
+                @endif
+                <a href="{{ route('page.show', 'about') }}" class="mobile-link"><span class="icon">ℹ️</span> About Us</a>
+                <a href="{{ route('contact') }}" class="mobile-link"><span class="icon">📞</span> Contact</a>
             @endif
-
-            <a href="{{ auth('affiliate')->check() ? route('affiliate.dashboard') : route('affiliate.login') }}"
-                class="mobile-link">
-                <span class="icon">💰</span>
-                {{ auth('affiliate')->check() ? 'Affiliate Dashboard' : 'Affiliate Program' }}
-            </a>
         </nav>
 
         <hr class="my-3 opacity-25">
 
-        <div class="mobile-menu-title">Settings & Support</div>
+        <div class="mobile-menu-title">Settings &amp; Support</div>
         <nav class="mobile-nav-links">
-            <a href="{{ route('help-center') }}" class="mobile-link">Help Center</a>
-            <a href="{{ route('track-order') }}" class="mobile-link">Track Order</a>
+            @if($showEcommerceHeader)
+                @if(is_feature_enabled('SupportTickets'))
+                    <a href="{{ route('help-center') }}" class="mobile-link">Help Center</a>
+                @endif
+                @if(is_feature_enabled('OrderTracking'))
+                    <a href="{{ route('track-order') }}" class="mobile-link">Track Order</a>
+                @endif
+            @else
+                <a href="{{ route('page.show', 'privacy-policy') }}" class="mobile-link">Privacy Policy</a>
+                <a href="{{ route('page.show', 'terms-of-service') }}" class="mobile-link">Terms of Service</a>
+            @endif
             @auth
                 <form action="{{ route('logout') }}" method="POST" class="d-block mt-2">
                     @csrf

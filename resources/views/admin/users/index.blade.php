@@ -111,14 +111,30 @@
                     <div class="modal-body">
                         <div class="mb-3">
                             <label for="password" class="form-label">New Password</label>
-                            <input type="password" class="form-control" id="password" name="password" required
-                                minlength="8">
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="password" name="password" required
+                                    minlength="8" placeholder="Enter new password">
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('password', this)" title="Show/Hide Password">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
                             <div class="form-text">Minimum 8 characters.</div>
                         </div>
                         <div class="mb-3">
                             <label for="password_confirmation" class="form-label">Confirm Password</label>
-                            <input type="password" class="form-control" id="password_confirmation"
-                                name="password_confirmation" required minlength="8">
+                            <div class="input-group">
+                                <input type="password" class="form-control" id="password_confirmation"
+                                    name="password_confirmation" required minlength="8" placeholder="Confirm new password">
+                                <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('password_confirmation', this)" title="Show/Hide Password">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-check mt-2">
+                            <input class="form-check-input" type="checkbox" id="show_user_password_toggle" onchange="toggleBothUserPasswords(this)">
+                            <label class="form-check-label text-muted small user-select-none" for="show_user_password_toggle" style="cursor: pointer;">
+                                Show password
+                            </label>
                         </div>
                     </div>
                     <div class="modal-footer">
@@ -146,9 +162,59 @@
             // Clear inputs
             document.getElementById('password').value = '';
             document.getElementById('password_confirmation').value = '';
+            document.getElementById('password').type = 'password';
+            document.getElementById('password_confirmation').type = 'password';
+            const chk = document.getElementById('show_user_password_toggle');
+            if (chk) chk.checked = false;
+            document.querySelectorAll('#passwordModal .input-group button i').forEach(icon => {
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            });
 
             // Show the modal
             new bootstrap.Modal(document.getElementById('passwordModal')).show();
+        }
+
+        function togglePasswordVisibility(inputId, button) {
+            const input = document.getElementById(inputId);
+            const icon = button.querySelector('i');
+            
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+            
+            const p1 = document.getElementById('password');
+            const p2 = document.getElementById('password_confirmation');
+            const chk = document.getElementById('show_user_password_toggle');
+            if (chk && p1 && p2) {
+                chk.checked = (p1.type === 'text' && p2.type === 'text');
+            }
+        }
+
+        function toggleBothUserPasswords(checkbox) {
+            const p1 = document.getElementById('password');
+            const p2 = document.getElementById('password_confirmation');
+            const isShow = checkbox.checked;
+            const newType = isShow ? 'text' : 'password';
+            
+            if (p1) p1.type = newType;
+            if (p2) p2.type = newType;
+            
+            document.querySelectorAll('#passwordModal .input-group button i').forEach(icon => {
+                if (isShow) {
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                } else {
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                }
+            });
         }
     </script>
 @endpush

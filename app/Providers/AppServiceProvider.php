@@ -19,6 +19,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // Include Custom Functions (functions.php equivalent)
+        if (file_exists(app_path('custom_functions.php'))) {
+            require app_path('custom_functions.php');
+        }
+
         \Illuminate\Pagination\Paginator::useBootstrapFive();
 
         // Skip view composers if running installer
@@ -31,35 +36,49 @@ class AppServiceProvider extends ServiceProvider
             // CLI or other context where request is not available
         }
 
-        // Share cart count with all views
-        \Illuminate\Support\Facades\View::composer('*', function ($view) {
-            // Double check inside composer as well
+        // Share cart count and basic settings with main layouts only
+        \Illuminate\Support\Facades\View::composer(['layouts.master', 'layouts.admin', 'layouts.seller', 'layouts.affiliate'], function ($view) {
             if (request()->is('install*'))
                 return;
 
-            $cartCount = 0;
-            try {
-                if (\Illuminate\Support\Facades\Auth::check()) {
-                    $cart = \App\Models\Cart::where('user_id', \Illuminate\Support\Facades\Auth::id())->first();
-                } else {
-                    $cart = \App\Models\Cart::where('guest_token', session()->getId())->first();
+            static $sharedData = null;
+
+            if ($sharedData === null) {
+                $cartCount = 0;
+                try {
+                    if (\Illuminate\Support\Facades\Auth::check()) {
+                        $cart = \App\Models\Cart::where('user_id', \Illuminate\Support\Facades\Auth::id())->first();
+                    } else {
+                        $cart = \App\Models\Cart::where('guest_token', session()->getId())->first();
+                    }
+
+                    if ($cart) {
+                        $cartCount = $cart->items()->sum('quantity');
+                    }
+                } catch (\Exception $e) {
+                    // Silent fail
                 }
 
-                if ($cart) {
-                    $cartCount = $cart->items()->sum('quantity');
-                }
-            } catch (\Exception $e) {
-                // Silent fail for cart count
-            }
-            $view->with('sharedCartCount', $cartCount);
-
-            // Share currency
-            try {
-                $currencySymbol = \App\Models\Setting::getInstance()->currency_symbol ?? '$';
-            } catch (\Exception $e) {
                 $currencySymbol = '$';
+                try {
+                    $currencySymbol = \App\Models\Setting::getInstance()->currency_symbol ?? '$';
+                } catch (\Exception $e) {
+                }
+
+                $activeTheme = null;
+                try {
+                    $activeTheme = \App\Models\Theme::getActive();
+                } catch (\Throwable $e) {
+                }
+
+                $sharedData = [
+                    'sharedCartCount' => $cartCount,
+                    'currentCurrency' => $currencySymbol,
+                    'globalActiveTheme' => $activeTheme,
+                ];
             }
-            $view->with('currentCurrency', $currencySymbol);
+
+            $view->with($sharedData);
         });
 
         // Share SEO Settings with master layout

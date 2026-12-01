@@ -1,0 +1,13 @@
+{
+    "name": "SupportTickets",
+    "alias": "supporttickets",
+    "description": "Structured customer service ticket management with priority levels, department assignment, and staff response history.",
+    "keywords": [
+        "support",
+        "tickets",
+        "helpdesk"
+    ],
+    "priority": 0,
+    "providers": [],
+    "files": []
+}

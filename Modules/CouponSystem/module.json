@@ -1,0 +1,14 @@
+{
+    "name": "CouponSystem",
+    "alias": "couponsystem",
+    "description": "Create fixed or percentage discount promo codes, usage limits, minimum order spend, and vendor-specific voucher campaigns.",
+    "keywords": [
+        "coupon",
+        "discount",
+        "voucher",
+        "promo"
+    ],
+    "priority": 0,
+    "providers": [],
+    "files": []
+}

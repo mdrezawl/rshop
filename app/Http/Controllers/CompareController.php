@@ -6,6 +6,10 @@ class CompareController extends Controller
 {
     public function index()
     {
+        if (!is_feature_enabled('ProductCompare')) {
+            return redirect()->route('home')->with('info', 'Product comparison is currently unavailable.');
+        }
+
         try {
             $compareIds = session()->get('compare_list', []);
             $products = \App\Models\Product::with('images')
@@ -20,6 +24,13 @@ class CompareController extends Controller
 
     public function add($productId)
     {
+        if (!is_feature_enabled('ProductCompare')) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Product comparison feature is currently deactivated.',
+            ], 403);
+        }
+
         try {
             $compareList = session()->get('compare_list', []);
 
@@ -46,6 +57,10 @@ class CompareController extends Controller
 
     public function remove($productId)
     {
+        if (!is_feature_enabled('ProductCompare')) {
+            return redirect()->route('home');
+        }
+
         try {
             $compareList = session()->get('compare_list', []);
             $compareList = array_diff($compareList, [$productId]);

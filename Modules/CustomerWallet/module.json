@@ -1,0 +1,14 @@
+{
+    "name": "CustomerWallet",
+    "alias": "customerwallet",
+    "description": "Built-in customer wallet for instant refunds, cash-back rewards, balance top-ups, and frictionless one-click checkout.",
+    "keywords": [
+        "wallet",
+        "credits",
+        "balance",
+        "payments"
+    ],
+    "priority": 0,
+    "providers": [],
+    "files": []
+}

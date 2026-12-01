@@ -3,6 +3,19 @@
 @section('admin-title', 'Order Details: #' . ($order->order_number ?? $order->id))
 
 @section('admin-content')
+@if(session('success'))
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        <i class="fas fa-check-circle me-1"></i> {{ session('success') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+@endif
+@if(session('error'))
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <i class="fas fa-exclamation-triangle me-1"></i> {{ session('error') }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+@endif
+
 <div class="row g-4">
     <div class="col-lg-8">
         <div class="card mb-4">
@@ -154,6 +167,91 @@
     </div>
 
     <div class="col-lg-4">
+        <!-- Automated Courier & Delivery Dispatch Card -->
+        <div class="card mb-4 border-0 shadow-sm rounded-3">
+            <div class="card-header bg-white py-3 border-0 d-flex justify-content-between align-items-center">
+                <span class="fw-bold text-dark"><i class="fas fa-truck text-primary me-2"></i>Courier & Delivery API</span>
+                @if($order->consignment_id || $order->tracking_number)
+                    <span class="badge bg-success-subtle text-success border border-success-subtle">
+                        <i class="fas fa-check-circle me-1"></i> Dispatched
+                    </span>
+                @else
+                    <span class="badge bg-warning-subtle text-warning border border-warning-subtle">
+                        <i class="fas fa-clock me-1"></i> Not Dispatched
+                    </span>
+                @endif
+            </div>
+            <div class="card-body pt-0">
+                @if($order->consignment_id || $order->tracking_number)
+                    <div class="p-3 bg-light rounded-3 mb-3 border">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="small text-muted fw-bold">COURIER</span>
+                            <span class="fw-bold text-primary">{{ $order->courier_name ?: ($order->deliveryOption?->title ?? 'Courier') }}</span>
+                        </div>
+                        @if($order->consignment_id)
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="small text-muted">Consignment ID:</span>
+                                <span class="font-monospace fw-bold">{{ $order->consignment_id }}</span>
+                            </div>
+                        @endif
+                        @if($order->tracking_number)
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="small text-muted">Tracking Code:</span>
+                                <span class="font-monospace fw-bold text-dark">{{ $order->tracking_number }}</span>
+                            </div>
+                        @endif
+                        @if($order->courier_status)
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <span class="small text-muted">Courier Live Status:</span>
+                                <span class="badge bg-info text-white text-uppercase" style="font-size: 0.7rem;">{{ $order->courier_status }}</span>
+                            </div>
+                        @endif
+                        @if($order->tracking_url)
+                            <div class="mt-2 text-end">
+                                <a href="{{ $order->tracking_url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                                    <i class="fas fa-external-link-alt me-1"></i> Track on Courier Site
+                                </a>
+                            </div>
+                        @endif
+                    </div>
+                @endif
+
+                <!-- Dispatch / Re-dispatch Form -->
+                <form action="{{ route('admin.orders.dispatch-courier', $order->id) }}" method="POST">
+                    @csrf
+                    <div class="mb-3">
+                        <label class="form-label small text-muted fw-semibold">Delivery Company / API Provider</label>
+                        <select name="delivery_option_id" class="form-select form-select-sm">
+                            @foreach($deliveryOptions as $opt)
+                                <option value="{{ $opt->id }}" {{ ($order->delivery_option_id == $opt->id || $loop->first) ? 'selected' : '' }}>
+                                    {{ $opt->title }} ({{ $opt->provider_label }})
+                                </option>
+                            @endforeach
+                        </select>
+                    </div>
+
+                    <button type="submit" class="btn btn-{{ $order->consignment_id ? 'outline-primary' : 'primary' }} w-100 fw-bold btn-sm">
+                        <i class="fas fa-paper-plane me-1"></i>
+                        {{ $order->consignment_id ? 'Re-Dispatch to Courier API' : 'Push Order to Company Dashboard' }}
+                    </button>
+                </form>
+
+                @if($order->trackingUpdates && $order->trackingUpdates->count() > 0)
+                    <hr class="my-3 opacity-25">
+                    <div class="small fw-bold text-muted mb-2">Live Courier Status Updates:</div>
+                    <div class="timeline-sm ps-2 border-start border-2 border-primary-subtle ms-1" style="max-height: 180px; overflow-y: auto;">
+                        @foreach($order->trackingUpdates as $track)
+                            <div class="mb-2 ps-2">
+                                <div class="fw-bold small text-dark">{{ $track->title }}</div>
+                                <div class="text-muted" style="font-size: 0.75rem;">{{ $track->description }}</div>
+                                <div class="text-muted" style="font-size: 0.7rem;">{{ $track->created_at->format('M d, h:i A') }}</div>
+                            </div>
+                        @endforeach
+                    </div>
+                @endif
+            </div>
+        </div>
+
         <div class="card mb-4">
             <div class="card-header">Order Summary</div>
             <div class="card-body">

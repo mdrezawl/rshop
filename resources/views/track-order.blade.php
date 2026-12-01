@@ -353,8 +353,24 @@
                                         </div>
                                     </div>
                                     <div class="col-md-5">
-                                        <div class="card border-0 bg-light rounded-4 p-4 shadow-sm h-100">
-                                            <h5 class="fw-bold mb-3">Shipping Details</h5>
+                                        <div class="card border-0 bg-light rounded-4 p-4 shadow-sm mb-4">
+                                            <h5 class="fw-bold mb-3">Shipping & Courier</h5>
+
+                                            @if($order->tracking_number)
+                                                <div class="p-3 bg-white rounded-3 shadow-sm border mb-3">
+                                                    <div class="text-uppercase small text-muted fw-bold">Courier Tracking</div>
+                                                    <div class="fw-bold text-dark fs-6">{{ $order->courier_name ?? 'Courier' }}: {{ $order->tracking_number }}</div>
+                                                    @if($order->shipping_notes)
+                                                        <div class="text-secondary small mt-1"><i class="bi bi-info-circle me-1"></i> {{ $order->shipping_notes }}</div>
+                                                    @endif
+                                                    @if($order->tracking_url)
+                                                        <a href="{{ $order->tracking_url }}" target="_blank" class="btn btn-primary btn-sm rounded-pill mt-2 px-3 fw-bold">
+                                                            <i class="bi bi-box-arrow-up-right me-1"></i> Track with Courier
+                                                        </a>
+                                                    @endif
+                                                </div>
+                                            @endif
+
                                             <p class="mb-1 fw-bold text-dark">
                                                 {{ $order->shippingAddress->name ?? $order->user->name }}
                                             </p>
@@ -375,6 +391,23 @@
                                                     class="fw-bold fs-5 text-success">{{ $currentCurrency ?? '$' }}{{ number_format($order->total_price, 2) }}</span>
                                             </div>
                                         </div>
+
+                                        @if(isset($order->trackingUpdates) && count($order->trackingUpdates) > 0)
+                                            <div class="card border-0 bg-white rounded-4 p-4 shadow-sm">
+                                                <h6 class="fw-bold mb-3"><i class="bi bi-clock-history text-primary me-2"></i>Live Tracking Log</h6>
+                                                <div class="border-start border-2 border-primary ps-3 ms-1">
+                                                    @foreach($order->trackingUpdates as $update)
+                                                        <div class="mb-3 position-relative">
+                                                            <div class="fw-bold small text-dark">{{ ucfirst($update->status) }}</div>
+                                                            @if($update->notes)
+                                                                <div class="text-secondary small">{{ $update->notes }}</div>
+                                                            @endif
+                                                            <div class="text-muted small" style="font-size: 0.75rem;">{{ $update->created_at->format('M d, Y - h:i A') }}</div>
+                                                        </div>
+                                                    @endforeach
+                                                </div>
+                                            </div>
+                                        @endif
                                     </div>
                                 </div>
 

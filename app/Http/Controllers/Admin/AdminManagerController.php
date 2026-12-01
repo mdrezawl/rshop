@@ -14,7 +14,7 @@ class AdminManagerController extends Controller
             abort(403);
         }
 
-        $admins = \App\Models\Admin::where('is_super_admin', false)->latest()->paginate(10);
+        $admins = \App\Models\Admin::latest()->paginate(10);
 
         return view('admin.managers.index', compact('admins'));
     }
@@ -45,12 +45,12 @@ class AdminManagerController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'password' => \Illuminate\Support\Facades\Hash::make($request->password),
-            'role' => 'sub_admin',
-            'permissions' => $request->permissions ?? [], // Store simple array or Map
-            'is_super_admin' => false,
+            'role' => $request->is_super_admin ? 'super_admin' : 'sub_admin',
+            'permissions' => $request->permissions ?? [],
+            'is_super_admin' => $request->boolean('is_super_admin'),
         ]);
 
-        return redirect()->route('admin.managers.index')->with('success', 'Manager created successfully.');
+        return redirect()->route('admin.managers.index')->with('success', 'Admin account created successfully.');
     }
 
     public function edit($id)
@@ -61,10 +61,7 @@ class AdminManagerController extends Controller
 
         $admin = \App\Models\Admin::findOrFail($id);
 
-        // Prevent editing super admin via this controller
-        if ($admin->is_super_admin) {
-            return redirect()->route('admin.managers.index')->with('error', 'Cannot edit super admin here.');
-        }
+        // Allow editing all admins
 
         return view('admin.managers.edit', compact('admin'));
     }
@@ -77,9 +74,7 @@ class AdminManagerController extends Controller
 
         $admin = \App\Models\Admin::findOrFail($id);
 
-        if ($admin->is_super_admin) {
-            return redirect()->route('admin.managers.index')->with('error', 'Cannot edit super admin here.');
-        }
+        // Allow updating all admins
 
         $request->validate([
             'name' => 'required|string|max:255',
@@ -92,6 +87,8 @@ class AdminManagerController extends Controller
             'name' => $request->name,
             'email' => $request->email,
             'permissions' => $request->permissions ?? [],
+            'is_super_admin' => $request->boolean('is_super_admin'),
+            'role' => $request->is_super_admin ? 'super_admin' : 'sub_admin',
         ];
 
         if ($request->filled('password')) {
@@ -100,7 +97,7 @@ class AdminManagerController extends Controller
 
         $admin->update($data);
 
-        return redirect()->route('admin.managers.index')->with('success', 'Manager updated successfully.');
+        return redirect()->route('admin.managers.index')->with('success', 'Admin updated successfully.');
     }
 
     public function destroy($id)
@@ -111,8 +108,8 @@ class AdminManagerController extends Controller
 
         $admin = \App\Models\Admin::findOrFail($id);
 
-        if ($admin->is_super_admin) {
-            return back()->with('error', 'Cannot delete super admin.');
+        if ($admin->id === auth()->guard('admin')->id()) {
+            return back()->with('error', 'You cannot delete your own account.');
         }
 
         $admin->delete();

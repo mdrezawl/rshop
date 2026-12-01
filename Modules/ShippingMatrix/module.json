@@ -1,0 +1,16 @@
+{
+    "name": "ShippingMatrix",
+    "alias": "shippingmatrix",
+    "description": "Automated courier integrations (Steadfast, Pathao, RedX, Paperfly, Custom API), automatic order dispatching on checkout/confirmation, and real-time webhook status synchronization.",
+    "keywords": [
+        "delivery",
+        "courier",
+        "steadfast",
+        "pathao",
+        "redx",
+        "shipping"
+    ],
+    "priority": 0,
+    "providers": [],
+    "files": []
+}

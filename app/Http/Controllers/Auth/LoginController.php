@@ -11,11 +11,18 @@ class LoginController extends Controller
 {
     public function showLoginForm()
     {
+        if (!is_feature_enabled('UserAuth', true)) {
+            return redirect()->route('home')->with('info', 'Customer sign-in is currently deactivated.');
+        }
         return view('auth.login');
     }
 
     public function login(Request $request)
     {
+        if (!is_feature_enabled('UserAuth', true)) {
+            return redirect()->route('home')->with('info', 'Customer sign-in is currently deactivated.');
+        }
+
         $this->validateLogin($request);
 
         $guestSessionId = session()->getId();

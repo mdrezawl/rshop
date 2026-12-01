@@ -1,0 +1,9 @@
+{
+    "name": "rshop/productreviews",
+    "description": "Buyer product feedback system with 5-star ratings, verified purchase tags, photo attachments, and admin moderation.",
+    "extra": {
+        "laravel": {
+            "providers": []
+        }
+    }
+}

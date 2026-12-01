@@ -65,4 +65,12 @@ Route::name('api.')->group(function () {
 
     // Delivery Options API
     Route::get('/delivery-options', [App\Http\Controllers\Api\DeliveryController::class, 'index'])->name('delivery.index');
+
+    // Courier Inbound Webhook (Steadfast, Pathao, RedX, Paperfly, Custom API, etc.)
+    Route::match(['get', 'head'], '/webhook/delivery/{provider?}', [App\Http\Controllers\Api\DeliveryWebhookController::class, 'verifyWebhook'])->name('delivery.webhook.verify');
+    Route::post('/webhook/delivery/{provider?}', [App\Http\Controllers\Api\DeliveryWebhookController::class, 'handleWebhook'])->name('delivery.webhook');
+
+    // Claude MCP & AI Direct Theme Sync Endpoint
+    Route::match(['get', 'post', 'options'], '/mcp', [App\Http\Controllers\Api\McpController::class, 'handle'])->name('mcp');
+    Route::post('/themes/claude-sync', [App\Http\Controllers\Admin\ThemeController::class, 'claudeWebhook'])->name('themes.claude-sync');
 });

@@ -1,0 +1,6 @@
+{
+    "name": "rshop/ecommercecore",
+    "description": "Powers online cart, direct checkout, payment gateways, add to cart buttons, and customer order processing. When deactivated, the storefront transforms into Catalog / Showcase Mode.",
+    "type": "laravel-module",
+    "require": []
+}

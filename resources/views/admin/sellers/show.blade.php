@@ -61,13 +61,29 @@
                                     <div class="modal-body text-start">
                                         <div class="mb-3">
                                             <label class="form-label">New Password</label>
-                                            <input type="password" name="password" class="form-control" required
-                                                minlength="8">
+                                            <div class="input-group">
+                                                <input type="password" name="password" id="reset_seller_password" class="form-control" required
+                                                    minlength="8" placeholder="Enter new password">
+                                                <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('reset_seller_password', this)" title="Show/Hide Password">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                            </div>
                                         </div>
                                         <div class="mb-3">
                                             <label class="form-label">Confirm Password</label>
-                                            <input type="password" name="password_confirmation" class="form-control"
-                                                required minlength="8">
+                                            <div class="input-group">
+                                                <input type="password" name="password_confirmation" id="reset_seller_password_confirmation" class="form-control"
+                                                    required minlength="8" placeholder="Confirm new password">
+                                                <button class="btn btn-outline-secondary" type="button" onclick="togglePasswordVisibility('reset_seller_password_confirmation', this)" title="Show/Hide Password">
+                                                    <i class="fas fa-eye"></i>
+                                                </button>
+                                            </div>
+                                        </div>
+                                        <div class="form-check mt-2">
+                                            <input class="form-check-input" type="checkbox" id="show_seller_password_toggle" onchange="toggleBothPasswords(this)">
+                                            <label class="form-check-label text-muted small user-select-none" for="show_seller_password_toggle" style="cursor: pointer;">
+                                                Show password
+                                            </label>
                                         </div>
                                     </div>
                                     <div class="modal-footer">
@@ -359,3 +375,50 @@
         </div>
     </div>
 @endsection
+
+@push('admin-scripts')
+<script>
+    function togglePasswordVisibility(inputId, button) {
+        const input = document.getElementById(inputId);
+        const icon = button.querySelector('i');
+        
+        if (input.type === 'password') {
+            input.type = 'text';
+            icon.classList.remove('fa-eye');
+            icon.classList.add('fa-eye-slash');
+        } else {
+            input.type = 'password';
+            icon.classList.remove('fa-eye-slash');
+            icon.classList.add('fa-eye');
+        }
+        
+        // Synchronize checkbox state
+        const p1 = document.getElementById('reset_seller_password');
+        const p2 = document.getElementById('reset_seller_password_confirmation');
+        const chk = document.getElementById('show_seller_password_toggle');
+        if (chk && p1 && p2) {
+            chk.checked = (p1.type === 'text' && p2.type === 'text');
+        }
+    }
+
+    function toggleBothPasswords(checkbox) {
+        const p1 = document.getElementById('reset_seller_password');
+        const p2 = document.getElementById('reset_seller_password_confirmation');
+        const isShow = checkbox.checked;
+        const newType = isShow ? 'text' : 'password';
+        
+        if (p1) p1.type = newType;
+        if (p2) p2.type = newType;
+        
+        document.querySelectorAll('#resetPasswordModal .input-group button i').forEach(icon => {
+            if (isShow) {
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        });
+    }
+</script>
+@endpush

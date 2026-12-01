@@ -1346,7 +1346,6 @@
                 linkInput.style.display = 'block';
             } else {
                 fileInput.style.display = 'block';
-                linkInput.style.none = 'block'; // Wait, small typo here in my thought earlier
                 linkInput.style.display = 'none';
             }
         }

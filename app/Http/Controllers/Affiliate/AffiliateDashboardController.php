@@ -10,6 +10,8 @@ use App\Models\Product;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use App\Models\Setting;
 
 class AffiliateDashboardController extends Controller
 {
@@ -139,10 +141,10 @@ class AffiliateDashboardController extends Controller
             ->orderBy('created_at', 'desc')
             ->paginate(20);
 
-        $settings = \App\Models\Setting::getInstance();
+        $settings = Setting::getInstance();
         $minPayoutAmount = $settings->min_affiliate_withdrawal ?? 50.00;
 
-        $activeMethods = \Illuminate\Support\Facades\DB::table('payment_methods')
+        $activeMethods = DB::table('payment_methods')
             ->where('is_active', true)
             ->orderBy('sort_order')
             ->get();
@@ -155,7 +157,7 @@ class AffiliateDashboardController extends Controller
      */
     public function requestPayout(Request $request)
     {
-        $settings = \App\Models\Setting::getInstance();
+        $settings = Setting::getInstance();
         $minPayout = $settings->min_affiliate_withdrawal ?? 50.00;
 
         $request->validate([
@@ -231,8 +233,8 @@ class AffiliateDashboardController extends Controller
 
         if ($request->hasFile('profile_image')) {
             // Delete old image if exists
-            if ($affiliate->profile_image && \Illuminate\Support\Facades\Storage::disk('public')->exists($affiliate->profile_image)) {
-                \Illuminate\Support\Facades\Storage::disk('public')->delete($affiliate->profile_image);
+            if ($affiliate->profile_image && Storage::disk('public')->exists($affiliate->profile_image)) {
+                Storage::disk('public')->delete($affiliate->profile_image);
             }
             $data['profile_image'] = $request->file('profile_image')->store('affiliates/profiles', 'public');
         }

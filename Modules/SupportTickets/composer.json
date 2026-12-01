@@ -1,0 +1,9 @@
+{
+    "name": "rshop/supporttickets",
+    "description": "Structured customer service ticket management with priority levels, department assignment, and staff response history.",
+    "extra": {
+        "laravel": {
+            "providers": []
+        }
+    }
+}

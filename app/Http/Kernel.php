@@ -68,5 +68,6 @@ class Kernel extends HttpKernel
         'seller' => \App\Http\Middleware\SellerMiddleware::class,
         'admin.permission' => \App\Http\Middleware\AdminPermission::class,
         'seller.subscription' => \App\Http\Middleware\EnsureSellerHasSubscription::class,
+        'feature' => \App\Http\Middleware\EnsureFeatureIsEnabled::class,
     ];
 }

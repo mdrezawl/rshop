@@ -1,0 +1,14 @@
+{
+    "name": "AiShopDesigner",
+    "alias": "aishopdesigner",
+    "description": "AI-driven dynamic storefront theming engine generating bespoke shop palettes, layouts, and promotional banners for merchants.",
+    "keywords": [
+        "ai",
+        "shop",
+        "design",
+        "theme"
+    ],
+    "priority": 0,
+    "providers": [],
+    "files": []
+}

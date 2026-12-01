@@ -11,6 +11,7 @@ use App\Models\ProductVariant;
 use App\Services\CloudinaryService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
 
 class ProductController extends Controller
@@ -39,12 +40,12 @@ class ProductController extends Controller
 
         $request->validate([
             'name' => 'required|string|max:255',
-            'price' => $request->product_type === 'variable' ? 'nullable|numeric|min:0' : 'required|numeric|min:0',
+            'price' => 'nullable|numeric|min:0',
             'discount_price' => 'nullable|numeric|min:0',
-            'stock' => $request->product_type === 'variable' ? 'nullable|integer|min:0' : 'required|integer|min:0',
-            'category' => 'required|string',
-            'product_image' => 'nullable|file|mimes:jpeg,png,jpg,gif,svg,mp4,mov,avi,wmv|max:204800',
-            'gallery_images.*' => 'nullable|file|mimes:jpeg,png,jpg,gif,svg,mp4,mov,avi,wmv|max:204800',
+            'stock' => 'nullable|integer|min:0',
+            'category' => 'nullable|string',
+            'product_image' => 'nullable|file|mimes:jpeg,png,jpg,gif,svg,webp,avif,jfif,heic,heif,bmp,mp4,mov,avi,wmv|max:204800',
+            'gallery_images.*' => 'nullable|file|mimes:jpeg,png,jpg,gif,svg,webp,avif,jfif,heic,heif,bmp,mp4,mov,avi,wmv|max:204800',
             'preview_audio_file' => 'nullable|file|mimes:mp3,wav,ogg,mp4|max:102400',
             'preview_pdf_file' => 'nullable|file|mimes:pdf|max:102400',
             'meta_title' => 'nullable|string|max:255',
@@ -56,22 +57,22 @@ class ProductController extends Controller
         $isCoverVideo = false;
         if ($request->hasFile('product_image')) {
             $file = $request->file('product_image');
-            $uploadResult = $cloudinary->upload($file->getRealPath(), 'products', 'auto');
-            $imageUrl = $uploadResult['secure_url'];
             $isCoverVideo = Str::startsWith($file->getMimeType(), 'video/');
+            $uploadResult = $cloudinary->upload($file, 'products', 'auto');
+            $imageUrl = $uploadResult['secure_url'];
         }
 
         $slug = Str::slug($request->name) . '-' . time() . '-' . Str::random(4);
 
         $previewAudio = $request->preview_audio;
         if ($request->hasFile('preview_audio_file')) {
-            $audioRes = $cloudinary->upload($request->file('preview_audio_file')->getRealPath(), 'product_previews', 'video');
+            $audioRes = $cloudinary->upload($request->file('preview_audio_file'), 'product_previews', 'video');
             $previewAudio = $audioRes['secure_url'];
         }
 
         $previewPdf = $request->preview_pdf;
         if ($request->hasFile('preview_pdf_file')) {
-            $pdfRes = $cloudinary->upload($request->file('preview_pdf_file')->getRealPath(), 'product_previews', 'auto');
+            $pdfRes = $cloudinary->upload($request->file('preview_pdf_file'), 'product_previews', 'auto');
             $previewPdf = $pdfRes['secure_url'];
         }
 
@@ -81,7 +82,7 @@ class ProductController extends Controller
                 if ($request->hasFile("book_pricing_files.{$index}")) {
                     try {
                         $file = $request->file("book_pricing_files.{$index}");
-                        $res = $cloudinary->upload($file->getRealPath(), 'book_assets', 'auto');
+                        $res = $cloudinary->upload($file, 'book_assets', 'auto');
                         $item['file_url'] = $res['secure_url'];
                         $item['file_name'] = $file->getClientOriginalName();
                         $item['type'] = 'file';
@@ -90,6 +91,82 @@ class ProductController extends Controller
                     }
                 }
             }
+        }
+
+        // --- UPLOAD ALL OTHER ASSETS BEFORE TRANSACTION ---
+        $digitalFiles = [];
+        if ($request->has('digital_assets')) {
+            foreach ($request->digital_assets as $index => $assetData) {
+                if (($assetData['type'] ?? 'download') !== 'link' && $request->hasFile("digital_assets.{$index}.file")) {
+                    try {
+                        $file = $request->file("digital_assets.{$index}.file");
+                        $fileResult = $cloudinary->upload($file, 'digital_products', 'auto');
+                        $digitalFiles[$index] = [
+                            'path' => $fileResult['secure_url'],
+                            'name' => $file->getClientOriginalName(),
+                            'type' => $assetData['type'] ?? 'download',
+                            'limit' => $assetData['limit'] ?? null
+                        ];
+                    } catch (\Exception $e) {
+                        \Illuminate\Support\Facades\Log::error('Seller digital file upload failed: ' . $e->getMessage());
+                    }
+                }
+            }
+        }
+
+        $galleryData = [];
+        if ($request->hasFile('gallery_images')) {
+            foreach ($request->file('gallery_images') as $index => $file) {
+                try {
+                    $type = Str::startsWith($file->getMimeType(), 'video/') ? 'video' : 'image';
+                    $galResult = $cloudinary->upload($file, 'product_gallery', 'auto');
+                    $galleryData[] = [
+                        'url' => $galResult['secure_url'],
+                        'type' => $type
+                    ];
+                } catch (\Exception $e) {
+                    \Illuminate\Support\Facades\Log::error('Seller gallery upload failed: ' . $e->getMessage());
+                }
+            }
+        }
+
+        $variantsData = [];
+        if ($request->has('variants') && is_array($request->variants)) {
+            foreach ($request->variants as $index => $variantData) {
+                $variantImg = null;
+                if ($request->hasFile("variants.{$index}.image")) {
+                    try {
+                        $vRes = $cloudinary->upload($request->file("variants.{$index}.image"), 'products/variants');
+                        $variantImg = $vRes['secure_url'];
+                    } catch (\Exception $e) {
+                    }
+                }
+                $variantsData[$index] = array_merge($variantData, ['uploaded_image' => $variantImg]);
+            }
+        }
+
+        // Force a fresh DB connection after long uploads to prevent 'MySQL server has gone away'
+        DB::purge('mysql');
+        DB::reconnect('mysql');
+        
+        // Increase timeouts for this session to handle long-running operations
+        try {
+            DB::statement('SET SESSION wait_timeout = 3600');
+            DB::statement('SET SESSION net_read_timeout = 3600');
+            DB::statement('SET SESSION net_write_timeout = 3600');
+        } catch (\Exception $e) {
+            // Ignore if session set fails
+        }
+
+        DB::beginTransaction();
+        try {
+            $categoryName = $request->category ?: 'Uncategorized';
+        $uncat = Category::firstOrCreate(['name' => 'Uncategorized'], ['slug' => 'uncategorized']);
+
+        // Determine status: if missing important info, save as draft
+        $status = 'active'; // For sellers, auto-approve to active
+        if (!$request->price || !$request->category || !$imageUrl || !$request->description) {
+            $status = 'draft';
         }
 
         $product = Product::create([
@@ -101,7 +178,7 @@ class ProductController extends Controller
             'discount_price' => $request->discount_price,
             'sku' => $request->sku,
             'brand' => $request->brand,
-            'category' => $request->category,
+            'category' => $categoryName,
             'stock' => $request->stock ?? 0,
             'image' => $imageUrl,
             'is_cover_video' => $isCoverVideo,
@@ -123,6 +200,7 @@ class ProductController extends Controller
             'book_format' => $request->book_format,
             'is_best_seller' => $request->has('is_best_seller'),
             'book_pricing' => $bookPricing,
+            'status' => $status,
             'custom_attributes' => $request->custom_attributes,
             'weight' => $request->weight,
             'length' => $request->length,
@@ -135,14 +213,10 @@ class ProductController extends Controller
         ]);
 
         // Sync Category Relation
-        if ($request->category) {
-            $cat = Category::where('name', $request->category)->first();
-            if ($cat) {
-                $product->categories()->sync([$cat->id]);
-            }
-        }
+        $cat = Category::where('name', $categoryName)->first() ?: $uncat;
+        $product->categories()->sync([$cat->id]);
 
-        // Handle Digital Assets (Multiple)
+        // Handle Digital Assets (Multiple) - Use pre-uploaded data
         if ($request->has('digital_assets')) {
             foreach ($request->digital_assets as $index => $assetData) {
                 $type = $assetData['type'] ?? 'download';
@@ -158,66 +232,42 @@ class ProductController extends Controller
                             'download_limit' => $limit,
                         ]);
                     }
-                } else {
-                    if ($request->hasFile("digital_assets.{$index}.file")) {
-                        try {
-                            $file = $request->file("digital_assets.{$index}.file");
-                            $fileResult = $cloudinary->upload($file->getRealPath(), 'digital_products', 'auto');
-                            \App\Models\ProductFile::create([
-                                'product_id' => $product->id,
-                                'file_path' => $fileResult['secure_url'],
-                                'file_name' => $file->getClientOriginalName(),
-                                'file_type' => $type,
-                                'download_limit' => $limit,
-                            ]);
-                        } catch (\Exception $e) {
-                            \Illuminate\Support\Facades\Log::error('Seller digital file upload failed: ' . $e->getMessage());
-                        }
-                    }
-                }
-            }
-        }
-
-        // Handle Gallery Media (Images & Videos)
-        if ($request->hasFile('gallery_images')) {
-            foreach ($request->file('gallery_images') as $index => $file) {
-                try {
-                    $galResult = $cloudinary->upload($file->getRealPath(), 'product_gallery', 'auto');
-                    $type = Str::startsWith($file->getMimeType(), 'video/') ? 'video' : 'image';
-                    ProductImage::create([
+                } elseif (isset($digitalFiles[$index])) {
+                    \App\Models\ProductFile::create([
                         'product_id' => $product->id,
-                        'image_url' => $galResult['secure_url'],
-                        'type' => $type,
-                        'sort_order' => $index,
-                        'is_primary' => false,
+                        'file_path' => $digitalFiles[$index]['path'],
+                        'file_name' => $digitalFiles[$index]['name'],
+                        'file_type' => $digitalFiles[$index]['type'],
+                        'download_limit' => $digitalFiles[$index]['limit'],
                     ]);
-                } catch (\Exception $e) {
                 }
             }
         }
 
-        // Handle Variants
-        if ($request->has('variants') && is_array($request->variants)) {
-            foreach ($request->variants as $index => $variantData) {
-                if (!empty($variantData['name'])) {
-                    $variantImg = null;
-                    if ($request->hasFile("variants.{$index}.image")) {
-                        try {
-                            $uploadResult = $cloudinary->upload($request->file("variants.{$index}.image")->getRealPath(), 'products/variants');
-                            $variantImg = $uploadResult['secure_url'];
-                        } catch (\Exception $e) {
-                        }
-                    }
+        // Handle Gallery Media - Use pre-uploaded data
+        foreach ($galleryData as $index => $data) {
+            ProductImage::create([
+                'product_id' => $product->id,
+                'image_url' => $data['url'],
+                'type' => $data['type'],
+                'sort_order' => $index,
+                'is_primary' => false,
+            ]);
+        }
 
+        // Handle Variants - Use pre-uploaded data
+        if (!empty($variantsData)) {
+            foreach ($variantsData as $variant) {
+                if (!empty($variant['name'])) {
                     ProductVariant::create([
                         'product_id' => $product->id,
-                        'name' => $variantData['name'],
-                        'price' => $variantData['price'] ?? 0,
-                        'stock' => $variantData['stock'] ?? 0,
-                        'color' => $variantData['color'] ?? null,
-                        'size' => $variantData['size'] ?? null,
-                        'attributes' => $variantData['attributes'] ?? null,
-                        'image' => $variantImg,
+                        'name' => $variant['name'],
+                        'price' => $variant['price'] ?? 0,
+                        'stock' => $variant['stock'] ?? 0,
+                        'color' => $variant['color'] ?? null,
+                        'size' => $variant['size'] ?? null,
+                        'attributes' => $variant['attributes'] ?? null,
+                        'image' => $variant['uploaded_image'] ?? null,
                     ]);
                 }
             }
@@ -268,8 +318,15 @@ class ProductController extends Controller
             }
         }
 
-        return redirect()->route('seller.products.index')
-            ->with('success', 'Product created successfully!');
+            DB::commit();
+
+            return redirect()->route('seller.products.index')
+                ->with('success', $status === 'draft' ? 'Product saved as draft!' : 'Product created successfully!');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            \Illuminate\Support\Facades\Log::error('Seller product storage failed: ' . $e->getMessage());
+            return back()->withInput()->with('error', 'Something went wrong: ' . $e->getMessage());
+        }
     }
 
     public function show($id)
@@ -300,12 +357,12 @@ class ProductController extends Controller
 
         $request->validate([
             'name' => 'required|string|max:255',
-            'price' => $request->product_type === 'variable' ? 'nullable|numeric|min:0' : 'required|numeric|min:0',
+            'price' => 'nullable|numeric|min:0',
             'discount_price' => 'nullable|numeric|min:0',
-            'stock' => $request->product_type === 'variable' ? 'nullable|integer|min:0' : 'required|integer|min:0',
-            'category' => 'required|string',
-            'product_image' => 'nullable|file|mimes:jpeg,png,jpg,gif,svg,mp4,mov,avi,wmv|max:204800',
-            'gallery_images.*' => 'nullable|file|mimes:jpeg,png,jpg,gif,svg,mp4,mov,avi,wmv|max:204800',
+            'stock' => 'nullable|integer|min:0',
+            'category' => 'nullable|string',
+            'product_image' => 'nullable|file|mimes:jpeg,png,jpg,gif,svg,webp,avif,jfif,heic,heif,bmp,mp4,mov,avi,wmv|max:204800',
+            'gallery_images.*' => 'nullable|file|mimes:jpeg,png,jpg,gif,svg,webp,avif,jfif,heic,heif,bmp,mp4,mov,avi,wmv|max:204800',
             'preview_audio_file' => 'nullable|file|mimes:mp3,wav,ogg,mp4|max:102400',
             'preview_pdf_file' => 'nullable|file|mimes:pdf|max:102400',
             'meta_title' => 'nullable|string|max:255',
@@ -354,7 +411,7 @@ class ProductController extends Controller
                 if ($request->hasFile("book_pricing_files.{$index}")) {
                     try {
                         $file = $request->file("book_pricing_files.{$index}");
-                        $res = $cloudinary->upload($file->getRealPath(), 'book_assets', 'auto');
+                        $res = $cloudinary->upload($file, 'book_assets', 'auto');
                         $item['file_url'] = $res['secure_url'];
                         $item['file_name'] = $file->getClientOriginalName();
                         $item['type'] = 'file';
@@ -367,12 +424,12 @@ class ProductController extends Controller
         }
 
         if ($request->hasFile('preview_audio_file')) {
-            $audioRes = $cloudinary->upload($request->file('preview_audio_file')->getRealPath(), 'product_previews', 'video');
+            $audioRes = $cloudinary->upload($request->file('preview_audio_file'), 'product_previews', 'video');
             $data['preview_audio'] = $audioRes['secure_url'];
         }
 
         if ($request->hasFile('preview_pdf_file')) {
-            $pdfRes = $cloudinary->upload($request->file('preview_pdf_file')->getRealPath(), 'product_previews', 'auto');
+            $pdfRes = $cloudinary->upload($request->file('preview_pdf_file'), 'product_previews', 'auto');
             $data['preview_pdf'] = $pdfRes['secure_url'];
         }
 
@@ -381,9 +438,10 @@ class ProductController extends Controller
 
         if ($request->hasFile('product_image')) {
             $file = $request->file('product_image');
-            $uploadResult = $cloudinary->upload($file->getRealPath(), 'products', 'auto');
+            $isCoverVideo = Str::startsWith($file->getMimeType(), 'video/');
+            $uploadResult = $cloudinary->upload($file, 'products', 'auto');
             $data['image'] = $uploadResult['secure_url'];
-            $data['is_cover_video'] = Str::startsWith($file->getMimeType(), 'video/');
+            $data['is_cover_video'] = $isCoverVideo;
         }
 
         if ($request->has('tags')) {
@@ -434,7 +492,7 @@ class ProductController extends Controller
                     if ($request->hasFile("digital_assets.{$index}.file")) {
                         try {
                             $file = $request->file("digital_assets.{$index}.file");
-                            $fileResult = $cloudinary->upload($file->getRealPath(), 'digital_products', 'auto');
+                            $fileResult = $cloudinary->upload($file, 'digital_products', 'auto');
                             \App\Models\ProductFile::create([
                                 'product_id' => $product->id,
                                 'file_path' => $fileResult['secure_url'],
@@ -454,8 +512,8 @@ class ProductController extends Controller
         if ($request->hasFile('gallery_images')) {
             foreach ($request->file('gallery_images') as $index => $file) {
                 try {
-                    $galResult = $cloudinary->upload($file->getRealPath(), 'product_gallery', 'auto');
                     $type = Str::startsWith($file->getMimeType(), 'video/') ? 'video' : 'image';
+                    $galResult = $cloudinary->upload($file, 'product_gallery', 'auto');
                     ProductImage::create([
                         'product_id' => $product->id,
                         'image_url' => $galResult['secure_url'],
@@ -478,7 +536,7 @@ class ProductController extends Controller
                         $variantImg = $variantData['existing_image'] ?? null;
                         if ($request->hasFile("variants.{$index}.image")) {
                             try {
-                                $uploadResult = $cloudinary->upload($request->file("variants.{$index}.image")->getRealPath(), 'products/variants');
+                                $uploadResult = $cloudinary->upload($request->file("variants.{$index}.image"), 'products/variants');
                                 $variantImg = $uploadResult['secure_url'];
                             } catch (\Exception $e) {
                             }
@@ -600,5 +658,65 @@ class ProductController extends Controller
         $image->delete();
 
         return back()->with('success', 'Image removed from gallery!');
+    }
+    public function import(Request $request)
+    {
+        $request->validate([
+            'csv_file' => 'required|file|mimes:csv,txt|max:10240',
+        ]);
+
+        $seller = Auth::guard('seller')->user();
+        $file = $request->file('csv_file');
+        
+        $handle = fopen($file->getRealPath(), 'r');
+        $header = fgetcsv($handle);
+        $importedCount = 0;
+
+        if ($header) {
+            // Normalize header
+            $header = array_map(function($val) { return trim(strtolower($val)); }, $header);
+            
+            while (($row = fgetcsv($handle)) !== false) {
+                if (count($header) !== count($row)) {
+                    continue; // Skip invalid rows
+                }
+                $data = array_combine($header, $row);
+                
+                if (empty($data['name'])) {
+                    continue; // Skip if name is empty
+                }
+
+                $categoryName = !empty($data['category']) ? $data['category'] : 'Uncategorized';
+                $uncat = Category::firstOrCreate(['name' => $categoryName], ['slug' => Str::slug($categoryName)]);
+
+                $product = Product::create([
+                    'seller_id' => $seller->id,
+                    'name' => $data['name'],
+                    'slug' => Str::slug($data['name']) . '-' . time() . '-' . Str::random(4),
+                    'short_description' => $data['short_description'] ?? null,
+                    'description' => $data['description'] ?? 'No description',
+                    'price' => $data['price'] ?? 0,
+                    'discount_price' => $data['discount_price'] ?? null,
+                    'sku' => $data['sku'] ?? null,
+                    'brand' => $data['brand'] ?? null,
+                    'category' => $categoryName,
+                    'stock' => isset($data['stock']) ? (int)$data['stock'] : 0,
+                    'product_type' => $data['product_type'] ?? 'simple',
+                    'status' => 'active',
+                    'is_admin_product' => false,
+                    'is_digital' => false,
+                    'is_external' => false,
+                    'image' => $data['image'] ?? null,
+                ]);
+
+                $product->categories()->sync([$uncat->id]);
+                $importedCount++;
+            }
+        }
+        
+        fclose($handle);
+
+        return redirect()->route('seller.products.index')
+            ->with('success', "{$importedCount} products imported successfully!");
     }
 }

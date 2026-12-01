@@ -47,6 +47,16 @@
                 <div class="card">
                     <div class="card-header">Access Permissions</div>
                     <div class="card-body">
+                        <div class="mb-3">
+                            <div class="form-check form-switch p-3 border rounded {{ $admin->is_super_admin ? 'bg-info-subtle' : 'bg-light' }}">
+                                <input class="form-check-input" type="checkbox" name="is_super_admin" value="1" id="is_super_admin" {{ $admin->is_super_admin ? 'checked' : '' }}>
+                                <label class="form-check-label fw-bold" for="is_super_admin">
+                                    <i class="fas fa-crown text-warning me-1"></i> Super Admin Status
+                                </label>
+                                <div class="form-text">Super admins have full access to all modules regardless of checkboxes below.</div>
+                            </div>
+                        </div>
+
                         <div class="row g-3">
                             @php
                                 $modules = [
@@ -56,6 +66,7 @@
                                     'categories' => 'Category Management',
                                     'flash_sales' => 'Flash Sales',
                                     'coupons' => 'Coupons',
+                                    'affiliates' => 'Affiliate Management',
                                     'withdrawals' => 'Withdrawals & Finance',
                                     'sellers' => 'Seller Management',
                                     'users' => 'User Management',
@@ -66,7 +77,7 @@
                             @endphp
 
                             @foreach($modules as $key => $label)
-                                <div class="col-md-6">
+                                <div class="col-md-6 permission-item" style="{{ $admin->is_super_admin ? 'opacity: 0.5; pointer-events: none;' : '' }}">
                                     <div class="form-check form-switch p-3 border rounded bg-light">
                                         <input class="form-check-input" type="checkbox" name="permissions[{{ $key }}]" value="1"
                                             id="perm_{{ $key }}" {{ $admin->hasPermission($key) ? 'checked' : '' }}>
@@ -84,4 +95,24 @@
             </form>
         </div>
     </div>
+@push('admin-scripts')
+<script>
+    document.getElementById('is_super_admin').addEventListener('change', function() {
+        const permissionItems = document.querySelectorAll('.permission-item');
+        permissionItems.forEach(item => {
+            item.style.opacity = this.checked ? '0.5' : '1';
+            item.style.pointerEvents = this.checked ? 'none' : 'auto';
+        });
+        
+        const parent = this.closest('.border');
+        if(this.checked) {
+            parent.classList.remove('bg-light');
+            parent.classList.add('bg-info-subtle');
+        } else {
+            parent.classList.remove('bg-info-subtle');
+            parent.classList.add('bg-light');
+        }
+    });
+</script>
+@endpush
 @endsection

@@ -223,7 +223,7 @@
                                     <h2 class="section-title">9. Contact Us</h2>
                                 </div>
                                 <p>If you have questions or comments about this policy, you may email us at <a
-                                        href="mailto:support@rubbyn.com">support@rubbyn.com</a> or by post to:</p>
+                                        href="mailto:support@rshop.com">support@rshop.com</a> or by post to:</p>
                                 <address class="p-3 bg-light rounded border-left border-primary"
                                     style="border-left-width: 4px !important;">
                                     <strong>{{ config('app.name') }}</strong><br>

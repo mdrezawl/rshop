@@ -16,6 +16,7 @@ Route::prefix('seller')->name('seller.')->group(function () {
 
         Route::get('register', [App\Http\Controllers\Seller\Auth\RegisterController::class, 'showRegistrationForm'])->name('register');
         Route::post('register', [App\Http\Controllers\Seller\Auth\RegisterController::class, 'register']);
+        Route::post('check-availability', [App\Http\Controllers\Seller\Auth\RegisterController::class, 'checkAvailability'])->name('check-availability');
     });
 
     // Seller Authenticated Routes
@@ -32,6 +33,7 @@ Route::prefix('seller')->name('seller.')->group(function () {
             Route::post('/{id}/payment', 'processPayment')->name('processPayment');
             Route::get('/payment/stripe/success', 'stripeSuccess')->name('payment.stripe.success');
             Route::get('/payment/stripe/cancel', 'stripeCancel')->name('payment.stripe.cancel');
+            Route::post('/{id}/cancel', 'cancel')->name('cancel');
         });
 
         // Seller Chat (Allowed even without subscription)
@@ -46,6 +48,7 @@ Route::prefix('seller')->name('seller.')->group(function () {
             Route::get('dashboard', [App\Http\Controllers\Seller\DashboardController::class, 'index'])->name('dashboard');
 
             // Seller Products
+            Route::post('products/import', [App\Http\Controllers\Seller\ProductController::class, 'import'])->name('products.import');
             Route::post('products/bulk-delete', [App\Http\Controllers\Seller\ProductController::class, 'bulkDelete'])->name('products.bulk-delete');
             Route::post('products/delete-image/{id}', [App\Http\Controllers\Seller\ProductController::class, 'deleteImage'])->name('products.delete-image');
             Route::get('product-tags/search', [App\Http\Controllers\Seller\ProductTagController::class, 'search'])->name('product-tags.search');
@@ -58,6 +61,8 @@ Route::prefix('seller')->name('seller.')->group(function () {
             Route::get('orders/{id}', [App\Http\Controllers\Seller\OrderController::class, 'show'])->name('orders.show');
             Route::get('orders/{id}/invoice', [App\Http\Controllers\Seller\OrderController::class, 'downloadInvoice'])->name('orders.invoice');
             Route::put('orders/{id}/status', [App\Http\Controllers\Seller\OrderController::class, 'updateStatus'])->name('orders.update-status');
+            Route::post('orders/{id}/tracking', [App\Http\Controllers\Seller\OrderController::class, 'updateTracking'])->name('orders.update-tracking');
+            Route::post('orders/{id}/dispatch-courier', [App\Http\Controllers\Seller\OrderController::class, 'dispatchCourier'])->name('orders.dispatch-courier');
 
             // Seller Withdrawals
             Route::get('withdrawals', [App\Http\Controllers\Seller\WithdrawalController::class, 'index'])->name('withdrawals.index');
@@ -65,9 +70,31 @@ Route::prefix('seller')->name('seller.')->group(function () {
             Route::post('withdrawals', [App\Http\Controllers\Seller\WithdrawalController::class, 'store'])->name('withdrawals.store');
             Route::get('withdrawals/{id}', [App\Http\Controllers\Seller\WithdrawalController::class, 'show'])->name('withdrawals.show');
 
+            // Seller Coupons
+            Route::post('coupons/toggle/{id}', [App\Http\Controllers\Seller\CouponController::class, 'toggle'])->name('coupons.toggle');
+            Route::resource('coupons', App\Http\Controllers\Seller\CouponController::class);
+
+            // Seller Banners
+            Route::post('banners/toggle/{id}', [App\Http\Controllers\Seller\BannerController::class, 'toggle'])->name('banners.toggle');
+            Route::resource('banners', App\Http\Controllers\Seller\BannerController::class);
+
+            // Seller Shipping & Delivery Settings
+            Route::get('shipping', [App\Http\Controllers\Seller\ShippingController::class, 'index'])->name('shipping.index');
+            Route::post('shipping', [App\Http\Controllers\Seller\ShippingController::class, 'update'])->name('shipping.update');
+
             // Seller Profile
             Route::get('profile', [App\Http\Controllers\Seller\ProfileController::class, 'edit'])->name('profile.edit');
             Route::put('profile', [App\Http\Controllers\Seller\ProfileController::class, 'update'])->name('profile.update');
+
+            // Shop Design
+            Route::controller(App\Http\Controllers\Seller\ShopDesignController::class)->prefix('shop-design')->name('shop-design.')->group(function () {
+                Route::get('/', 'index')->name('index');
+                Route::post('/settings', 'updateSettings')->name('settings');
+                Route::post('/ai-generate', 'aiGenerate')->name('ai-generate');
+                Route::post('/rollback', 'rollback')->name('rollback');
+                Route::post('/manual', 'manualUpdate')->name('manual');
+                Route::post('/layout', 'updateLayout')->name('layout');
+            });
         });
     });
 });

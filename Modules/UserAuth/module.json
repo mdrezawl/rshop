@@ -1,0 +1,16 @@
+{
+    "name": "UserAuth",
+    "alias": "userauth",
+    "description": "Customer accounts, public user registration, member sign-in, social authentication, and personal profile dashboard. When deactivated, public registration and sign in are closed.",
+    "keywords": [
+        "user",
+        "auth",
+        "login",
+        "register",
+        "account",
+        "membership"
+    ],
+    "priority": 0,
+    "providers": [],
+    "files": []
+}

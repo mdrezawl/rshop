@@ -44,7 +44,7 @@ class PopupController extends Controller
 
         if ($request->hasFile('image')) {
             try {
-                $result = $this->cloudinaryService->upload($request->file('image')->getRealPath(), 'popups');
+                $result = $this->cloudinaryService->upload($request->file('image'), 'popups');
                 $data['image'] = $result['secure_url'];
             } catch (\Exception $e) {
                 return back()->withInput()->with('error', $e->getMessage());
@@ -53,7 +53,7 @@ class PopupController extends Controller
 
         if ($request->hasFile('mobile_image')) {
             try {
-                $result = $this->cloudinaryService->upload($request->file('mobile_image')->getRealPath(), 'popups');
+                $result = $this->cloudinaryService->upload($request->file('mobile_image'), 'popups');
                 $data['mobile_image'] = $result['secure_url'];
             } catch (\Exception $e) {
                 return back()->withInput()->with('error', $e->getMessage());
@@ -91,7 +91,7 @@ class PopupController extends Controller
 
         if ($request->hasFile('image')) {
             try {
-                $result = $this->cloudinaryService->upload($request->file('image')->getRealPath(), 'popups');
+                $result = $this->cloudinaryService->upload($request->file('image'), 'popups');
                 $data['image'] = $result['secure_url'];
             } catch (\Exception $e) {
                 return back()->withInput()->with('error', $e->getMessage());
@@ -100,7 +100,7 @@ class PopupController extends Controller
 
         if ($request->hasFile('mobile_image')) {
             try {
-                $result = $this->cloudinaryService->upload($request->file('mobile_image')->getRealPath(), 'popups');
+                $result = $this->cloudinaryService->upload($request->file('mobile_image'), 'popups');
                 $data['mobile_image'] = $result['secure_url'];
             } catch (\Exception $e) {
                 return back()->withInput()->with('error', $e->getMessage());

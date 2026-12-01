@@ -34,8 +34,13 @@ class SubscriptionController extends Controller
                 return view('seller.subscription.status', ['activeSubscription' => $latestSubscription]);
             }
 
-            // If Pending (waiting for payment or approval)
+            // If Pending
             if ($latestSubscription->status === 'pending') {
+                // If they haven't chosen a payment method yet, redirect them to the payment page
+                if ($latestSubscription->payment_method === 'pending_selection') {
+                    return redirect()->route('seller.subscription.payment', $latestSubscription->id);
+                }
+                // Otherwise show status (Waiting for Admin)
                 return view('seller.subscription.status', ['activeSubscription' => $latestSubscription]);
             }
         }
@@ -87,12 +92,21 @@ class SubscriptionController extends Controller
 
         // Prevent multiple pending/active subscriptions
         $existingSub = $seller->subscription;
-        if ($existingSub && ($existingSub->status === 'active' || $existingSub->status === 'pending')) {
-            if ($existingSub->status === 'pending') {
-                return redirect()->route('seller.subscription.payment', $existingSub->id)
-                    ->with('warning', 'You already have a pending subscription. Please complete payment.');
+        if ($existingSub) {
+            if ($existingSub->status === 'active' && $existingSub->isValid()) {
+                return redirect()->route('seller.subscription.index')
+                    ->with('warning', 'You already have an active subscription.');
             }
-            return redirect()->route('seller.subscription.index');
+
+            // If they have a pending one, let them continue or delete it to choose a new one
+            if ($existingSub->status === 'pending') {
+                if ($existingSub->plan_id == $request->plan_id) {
+                    return redirect()->route('seller.subscription.payment', $existingSub->id);
+                } else {
+                    // They want a different plan? Delete the old pending one and create new
+                    $existingSub->delete();
+                }
+            }
         }
 
         // --- VALIDATION FOR RESTRICTED PLANS --- //
@@ -304,6 +318,24 @@ class SubscriptionController extends Controller
     {
         $subId = $request->query('sub_id');
         return redirect()->route('seller.subscription.payment', $subId)->with('error', 'Payment cancelled.');
+    }
+
+    public function cancel($id)
+    {
+        $seller = Auth::guard('seller')->user();
+        $subscription = SellerSubscription::where('seller_id', $seller->id)->findOrFail($id);
+
+        if ($subscription->status === 'cancelled') {
+            return back()->with('warning', 'Subscription is already cancelled.');
+        }
+
+        $subscription->update([
+            'status' => 'cancelled',
+            'cancelled_at' => now(),
+            'auto_renew' => false
+        ]);
+
+        return redirect()->route('seller.subscription.index')->with('success', 'Subscription cancelled successfully.');
     }
 
     private function calculateEndDate($billingCycle)

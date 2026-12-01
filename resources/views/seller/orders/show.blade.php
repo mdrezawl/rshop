@@ -282,23 +282,104 @@
                         @csrf
                         @method('PUT')
                         <div class="mb-3">
-                            <select name="order_status" class="form-select" required>
-                                <option value="pending" {{ $order->order_status == 'pending' ? 'selected' : '' }}>Pending
-                                </option>
-                                <option value="processing" {{ $order->order_status == 'processing' ? 'selected' : '' }}>
-                                    Processing</option>
-                                <option value="shipped" {{ $order->order_status == 'shipped' ? 'selected' : '' }}>Shipped
-                                </option>
-                                <option value="delivered" {{ $order->order_status == 'delivered' ? 'selected' : '' }}>
-                                    Delivered</option>
-                                <option value="cancelled" {{ $order->order_status == 'cancelled' ? 'selected' : '' }}>
-                                    Cancelled</option>
+                            <select name="order_status" class="form-select rounded-3" required>
+                                <option value="pending" {{ $order->order_status == 'pending' ? 'selected' : '' }}>Pending</option>
+                                <option value="processing" {{ $order->order_status == 'processing' ? 'selected' : '' }}>Processing</option>
+                                <option value="shipped" {{ $order->order_status == 'shipped' ? 'selected' : '' }}>Shipped</option>
+                                <option value="delivered" {{ $order->order_status == 'delivered' ? 'selected' : '' }}>Delivered</option>
+                                <option value="cancelled" {{ $order->order_status == 'cancelled' ? 'selected' : '' }}>Cancelled</option>
                             </select>
                         </div>
-                        <button type="submit" class="btn btn-primary w-100">
+                        <button type="submit" class="btn btn-primary w-100 rounded-pill fw-bold">
                             <i class="fas fa-check me-2"></i>Update Status
                         </button>
                     </form>
+                </div>
+
+                <!-- Courier & Live Tracking Management -->
+                <div class="order-detail-card">
+                    <div class="d-flex align-items-center gap-2 mb-3">
+                        <span class="p-2 bg-info-subtle text-info rounded-3"><i class="fas fa-truck"></i></span>
+                        <h5 class="section-title mb-0">Courier & Live Tracking</h5>
+                    </div>
+
+                    @if($order->tracking_number)
+                        <div class="p-3 bg-light rounded-3 mb-3 border">
+                            <div class="small text-muted fw-bold">CURRENT TRACKING</div>
+                            <div class="fw-bold text-dark fs-6">{{ $order->courier_name ?? 'Courier' }}: {{ $order->tracking_number }}</div>
+                            @if($order->tracking_url)
+                                <a href="{{ $order->tracking_url }}" target="_blank" class="small text-primary text-decoration-none">
+                                    <i class="fas fa-external-link-alt me-1"></i> Track on Courier Site
+                                </a>
+                            @endif
+                        </div>
+                    @endif
+
+                    <!-- Automated Dispatch Form -->
+                    <form action="{{ route('seller.orders.dispatch-courier', $order->id) }}" method="POST" class="mb-3 p-3 bg-light rounded-3 border">
+                        @csrf
+                        <div class="small fw-bold text-dark mb-1"><i class="fas fa-robot text-primary me-1"></i> Auto-Push to Delivery Company Dashboard</div>
+                        <div class="small text-muted mb-2">Book parcel and receive live consignment ID directly via API.</div>
+                        <div class="mb-2">
+                            <select name="delivery_option_id" class="form-select form-select-sm rounded-3">
+                                @foreach($deliveryOptions ?? [] as $opt)
+                                    <option value="{{ $opt->id }}" {{ ($order->delivery_option_id == $opt->id || $loop->first) ? 'selected' : '' }}>
+                                        {{ $opt->title }} ({{ $opt->provider_label }})
+                                    </option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-primary w-100 rounded-pill fw-bold">
+                            <i class="fas fa-paper-plane me-1"></i> Send to Company Dashboard (API)
+                        </button>
+                    </form>
+
+                    <div class="d-flex align-items-center my-3">
+                        <hr class="flex-grow-1 my-0">
+                        <span class="px-2 text-muted small">OR MANUAL TRACKING</span>
+                        <hr class="flex-grow-1 my-0">
+                    </div>
+
+                    <form action="{{ route('seller.orders.update-tracking', $order->id) }}" method="POST">
+                        @csrf
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold text-secondary mb-1">Courier Service</label>
+                            <input type="text" name="courier_name" class="form-control form-control-sm rounded-3" placeholder="e.g. Steadfast, Pathao, RedX" value="{{ old('courier_name', $order->courier_name) }}">
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold text-secondary mb-1">Tracking / Consignment #</label>
+                            <input type="text" name="tracking_number" class="form-control form-control-sm rounded-3" placeholder="e.g. ST1029384" value="{{ old('tracking_number', $order->tracking_number) }}">
+                        </div>
+
+                        <div class="mb-2">
+                            <label class="form-label small fw-bold text-secondary mb-1">Courier Tracking URL (Optional)</label>
+                            <input type="url" name="tracking_url" class="form-control form-control-sm rounded-3" placeholder="https://courier.com/track/..." value="{{ old('tracking_url', $order->tracking_url) }}">
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-bold text-secondary mb-1">Status Note / Current Location</label>
+                            <input type="text" name="shipping_notes" class="form-control form-control-sm rounded-3" placeholder="e.g. Package handed over to courier" value="{{ old('shipping_notes', $order->shipping_notes) }}">
+                        </div>
+
+                        <button type="submit" class="btn btn-outline-primary btn-sm w-100 rounded-pill fw-bold">
+                            <i class="fas fa-save me-1"></i> Save Tracking Info
+                        </button>
+                    </form>
+
+                    @if(isset($order->trackingUpdates) && count($order->trackingUpdates) > 0)
+                        <hr class="my-3 opacity-25">
+                        <div class="small fw-bold text-secondary mb-2">Tracking History Log:</div>
+                        <div class="timeline-sm ps-2 border-start border-2 border-primary-subtle ms-2">
+                            @foreach($order->trackingUpdates as $update)
+                                <div class="mb-2 ps-2 position-relative">
+                                    <div class="fw-bold small text-dark">{{ ucfirst($update->status) }}</div>
+                                    <div class="text-muted" style="font-size: 0.75rem;">{{ $update->notes ?? 'Status update' }}</div>
+                                    <div class="text-muted" style="font-size: 0.7rem;">{{ $update->created_at->format('M d, h:i A') }}</div>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
                 </div>
             </div>
         </div>

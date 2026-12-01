@@ -44,7 +44,7 @@ class CloudinaryService
      * @param  string|null  $resourceType  'image', 'video', or 'auto'.
      * @return array
      */
-    public function upload($file, $folder = 'rubbyn', $resourceType = 'auto')
+    public function upload($file, $folder = 'rshop', $resourceType = 'auto')
     {
         // Increase execution time to prevent fatal timeout errors while waiting for Cloudinary
         set_time_limit(300);
@@ -72,7 +72,9 @@ class CloudinaryService
 
             // Generate a unique filename with correct extension
             $extension = 'jpg'; // Default
-            if (is_string($file) && file_exists($file)) {
+            if ($file instanceof \Illuminate\Http\UploadedFile) {
+                $extension = $file->getClientOriginalExtension();
+            } elseif (is_string($file) && file_exists($file)) {
                 $finfo = finfo_open(FILEINFO_MIME_TYPE);
                 $mimeType = finfo_file($finfo, $file);
                 finfo_close($finfo);
@@ -88,15 +90,21 @@ class CloudinaryService
                     'image/png' => 'png',
                     'image/jpeg' => 'jpg',
                     'image/gif' => 'gif',
-                    'image/svg+xml' => 'svg'
+                    'image/svg+xml' => 'svg',
+                    'image/webp' => 'webp',
+                    'image/avif' => 'avif'
                 ];
                 $extension = $mimes[$mimeType] ?? 'bin';
             }
 
             $filename = uniqid('local_').'_'.time().'.'.$extension;
 
+            // If $file is an UploadedFile object
+            if ($file instanceof \Illuminate\Http\UploadedFile) {
+                $file->move($destinationPath, $filename);
+            }
             // If $file is a path (string)
-            if (is_string($file) && file_exists($file)) {
+            elseif (is_string($file) && file_exists($file)) {
                 copy($file, $destinationPath.'/'.$filename);
             }
 

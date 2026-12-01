@@ -28,24 +28,29 @@ class RedirectMiddleware
 
         $path = '/' . ltrim($request->path(), '/');
 
-        // Cache lookups for performance
-        $redirect = Cache::remember("redirect:{$path}", 60 * 60, function () use ($path) {
-            return Redirect::where('from_path', $path)
-                ->where('enabled', true)
-                ->first();
-        });
+        try {
+            // Cache lookups for performance
+            $redirect = Cache::remember("redirect:{$path}", 60 * 60, function () use ($path) {
+                return Redirect::where('from_path', $path)
+                    ->where('enabled', true)
+                    ->first();
+            });
 
-        if ($redirect) {
-            // Increment hits asynchronously or directly
-            // We'll do it directly but catch exceptions to not break flow if DB is busy
-            try {
-                $redirect->increment('hits_count');
-                $redirect->update(['last_hit_at' => now()]);
-            } catch (\Exception $e) {
-                // log error but continue
+            if ($redirect) {
+                // Increment hits asynchronously or directly
+                // We'll do it directly but catch exceptions to not break flow if DB is busy
+                try {
+                    $redirect->increment('hits_count');
+                    $redirect->update(['last_hit_at' => now()]);
+                } catch (\Exception $e) {
+                    // log error but continue
+                }
+
+                return redirect($redirect->to_url, (int) $redirect->type);
             }
-
-            return redirect($redirect->to_url, (int) $redirect->type);
+        } catch (\Exception $e) {
+            // If DB connection fails (common during install), just continue to the next middleware
+            return $next($request);
         }
 
         return $next($request);

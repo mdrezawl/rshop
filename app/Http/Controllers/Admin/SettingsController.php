@@ -20,16 +20,9 @@ class SettingsController extends Controller
 
     public function update(Request $request)
     {
-        \Log::info('Settings update started.');
-        \Log::info('Request data:', $request->except(['logo_base64', 'logo'])); // Don't log huge base64 string
-        if ($request->hasFile('logo'))
-            \Log::info('Has logo file.');
-        if ($request->filled('logo_base64'))
-            \Log::info('Has logo base64.');
-
         $request->validate([
-            'company_name' => 'required|string|max:255',
-            'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048',
+            'company_name' => $request->has('company_name') ? 'required|string|max:255' : 'nullable',
+            'logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
             'email' => 'nullable|email|max:255',
             'phone' => 'nullable|string|max:50',
             'facebook_url' => 'nullable|url|max:255',
@@ -41,8 +34,8 @@ class SettingsController extends Controller
             'facebook_pixel_id' => 'nullable|string|max:255',
             'ga_property_id' => 'nullable|string|max:255',
             'ga_service_account_json' => 'nullable|string',
-            'currency_symbol' => 'required|string|max:10',
-            'currency_code' => 'required|string|max:10',
+            'currency_symbol' => $request->has('currency_symbol') ? 'required|string|max:10' : 'nullable',
+            'currency_code' => $request->has('currency_code') ? 'required|string|max:10' : 'nullable',
             'global_commission_enabled' => 'nullable',
             'default_commission_rate' => 'nullable|numeric|min:0|max:100',
             'android_min_version' => 'nullable|string',
@@ -51,60 +44,201 @@ class SettingsController extends Controller
         ]);
 
         $settings = Setting::getInstance();
-        $data = $request->except(['logo', 'logo_base64']);
+        $data = $request->except(['logo', 'logo_base64', '_token', '_method']);
         $data['global_commission_enabled'] = $request->has('global_commission_enabled');
         $data['app_maintenance_mode'] = $request->has('app_maintenance_mode');
 
         // Handle logo upload
-        // Handle logo upload (Base64 from cropper or Standard File)
         if ($request->filled('logo_base64')) {
             try {
-                \Log::info('Processing base64 logo...');
-                // Handle Base64 Cropped Image
                 $image_parts = explode(";base64,", $request->input('logo_base64'));
-
                 if (count($image_parts) == 2) {
                     $image_type_aux = explode("image/", $image_parts[0]);
                     $image_type = isset($image_type_aux[1]) ? $image_type_aux[1] : 'png';
                     $image_base64 = base64_decode($image_parts[1]);
-
-                    // unique name
                     $filename = 'logo_' . time() . '.' . $image_type;
-                    $dbPath = 'logos/' . $filename; // Relative path for public disk
+                    $dbPath = 'logos/' . $filename;
 
-                    // Make sure we delete old one
                     if ($settings->logo && Storage::disk('public')->exists($settings->logo)) {
                         Storage::disk('public')->delete($settings->logo);
                     }
 
                     Storage::disk('public')->put($dbPath, $image_base64);
                     $data['logo'] = $dbPath;
-                    \Log::info('Base64 logo saved to: ' . $dbPath);
-                } else {
-                    \Log::warning('Base64 image format invalid.');
                 }
             } catch (\Exception $e) {
                 \Log::error('Settings update - Base64 error: ' . $e->getMessage());
-                // Return with error if base64 processing fails
-                return back()->with('error', 'Failed to process logo image. Please try again or use standard upload.');
             }
-
         } elseif ($request->hasFile('logo')) {
-            \Log::info('Processing standard file upload...');
-            // Standard File Upload Fallback
             if ($settings->logo && Storage::disk('public')->exists($settings->logo)) {
                 Storage::disk('public')->delete($settings->logo);
             }
-
-            $logoPath = $request->file('logo')->store('logos', 'public');
-            $data['logo'] = $logoPath;
-            \Log::info('File logo saved to: ' . $logoPath);
+            $data['logo'] = $request->file('logo')->store('logos', 'public');
         }
 
         $settings->update($data);
-        \Log::info('Settings updated successfully.');
 
         return back()->with('success', 'Settings updated successfully!');
+    }
+
+    public function headerSettings()
+    {
+        $settings = Setting::getInstance();
+        return view('admin.settings.header', compact('settings'));
+    }
+
+    public function updateHeaderSettings(Request $request)
+    {
+        $request->validate([
+            'header_top_strip_text' => 'nullable|string|max:255',
+            'header_top_strip_url' => 'nullable|string|max:255',
+            'header_sticky' => 'nullable|boolean',
+            'header_menu_json' => 'nullable|array',
+        ]);
+
+        $settings = Setting::getInstance();
+        $headerSettings = [
+            'top_strip_text' => $request->header_top_strip_text,
+            'top_strip_url' => $request->header_top_strip_url,
+            'sticky' => $request->has('header_sticky'),
+            'menu' => $request->header_menu_json ?? [],
+        ];
+
+        $settings->update(['header_settings' => $headerSettings]);
+
+        return back()->with('success', 'Header settings updated successfully!');
+    }
+
+    public function styleSettings()
+    {
+        $settings = Setting::getInstance();
+        $histories = \App\Models\StyleHistory::latest()->limit(15)->get();
+        return view('admin.settings.style', compact('settings', 'histories'));
+    }
+
+    public function updateStyle(Request $request)
+    {
+        $request->validate([
+            'custom_css' => 'nullable|string',
+        ]);
+
+        $settings = Setting::getInstance();
+        
+        // Save current to history before updating if it has changed
+        if ($settings->custom_css !== $request->custom_css) {
+            \App\Models\StyleHistory::create([
+                'custom_css' => $settings->custom_css,
+                'description' => "Manual Style Update",
+            ]);
+            
+            $settings->update(['custom_css' => $request->custom_css]);
+        }
+
+        return back()->with('success', 'Styles updated successfully!');
+    }
+
+    public function updateStyleAi(Request $request)
+    {
+        $request->validate([
+            'prompt' => 'required|string',
+        ]);
+
+        $settings = Setting::getInstance();
+        $currentCss = $settings->custom_css;
+
+        // AI Logic
+        $provider = $settings->default_ai_provider ?: 'openai';
+        $apiKey = $provider === 'openrouter' ? $settings->openrouter_api_key : $settings->openai_api_key;
+
+        if (!$apiKey) {
+            return response()->json(['error' => 'Please set AI API Key in Settings.'], 400);
+        }
+
+        $isOpenRouter = ($provider === 'openrouter');
+        $url = $isOpenRouter ? 'https://openrouter.ai/api/v1/chat/completions' : 'https://api.openai.com/v1/chat/completions';
+        $model = $settings->ai_model ?: ($isOpenRouter ? 'openai/gpt-4o-mini' : 'gpt-4o-mini');
+
+        $systemPrompt = "You are a professional CSS designer. You provide ONLY raw CSS code. No markdown boxes, no explanations. Just valid CSS that will be injected into a <style> tag. Your changes should be modern, clean, and professional. Focus on enhancing the existing layout.";
+        $userPrompt = "Provide CSS based on this instruction: " . $request->prompt;
+        if ($currentCss) {
+            $userPrompt .= "\n\nCurrent CSS to build upon:\n\n" . $currentCss;
+        }
+
+        try {
+            $response = \Illuminate\Support\Facades\Http::withHeaders([
+                'Authorization' => 'Bearer ' . $apiKey,
+                'Content-Type' => 'application/json',
+            ])->post($url, [
+                'model' => $model,
+                'messages' => [
+                    ['role' => 'system', 'content' => $systemPrompt],
+                    ['role' => 'user', 'content' => $userPrompt],
+                ],
+            ]);
+
+            if ($response->failed()) {
+                \Log::error('Settings AI Error: ' . $response->body());
+                return response()->json(['error' => 'AI API Error: ' . ($response->json('error.message') ?? 'Unknown error')], 500);
+            }
+
+            $newCss = $response->json('choices.0.message.content');
+            
+            // Clean up if AI still returned markdown
+            $newCss = preg_replace('/^```css\n?/', '', $newCss);
+            $newCss = preg_replace('/^```\n?/', '', $newCss);
+            $newCss = preg_replace('/\n?```$/', '', $newCss);
+
+            // Save History
+            \App\Models\StyleHistory::create([
+                'custom_css' => $settings->custom_css, // Save the PREVIOUS state
+                'description' => "AI: " . \Illuminate\Support\Str::limit($request->prompt, 100),
+            ]);
+
+            $settings->update(['custom_css' => trim($newCss)]);
+
+            return response()->json(['success' => true, 'message' => 'Styles updated successfully!']);
+        } catch (\Exception $e) {
+            return response()->json(['error' => 'Exception: ' . $e->getMessage()], 500);
+        }
+    }
+
+    public function rollbackStyle(Request $request)
+    {
+        $historyId = $request->id;
+        $history = \App\Models\StyleHistory::find($historyId);
+
+        if (!$history) {
+            return back()->with('error', 'History not found.');
+        }
+
+        $settings = Setting::getInstance();
+        
+        // Save current to history before rolling back so we can undo the rollback
+        \App\Models\StyleHistory::create([
+            'custom_css' => $settings->custom_css,
+            'description' => "Pre-Rollback State",
+        ]);
+
+        $settings->update(['custom_css' => $history->custom_css]);
+
+        return back()->with('success', 'Styles rolled back successfully!');
+    }
+
+    public function resetStyle()
+    {
+        $settings = Setting::getInstance();
+        
+        // Save history before resetting
+        if ($settings->custom_css) {
+            \App\Models\StyleHistory::create([
+                'custom_css' => $settings->custom_css,
+                'description' => "Manual Reset to Default",
+            ]);
+        }
+
+        $settings->update(['custom_css' => null]);
+
+        return back()->with('success', 'Styles reset to default successfully!');
     }
 
     public function removeLogo()
@@ -139,13 +273,23 @@ class SettingsController extends Controller
 
     public function clearCache()
     {
-        Artisan::call('cache:clear');
-        Artisan::call('route:clear');
-        Artisan::call('config:clear');
-        Artisan::call('view:clear');
-        Artisan::call('optimize:clear');
-
-        return back()->with('success', 'System cache cleared successfully!');
+        try {
+            \Illuminate\Support\Facades\Artisan::call('cache:clear');
+            \Illuminate\Support\Facades\Artisan::call('route:clear');
+            \Illuminate\Support\Facades\Artisan::call('config:clear');
+            \Illuminate\Support\Facades\Artisan::call('view:clear');
+            \Illuminate\Support\Facades\Artisan::call('optimize:clear');
+            
+            // Try to fix storage link if it doesn't exist
+            if (!file_exists(public_path('storage'))) {
+                \Illuminate\Support\Facades\Artisan::call('storage:link');
+            }
+            
+            return back()->with('success', 'System cache cleared and storage link checked!');
+        } catch (\Exception $e) {
+            \Log::error('Clear Cache Error: ' . $e->getMessage());
+            return back()->with('error', 'Error clearing cache: ' . $e->getMessage());
+        }
     }
 
     public function mailSettings()
@@ -264,7 +408,7 @@ class SettingsController extends Controller
             'footer_newsletter_title' => 'nullable|string|max:255',
             'footer_newsletter_text' => 'nullable|string',
             'footer_copyright_text' => 'nullable|string|max:255',
-            'footer_payment_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048',
+            'footer_payment_image' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp,webp|max:2048',
         ]);
 
         // Filter out empty links
@@ -323,5 +467,67 @@ class SettingsController extends Controller
         $settings->update($request->all());
 
         return back()->with('success', 'Contact settings updated successfully!');
+    }
+
+    public function aiSettings()
+    {
+        $settings = Setting::getInstance();
+        return view('admin.settings.ai', compact('settings'));
+    }
+
+    public function updateAiSettings(Request $request)
+    {
+        $request->validate([
+            'openai_api_key' => 'nullable|string|max:255',
+            'openrouter_api_key' => 'nullable|string|max:255',
+            'ai_model' => 'nullable|string|max:255',
+            'ai_instruction' => 'nullable|string',
+            'default_ai_provider' => 'nullable|string|in:openai,openrouter',
+        ]);
+
+        $settings = Setting::getInstance();
+        $settings->update($request->only([
+            'openai_api_key',
+            'openrouter_api_key',
+            'ai_model',
+            'ai_instruction',
+            'default_ai_provider'
+        ]));
+
+        return back()->with('success', 'AI settings updated successfully!');
+    }
+
+    public function customCode()
+    {
+        $settings = Setting::getInstance();
+        $phpCode = '';
+        if (file_exists(app_path('custom_functions.php'))) {
+            $phpCode = file_get_contents(app_path('custom_functions.php'));
+        }
+        return view('admin.settings.developer', compact('settings', 'phpCode'));
+    }
+
+    public function updateCustomCode(Request $request)
+    {
+        $request->validate([
+            'head_code' => 'nullable|string',
+            'body_code' => 'nullable|string',
+            'footer_code' => 'nullable|string',
+            'php_code' => 'nullable|string',
+        ]);
+
+        $settings = Setting::getInstance();
+        $settings->update($request->only(['head_code', 'body_code', 'footer_code']));
+
+        // Handle PHP code separately (write to file)
+        if ($request->has('php_code')) {
+            try {
+                file_put_contents(app_path('custom_functions.php'), $request->php_code);
+            } catch (\Exception $e) {
+                return back()->with('error', 'Error saving PHP code: ' . $e->getMessage());
+            }
+        }
+
+        return back()->with('success', 'Custom code snippets and logic updated successfully!');
     }
 }

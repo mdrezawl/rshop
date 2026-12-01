@@ -4,8 +4,17 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    @php
+        try {
+            $masterActiveTheme = \App\Models\Theme::getActive();
+        } catch(\Throwable $e) {
+            $masterActiveTheme = null;
+        }
+        $masterArchetype = $masterActiveTheme->archetype ?? 'ecommerce';
+        $isEcommerceArchetype = ($masterArchetype === 'ecommerce') && is_feature_enabled('Ecommerce', true);
+    @endphp
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>{{ config('app.name') }} - @yield('title', 'E-Commerce')</title>
+    <title>{{ config('app.name') }} - @yield('title', $masterArchetype === 'blog' ? 'Editorial & Magazine' : ($masterArchetype === 'business' ? 'Corporate & Solutions' : ($masterArchetype === 'custom' ? 'Portal & Listings' : 'E-Commerce')))</title>
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -16,6 +25,11 @@
 
     <!-- Styles -->
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        if (window.tailwind) {
+            tailwind.config = { corePlugins: { preflight: false } };
+        }
+    </script>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
@@ -28,15 +42,29 @@
     <style>
         body {
             font-family: 'Inter', 'Outfit', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            background-color: #f8fafc;
-            color: #1e293b;
+            background-color: var(--bg-primary, #f9f7f7);
+            color: var(--text-primary, #112d4e);
         }
+        
+        {!! \App\Models\Setting::getInstance()->custom_css !!}
     </style>
+
+    @if($masterActiveTheme)
+        <style id="rshopActiveThemeStyles">
+            {!! $masterActiveTheme->compiled_css !!}
+        </style>
+        @if(!empty($masterActiveTheme->custom_js))
+            <script>
+                {!! $masterActiveTheme->custom_js !!}
+            </script>
+        @endif
+    @endif
 
     @inject('seoService', 'App\Services\SeoService')
     @php
-        $seoModel = isset($product) ? $product : (isset($page) ? $page : null);
+        $seoModel = isset($product) ? $product : (isset($category) ? $category : (isset($page) ? $page : null));
         $seo = $seoService->getMeta($seoModel);
+        $settings = \App\Models\Setting::getInstance();
     @endphp
 
     <title>{{ $seo->title }}</title>
@@ -45,8 +73,23 @@
     <link rel="canonical" href="{{ $seo->canonical }}">
     <meta name="robots" content="{{ $seo->robots }}">
 
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website">
+    <!-- Search Engine Verifications -->
+    @if(!empty($seo->google_site_verification))
+        <meta name="google-site-verification" content="{{ $seo->google_site_verification }}">
+    @endif
+    @if(!empty($seo->bing_site_verification))
+        <meta name="msvalidate.01" content="{{ $seo->bing_site_verification }}">
+    @endif
+    @if(!empty($seo->yandex_site_verification))
+        <meta name="yandex-verification" content="{{ $seo->yandex_site_verification }}">
+    @endif
+    @if(!empty($seo->pinterest_site_verification))
+        <meta name="p:domain_verify" content="{{ $seo->pinterest_site_verification }}">
+    @endif
+
+    <!-- Open Graph / Facebook / LinkedIn -->
+    <meta property="og:type" content="{{ isset($product) ? 'product' : 'website' }}">
+    <meta property="og:site_name" content="{{ config('app.name') }}">
     <meta property="og:url" content="{{ url()->current() }}">
     <meta property="og:title" content="{{ $seo->og_title }}">
     <meta property="og:description" content="{{ $seo->og_description }}">
@@ -54,37 +97,56 @@
         <meta property="og:image" content="{{ $seo->og_image }}">
     @endif
 
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="{{ url()->current() }}">
-    <meta property="twitter:title" content="{{ $seo->twitter_title ?? $seo->title }}">
-    <meta property="twitter:description" content="{{ $seo->twitter_description ?? $seo->description }}">
+    <!-- Twitter / X -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:url" content="{{ url()->current() }}">
+    <meta name="twitter:title" content="{{ $seo->twitter_title ?? $seo->title }}">
+    <meta name="twitter:description" content="{{ $seo->twitter_description ?? $seo->description }}">
+    @if($seo->twitter_handle)
+        <meta name="twitter:site" content="{{ '@' . ltrim($seo->twitter_handle, '@') }}">
+        <meta name="twitter:creator" content="{{ '@' . ltrim($seo->twitter_handle, '@') }}">
+    @endif
     @if($seo->twitter_image ?? $seo->og_image)
-        <meta property="twitter:image" content="{{ $seo->twitter_image ?? $seo->og_image }}">
+        <meta name="twitter:image" content="{{ $seo->twitter_image ?? $seo->og_image }}">
     @endif
 
-    @if($seo->schema)
+    <!-- Structured Data (JSON-LD) -->
+    @if($settings->enable_rich_snippets)
         <script type="application/ld+json">
-                                                {!! $seo->schema !!}
-                                            </script>
-    @endif
-
-    @if(isset($product))
+            {!! $seoService->generateOrganizationSchema() !!}
+        </script>
         <script type="application/ld+json">
-                                                {!! $seoService->generateProductSchema($product) !!}
-                                            </script>
+            {!! $seoService->generateWebsiteSchema() !!}
+        </script>
     @endif
 
-    {!! \App\Models\Setting::getInstance()->head_code !!}
+    @if(isset($product) && $settings->enable_rich_snippets)
+        <script type="application/ld+json">
+            {!! $seoService->generateProductSchema($product) !!}
+        </script>
+    @endif
+
+    @if(!empty($seo->schema))
+        <script type="application/ld+json">
+            {!! $seo->schema !!}
+        </script>
+    @endif
+
+    @if(!empty($seo->custom_schema))
+        <script type="application/ld+json">
+            {!! $seo->custom_schema !!}
+        </script>
+    @endif
+
+    @if(!empty($seo->head_code))
+        {!! $seo->head_code !!}
+    @endif
 </head>
 
 <body>
-    @php
-        $settings = \App\Models\Setting::getInstance();
-        $announcement = $settings->home_page_content['announcement_text'] ?? null;
-        $announcementLink = $settings->home_page_content['announcement_url'] ?? '#';
-    @endphp
-
+    @if($seoSettings->body_code)
+        {!! $seoSettings->body_code !!}
+    @endif
 
     <!-- Header -->
     @include('components.header')
@@ -124,6 +186,7 @@
         </script>
     @endif
 
+    @if($isEcommerceArchetype)
     <!-- Product Quick View Modal -->
     <div class="modal fade" id="quickViewModal" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-lg modal-dialog-centered">
@@ -138,7 +201,7 @@
                             <div class="h-100 bg-light d-flex align-items-center justify-content-center p-4">
                                 <img id="qv-product-image" src="" alt="" class="img-fluid rounded"
                                     style="max-height: 400px; object-fit: contain;"
-                                    onerror="this.onerror=null;this.src='https://via.placeholder.com/400x400?text=No+Image';">
+                                    onerror="this.onerror=null;this.src='{{ \App\Models\Product::fallbackImageDataUri() }}';">
                             </div>
                         </div>
                         <div class="col-md-6">
@@ -188,6 +251,7 @@
     </div>
 
     <!-- Toast Container -->
+    @endif
     <div class="toast-container position-fixed top-0 end-0 p-3">
         <div id="app-toast" class="toast align-items-center text-bg-success border-0" role="status" aria-live="polite"
             aria-atomic="true">
@@ -211,8 +275,8 @@
     </script>
 
     @stack('scripts')
-    @if($seoSettings->body_code)
-        {!! $seoSettings->body_code !!}
+    @if($seoSettings->footer_code)
+        {!! $seoSettings->footer_code !!}
     @endif
 </body>
 

@@ -17,7 +17,7 @@
 
         <div class="mb-3">
             <label class="form-label">App Name</label>
-            <input type="text" name="app_name" class="form-control" value="Rubbyn" required>
+            <input type="text" name="app_name" class="form-control" value="Rshop" required>
         </div>
 
         <div class="mb-3">
@@ -39,7 +39,7 @@
             </div>
             <div class="col-md-12">
                 <label class="form-label">Database Name</label>
-                <input type="text" name="db_database" class="form-control" required placeholder="rubbyn_db">
+                <input type="text" name="db_database" class="form-control" required placeholder="rshop_db">
             </div>
             <div class="col-md-6">
                 <label class="form-label">Username</label>

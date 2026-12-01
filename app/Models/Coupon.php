@@ -10,6 +10,7 @@ class Coupon extends Model
     use HasFactory;
 
     protected $fillable = [
+        'seller_id',
         'code',
         'description',
         'discount_type',
@@ -34,6 +35,11 @@ class Coupon extends Model
         'end_date' => 'datetime',
         'is_active' => 'boolean',
     ];
+
+    public function seller()
+    {
+        return $this->belongsTo(Seller::class);
+    }
 
     public function products()
     {

@@ -1,0 +1,9 @@
+{
+    "name": "rshop/flashsales",
+    "description": "Time-limited promotional sale campaigns with automated start/end clocks, discount badges, and homepage deal countdowns.",
+    "extra": {
+        "laravel": {
+            "providers": []
+        }
+    }
+}

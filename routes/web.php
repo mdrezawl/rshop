@@ -10,30 +10,55 @@ use Illuminate\Support\Facades\Route;
 
 
 // Temporary Fix for Storage Link and APP_URL online
-Route::get('/fix-storage', function () {
-    // 1. Create storage link
-    \Illuminate\Support\Facades\Artisan::call('storage:link');
-    $output = "1. Storage Link Attempted.<br>";
 
-    // 2. Fix APP_URL in .env if it's localhost
-    $envPath = base_path('.env');
-    if (file_exists($envPath)) {
-        $content = file_get_contents($envPath);
-        $currentUrl = env('APP_URL');
-        
-        // If it's localhost or IP, try to guess from request
-        if (str_contains($currentUrl, '127.0.0.1') || str_contains($currentUrl, 'localhost')) {
-            $actualUrl = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'];
-            $newContent = preg_replace('/^APP_URL=(.*)$/m', "APP_URL=" . $actualUrl, $content);
-            file_put_contents($envPath, $newContent);
-            \Illuminate\Support\Facades\Artisan::call('config:clear');
-            $output .= "2. APP_URL updated from $currentUrl to $actualUrl.<br>";
+Route::get('/fix-storage', function () {
+    // 1. Fix Storage Link
+    $publicStorage = public_path('storage');
+    $targetStorage = storage_path('app/public');
+    
+    $output = "";
+    
+    if (file_exists($publicStorage)) {
+        if (is_link($publicStorage)) {
+            unlink($publicStorage);
+            $output .= "Old symlink removed.<br>";
         } else {
-            $output .= "2. APP_URL looks fine: $currentUrl<br>";
+            // It's a directory? Rename it
+            rename($publicStorage, $publicStorage . '_backup_' . time());
+            $output .= "Existing storage directory renamed to backup.<br>";
         }
     }
 
-    return $output . "<br>All fixes attempted. Please reload your homepage.";
+    try {
+        symlink($targetStorage, $publicStorage);
+        $output .= "1. Storage Link created successfully (Relative).<br>";
+    } catch (\Exception $e) {
+        try {
+            \Illuminate\Support\Facades\Artisan::call('storage:link');
+            $output .= "1. Storage Link created via Artisan.<br>";
+        } catch (\Exception $e2) {
+            $output .= "1. Storage Link FAILED: " . $e2->getMessage() . "<br>";
+        }
+    }
+
+    // 2. Fix APP_URL in .env
+    $envPath = base_path('.env');
+    if (file_exists($envPath)) {
+        $content = file_get_contents($envPath);
+        $actualUrl = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http") . "://" . $_SERVER['HTTP_HOST'];
+        
+        if (!str_contains($content, "APP_URL=" . $actualUrl)) {
+            $newContent = preg_replace('/^APP_URL=(.*)$/m', "APP_URL=" . $actualUrl, $content);
+            file_put_contents($envPath, $newContent);
+            \Illuminate\Support\Facades\Artisan::call('config:clear');
+            \Illuminate\Support\Facades\Artisan::call('cache:clear');
+            $output .= "2. APP_URL updated to $actualUrl and cache cleared.<br>";
+        } else {
+            $output .= "2. APP_URL was already correct.<br>";
+        }
+    }
+
+    return $output . "<br><b style='color:green'>All fixes attempted!</b> Please <a href='/'>click here</a> to go back to homepage.";
 });
 
 // Installer Routes (Disabled - Application is installed)
@@ -82,7 +107,8 @@ Route::get('/wishlist', [App\Http\Controllers\WishlistController::class, 'index'
 Route::post('/wishlist/add/{productId}', [App\Http\Controllers\WishlistController::class, 'add'])->name('wishlist.add');
 Route::post('/wishlist/remove/{productId}', [App\Http\Controllers\WishlistController::class, 'remove'])->name('wishlist.remove');
 
-Route::get('/sitemap.xml', [App\Http\Controllers\SitemapController::class, 'index']);
+Route::get('/sitemap.xml', [App\Http\Controllers\SitemapController::class, 'index'])->name('sitemap.xml');
+Route::get('/robots.txt', [App\Http\Controllers\Admin\SeoController::class, 'robotsTxt'])->name('robots.txt');
 
 // Checkout Routes
 Route::get('/checkout', [App\Http\Controllers\CheckoutController::class, 'index'])->name('checkout.index')->middleware('auth');
@@ -110,8 +136,12 @@ Route::middleware(['auth:admin'])->prefix('admin')->name('admin.')->group(functi
     Route::get('/analytics', [App\Http\Controllers\Admin\DashboardController::class, 'analytics'])->name('analytics');
 
     // Home Page Settings
-    Route::get('/home-page', [App\Http\Controllers\Admin\HomePageSettingsController::class, 'index'])->name('home-page.index');
-    Route::put('/home-page', [App\Http\Controllers\Admin\HomePageSettingsController::class, 'update'])->name('home-page.update');
+    Route::get('/home-page', [App\Http\Controllers\Admin\HomePageController::class, 'index'])->name('home-page.index');
+    Route::post('/home-page/section', [App\Http\Controllers\Admin\HomePageController::class, 'store'])->name('home-page.section.store');
+    Route::delete('/home-page/section/{id}', [App\Http\Controllers\Admin\HomePageController::class, 'destroy'])->name('home-page.section.destroy');
+    Route::post('/home-page/run-migrations', [App\Http\Controllers\Admin\HomePageController::class, 'runMigrations'])->name('home-page.run-migrations');
+    Route::post('/home-page/ai', [App\Http\Controllers\Admin\HomePageController::class, 'aiUpdate'])->name('home-page.ai');
+    Route::put('/home-page', [App\Http\Controllers\Admin\HomePageController::class, 'update'])->name('home-page.update');
 
     // Hero Media Routes
     Route::controller(App\Http\Controllers\Admin\HeroMediaController::class)->prefix('hero-media')->name('hero-media.')->group(function () {
@@ -123,69 +153,119 @@ Route::middleware(['auth:admin'])->prefix('admin')->name('admin.')->group(functi
     Route::resource('hero-media', App\Http\Controllers\Admin\HeroMediaController::class);
 
     // SEO Settings
-    // SEO
-    Route::get('/seo', [App\Http\Controllers\Admin\SeoController::class, 'index'])->name('seo.index');
-    Route::put('/seo', [App\Http\Controllers\Admin\SeoController::class, 'update'])->name('seo.update');
+    Route::middleware('feature:SeoEngine')->group(function () {
+        Route::get('/seo', [App\Http\Controllers\Admin\SeoController::class, 'index'])->name('seo.index');
+        Route::put('/seo', [App\Http\Controllers\Admin\SeoController::class, 'update'])->name('seo.update');
+        Route::post('/seo/page/{id}', [App\Http\Controllers\Admin\SeoController::class, 'updatePageMeta'])->name('seo.page.update');
+    });
 
     // System Settings
     Route::post('/clear-cache', [App\Http\Controllers\Admin\SettingsController::class, 'clearCache'])->name('clear-cache');
 
-    // Redirects
-    Route::get('/seo/redirects', [App\Http\Controllers\Admin\RedirectController::class, 'index'])->name('seo.redirects.index');
-    Route::post('/seo/redirects', [App\Http\Controllers\Admin\RedirectController::class, 'store'])->name('seo.redirects.store');
-    Route::put('/seo/redirects/{redirect}', [App\Http\Controllers\Admin\RedirectController::class, 'update'])->name('seo.redirects.update');
-    Route::delete('/seo/redirects/{redirect}', [App\Http\Controllers\Admin\RedirectController::class, 'destroy'])->name('seo.redirects.destroy');
+    // Plugins & Addon Manager
+    Route::get('/plugins', [App\Http\Controllers\Admin\PluginController::class, 'index'])->name('plugins.index');
+    Route::get('/features', [App\Http\Controllers\Admin\PluginController::class, 'index'])->name('features.index');
+    Route::post('/features/toggle/{moduleName}', [App\Http\Controllers\Admin\PluginController::class, 'toggle'])->name('features.toggle');
+    Route::post('/plugins/upload', [App\Http\Controllers\Admin\PluginController::class, 'upload'])->name('plugins.upload');
+    Route::post('/plugins/toggle/{moduleName}', [App\Http\Controllers\Admin\PluginController::class, 'toggle'])->name('plugins.toggle');
+    Route::post('/plugins/install/{moduleName}', [App\Http\Controllers\Admin\PluginController::class, 'install'])->name('plugins.install');
+    Route::post('/plugins/bulk-action', [App\Http\Controllers\Admin\PluginController::class, 'bulkAction'])->name('plugins.bulk-action');
+    Route::post('/plugins/restore-defaults', [App\Http\Controllers\Admin\PluginController::class, 'restoreDefaults'])->name('plugins.restore');
+    Route::delete('/plugins/{moduleName}', [App\Http\Controllers\Admin\PluginController::class, 'destroy'])->name('plugins.destroy');
 
-    // Affiliate Management
-    Route::prefix('affiliates')->name('affiliates.')->group(function () {
-        Route::get('/', [App\Http\Controllers\Admin\AffiliateController::class, 'index'])->name('index');
-        Route::get('/{id}', [App\Http\Controllers\Admin\AffiliateController::class, 'show'])->name('show');
-        Route::put('/{id}/status', [App\Http\Controllers\Admin\AffiliateController::class, 'updateStatus'])->name('updateStatus');
-        Route::put('/{id}/commission-rate', [App\Http\Controllers\Admin\AffiliateController::class, 'updateCommissionRate'])->name('updateCommissionRate');
+    Route::get('/addons', [App\Http\Controllers\Admin\PluginController::class, 'index'])->name('addons.index');
+    Route::post('/addons/upload', [App\Http\Controllers\Admin\PluginController::class, 'upload'])->name('addons.upload');
+    Route::post('/addons/toggle/{moduleName}', [App\Http\Controllers\Admin\PluginController::class, 'toggle'])->name('addons.toggle');
+    Route::get('/settings/ai', [App\Http\Controllers\Admin\SettingsController::class, 'aiSettings'])->name('settings.ai');
+    Route::post('/settings/ai', [App\Http\Controllers\Admin\SettingsController::class, 'updateAiSettings'])->name('settings.ai.update');
+    Route::get('/settings/custom-code', [App\Http\Controllers\Admin\SettingsController::class, 'customCode'])->name('settings.custom-code');
+    Route::post('/settings/custom-code', [App\Http\Controllers\Admin\SettingsController::class, 'updateCustomCode'])->name('settings.custom-code.update');
+    
+    // Custom Style & Header
+    Route::get('/settings/style', [App\Http\Controllers\Admin\SettingsController::class, 'styleSettings'])->name('settings.style');
+    Route::post('/settings/style/ai', [App\Http\Controllers\Admin\SettingsController::class, 'updateStyleAi'])->name('settings.style.ai');
+    Route::post('/settings/style/rollback', [App\Http\Controllers\Admin\SettingsController::class, 'rollbackStyle'])->name('settings.style.rollback');
+    Route::post('/settings/style/reset', [App\Http\Controllers\Admin\SettingsController::class, 'resetStyle'])->name('settings.style.reset');
+    
+    Route::get('/settings/header', [App\Http\Controllers\Admin\SettingsController::class, 'headerSettings'])->name('settings.header');
+    Route::post('/settings/header', [App\Http\Controllers\Admin\SettingsController::class, 'updateHeaderSettings'])->name('settings.header.update');
+    Route::post('/settings/remove-logo', [App\Http\Controllers\Admin\SettingsController::class, 'removeLogo'])->name('settings.remove-logo');
+    Route::post('/settings/style', [App\Http\Controllers\Admin\SettingsController::class, 'updateStyle'])->name('settings.style.update');
+    Route::put('/settings', [App\Http\Controllers\Admin\SettingsController::class, 'update'])->name('settings.update');
+    Route::get('/settings', [App\Http\Controllers\Admin\SettingsController::class, 'edit'])->name('settings.edit');
 
-        // Commissions
-        Route::get('/commissions/list', [App\Http\Controllers\Admin\AffiliateController::class, 'commissions'])->name('commissions');
-        Route::post('/commissions/{id}/status', [App\Http\Controllers\Admin\AffiliateController::class, 'updateCommissionStatus'])->name('commissions.updateStatus');
-        Route::post('/commissions/{id}/approve', [App\Http\Controllers\Admin\AffiliateController::class, 'approveCommission'])->name('approveCommission');
-        Route::post('/commissions/{id}/cancel', [App\Http\Controllers\Admin\AffiliateController::class, 'cancelCommission'])->name('cancelCommission');
-
-        // Payouts
-        Route::get('/payouts/list', [App\Http\Controllers\Admin\AffiliateController::class, 'payouts'])->name('payouts');
-        Route::post('/payouts/{id}/process', [App\Http\Controllers\Admin\AffiliateController::class, 'processPayout'])->name('processPayout');
-        Route::post('/payouts/{id}/reject', [App\Http\Controllers\Admin\AffiliateController::class, 'rejectPayout'])->name('rejectPayout');
-
-        // Settings
-        Route::get('/settings/edit', [App\Http\Controllers\Admin\AffiliateController::class, 'settings'])->name('settings');
-        Route::post('/settings', [App\Http\Controllers\Admin\AffiliateController::class, 'updateSettings'])->name('settings.update');
-        Route::delete('/{id}', [App\Http\Controllers\Admin\AffiliateController::class, 'destroy'])->name('destroy');
+    // SEO Settings & Redirects
+    Route::middleware('feature:SeoEngine')->group(function () {
+        Route::get('/seo/redirects', [App\Http\Controllers\Admin\RedirectController::class, 'index'])->name('seo.redirects.index');
+        Route::post('/seo/redirects', [App\Http\Controllers\Admin\RedirectController::class, 'store'])->name('seo.redirects.store');
+        Route::put('/seo/redirects/{redirect}', [App\Http\Controllers\Admin\RedirectController::class, 'update'])->name('seo.redirects.update');
+        Route::delete('/seo/redirects/{redirect}', [App\Http\Controllers\Admin\RedirectController::class, 'destroy'])->name('seo.redirects.destroy');
     });
 
-
-
     // Admin Chat
-    Route::get('/chat', [App\Http\Controllers\Admin\ChatController::class, 'index'])->name('chat.index');
-    Route::post('/chat/start', [App\Http\Controllers\Admin\ChatController::class, 'start'])->name('chat.start');
-    Route::get('/chat/{id}', [App\Http\Controllers\Admin\ChatController::class, 'show'])->name('chat.show');
-    // Support Ticket Admin Routes
-    Route::get('/support-tickets', [App\Http\Controllers\Admin\SupportTicketController::class, 'index'])->name('support-tickets.index');
-    Route::get('/support-tickets/{id}', [App\Http\Controllers\Admin\SupportTicketController::class, 'show'])->name('support-tickets.show');
-    Route::put('/support-tickets/{id}', [App\Http\Controllers\Admin\SupportTicketController::class, 'update'])->name('support-tickets.update');
+    Route::middleware('feature:LiveChat')->group(function () {
+        Route::get('/chat', [App\Http\Controllers\Admin\ChatController::class, 'index'])->name('chat.index');
+        Route::post('/chat/start', [App\Http\Controllers\Admin\ChatController::class, 'start'])->name('chat.start');
+        Route::get('/chat/{id}', [App\Http\Controllers\Admin\ChatController::class, 'show'])->name('chat.show');
+        Route::post('/chat/{id}/send', [App\Http\Controllers\Admin\ChatController::class, 'sendMessage'])->name('chat.send');
+    });
 
-    Route::post('/chat/{id}/send', [App\Http\Controllers\Admin\ChatController::class, 'sendMessage'])->name('chat.send');
+    // Support Ticket Admin Routes
+    Route::middleware('feature:SupportTickets')->group(function () {
+        Route::get('/support-tickets', [App\Http\Controllers\Admin\SupportTicketController::class, 'index'])->name('support-tickets.index');
+        Route::get('/support-tickets/{id}', [App\Http\Controllers\Admin\SupportTicketController::class, 'show'])->name('support-tickets.show');
+        Route::put('/support-tickets/{id}', [App\Http\Controllers\Admin\SupportTicketController::class, 'update'])->name('support-tickets.update');
+    });
+
+    // Page Management
+    Route::post('/pages/{page}/rollback', [App\Http\Controllers\Admin\PageController::class, 'rollback'])->name('pages.rollback');
+    Route::resource('pages', App\Http\Controllers\Admin\PageController::class);
+
+    // AI Generation
+    Route::post('/pages/ai-generate', [App\Http\Controllers\Admin\PageController::class, 'aiGenerate'])->name('pages.ai.generate');
+    Route::post('/pages/ai-update-directly', [App\Http\Controllers\Admin\PageController::class, 'aiUpdateDirectly'])->name('pages.ai.update-directly');
 });
 Route::post('popup/view', [App\Http\Controllers\PopupController::class, 'recordView'])->name('popup.view');
 
 require __DIR__ . '/auth.php';
-require __DIR__ . '/affiliate.php';
-require __DIR__ . '/seller.php';
+
+if (\Nwidart\Modules\Facades\Module::has('MultiVendor') && \Nwidart\Modules\Facades\Module::isEnabled('MultiVendor')) {
+    require __DIR__ . '/seller.php';
+}
 
 // User Chat Routes
-Route::middleware(['auth'])->prefix('user')->name('user.')->group(function () {
-    Route::get('/chat', [App\Http\Controllers\ChatController::class, 'index'])->name('chat.index');
-    Route::get('/chat/{id}', [App\Http\Controllers\ChatController::class, 'show'])->name('chat.show');
-    Route::post('/chat/start', [App\Http\Controllers\ChatController::class, 'start'])->name('chat.start');
-    Route::post('/chat/{id}/send', [App\Http\Controllers\ChatController::class, 'sendMessage'])->name('chat.send');
-});
+if (\Nwidart\Modules\Facades\Module::has('LiveChat') && \Nwidart\Modules\Facades\Module::isEnabled('LiveChat')) {
+    Route::middleware(['auth'])->prefix('user')->name('user.')->group(function () {
+        Route::get('/chat', [App\Http\Controllers\ChatController::class, 'index'])->name('chat.index');
+        Route::get('/chat/{id}', [App\Http\Controllers\ChatController::class, 'show'])->name('chat.show');
+        Route::post('/chat/start', [App\Http\Controllers\ChatController::class, 'start'])->name('chat.start');
+        Route::post('/chat/{id}/send', [App\Http\Controllers\ChatController::class, 'sendMessage'])->name('chat.send');
+    });
+}
+
+// Affiliate Routes
+if (\Nwidart\Modules\Facades\Module::has('Affiliate') && \Nwidart\Modules\Facades\Module::isEnabled('Affiliate')) {
+    // Affiliate Authentication Routes (Public)
+    Route::prefix('affiliate')->name('affiliate.')->group(function () {
+        Route::get('/', [App\Http\Controllers\Affiliate\Auth\AffiliateAuthController::class, 'showLoginForm'])->name('login');
+        Route::get('/login', [App\Http\Controllers\Affiliate\Auth\AffiliateAuthController::class, 'showLoginForm'])->name('login');
+        Route::post('/login', [App\Http\Controllers\Affiliate\Auth\AffiliateAuthController::class, 'login'])->name('login.submit');
+        Route::get('/register', [App\Http\Controllers\Affiliate\Auth\AffiliateAuthController::class, 'showRegisterForm'])->name('register');
+        Route::post('/register', [App\Http\Controllers\Affiliate\Auth\AffiliateAuthController::class, 'register'])->name('register.submit');
+    });
+
+    // Affiliate Dashboard Routes (Protected)
+    Route::middleware(['auth:affiliate'])->prefix('affiliate')->name('affiliate.')->group(function () {
+        Route::post('/logout', [App\Http\Controllers\Affiliate\Auth\AffiliateAuthController::class, 'logout'])->name('logout');
+        Route::get('/dashboard', [App\Http\Controllers\Affiliate\AffiliateDashboardController::class, 'index'])->name('dashboard');
+        Route::get('/commissions', [App\Http\Controllers\Affiliate\AffiliateDashboardController::class, 'commissions'])->name('commissions');
+        Route::get('/links', [App\Http\Controllers\Affiliate\AffiliateDashboardController::class, 'links'])->name('links');
+        Route::get('/payouts', [App\Http\Controllers\Affiliate\AffiliateDashboardController::class, 'payouts'])->name('payouts');
+        Route::post('/payouts/request', [App\Http\Controllers\Affiliate\AffiliateDashboardController::class, 'requestPayout'])->name('payouts.request');
+        Route::get('/settings', [App\Http\Controllers\Affiliate\AffiliateDashboardController::class, 'settings'])->name('settings');
+        Route::put('/settings', [App\Http\Controllers\Affiliate\AffiliateDashboardController::class, 'updateSettings'])->name('settings.update');
+    });
+}
 
 // Static Pages
 Route::get('/track-order', [App\Http\Controllers\OrderController::class, 'track'])->name('track-order');
@@ -209,6 +289,13 @@ Route::get('/help-center', [App\Http\Controllers\HomeController::class, 'helpCen
 Route::get('/help-center/{slug}', [App\Http\Controllers\HomeController::class, 'helpCategory'])->name('help-center.category');
 Route::post('/faq/{id}/helpful', [App\Http\Controllers\FaqController::class, 'helpful'])->name('faq.helpful');
 
+// Universal CMS Public Interaction Routes (Inquiries, Blog Views/Comments, Newsletter, Property Views)
+Route::post('/cms/inquiry', [App\Http\Controllers\CmsPublicController::class, 'submitInquiry'])->name('cms.inquiry.store');
+Route::post('/cms/newsletter', [App\Http\Controllers\CmsPublicController::class, 'subscribeNewsletter'])->name('cms.newsletter.subscribe');
+Route::post('/cms/blog/{blogPost}/view', [App\Http\Controllers\CmsPublicController::class, 'recordBlogView'])->name('cms.blog.view');
+Route::post('/cms/blog/{blogPost}/comment', [App\Http\Controllers\CmsPublicController::class, 'storeBlogComment'])->name('cms.blog.comment');
+Route::post('/cms/property/{property}/view', [App\Http\Controllers\CmsPublicController::class, 'recordPropertyView'])->name('cms.property.view');
+
 // Dynamic Pages Route Catch-all
 Route::get('/{slug}', function ($slug) {
     $page = \App\Models\Page::where('slug', $slug)->where('is_active', true)->first();
@@ -225,12 +312,54 @@ Route::get('/{slug}', function ($slug) {
 })->name('page.show');
 
 // Vendor Shop
-Route::get('/vendor/{sellerId}', [App\Http\Controllers\VendorController::class, 'show'])->name('vendor.shop');
-Route::post('/vendor/{sellerId}/follow', [App\Http\Controllers\VendorController::class, 'follow'])->name('vendor.follow');
+if (\Nwidart\Modules\Facades\Module::has('MultiVendor') && \Nwidart\Modules\Facades\Module::isEnabled('MultiVendor')) {
+    Route::get('/vendor/{sellerId}', [App\Http\Controllers\VendorController::class, 'show'])->name('vendor.shop');
+    Route::post('/vendor/{sellerId}/follow', [App\Http\Controllers\VendorController::class, 'follow'])->name('vendor.follow');
+}
 
 // Manager Setup Route (Alias for Admin Manager)
 Route::middleware(['auth:admin'])->group(function () {
     Route::resource('manager', App\Http\Controllers\Admin\AdminManagerController::class);
 });
 
+Route::get('/dump-db', function() {
+    if (!app()->environment('local')) abort(403);
+    
+    $database = config('database.connections.mysql.database');
+    $fp = fopen(base_path('final.sql'), 'w');
+    fwrite($fp, "-- Database Dump: $database\n");
+    fwrite($fp, "SET FOREIGN_KEY_CHECKS=0;\n\n");
 
+    $tables = \Illuminate\Support\Facades\DB::select('SHOW TABLES');
+    $db_key = "Tables_in_" . $database;
+    
+    foreach ($tables as $table) {
+        $tableName = $table->$db_key;
+        $createTable = \Illuminate\Support\Facades\DB::select("SHOW CREATE TABLE `$tableName`")[0]->{'Create Table'};
+        fwrite($fp, "\n\nDROP TABLE IF EXISTS `$tableName`;\n");
+        fwrite($fp, "$createTable;\n\n");
+        
+        \Illuminate\Support\Facades\DB::table($tableName)->chunk(100, function($rows) use ($fp, $tableName) {
+            foreach ($rows as $row) {
+                $rowArray = (array)$row;
+                $columns = array_keys($rowArray);
+                $values = array_values($rowArray);
+                
+                $sql = sprintf(
+                    "INSERT INTO `%s` (`%s`) VALUES (%s);\n",
+                    $tableName,
+                    implode("`, `", $columns),
+                    implode(", ", array_map(function($v) {
+                        if ($v === null) return 'NULL';
+                        return "'" . addslashes($v) . "'";
+                    }, $values))
+                );
+                fwrite($fp, $sql);
+            }
+        });
+    }
+    
+    fwrite($fp, "\nSET FOREIGN_KEY_CHECKS=1;\n");
+    fclose($fp);
+    return "Success! final.sql created.";
+});

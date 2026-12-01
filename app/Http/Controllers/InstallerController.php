@@ -29,6 +29,8 @@ class InstallerController extends Controller
                 'tokenizer' => extension_loaded('tokenizer'),
                 'xml' => extension_loaded('xml'),
                 'fileinfo' => extension_loaded('fileinfo'),
+                'intl' => extension_loaded('intl'),
+                'curl' => extension_loaded('curl'),
             ]
         ];
 
@@ -108,6 +110,8 @@ class InstallerController extends Controller
             'DB_DATABASE' => $request->db_database,
             'DB_USERNAME' => $request->db_username,
             'DB_PASSWORD' => '"' . ($request->db_password ?? '') . '"',
+            'APP_DEBUG' => 'false',
+            'APP_ENV' => 'production',
         ];
 
         foreach ($replacements as $key => $value) {
@@ -151,7 +155,13 @@ class InstallerController extends Controller
         try {
             Artisan::call('migrate:fresh', ['--force' => true]);
             Artisan::call('db:seed', ['--force' => true]);
-            Artisan::call('storage:link');
+            
+            // On cPanel/Shared hosting, symlink might be disabled
+            try {
+                Artisan::call('storage:link');
+            } catch (\Exception $e) {
+                // Silently fail, we have a manual fix route /fix-storage if needed
+            }
         } catch (\Exception $e) {
             return back()->with('error', 'Migration failed: ' . $e->getMessage());
         }
@@ -179,7 +189,7 @@ class InstallerController extends Controller
                 'email' => $request->email,
                 'password' => Hash::make($request->password),
                 'is_super_admin' => true,
-                'role' => 'Super Admin',
+                'role' => 'super_admin',
                 'permissions' => [],
             ]);
         } catch (\Exception $e) {

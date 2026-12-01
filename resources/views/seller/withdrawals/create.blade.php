@@ -37,9 +37,9 @@
 @endpush
 
 @section('content')
-    <div class="container-fluid py-4">
-        <div class="row justify-content-center">
-            <div class="col-lg-8">
+    <div class="container-fluid p-0">
+        <div class="row">
+            <div class="col-12">
                 <div class="mb-4">
                     <a href="{{ route('seller.withdrawals.index') }}" class="btn btn-outline-secondary mb-3">
                         <i class="fas fa-arrow-left me-2"></i>Back to Withdrawals

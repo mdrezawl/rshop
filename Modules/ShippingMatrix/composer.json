@@ -1,0 +1,9 @@
+{
+    "name": "rshop/shippingmatrix",
+    "description": "Granular delivery fee calculation matrix supporting division, district, flat-rate, and free delivery thresholds.",
+    "extra": {
+        "laravel": {
+            "providers": []
+        }
+    }
+}

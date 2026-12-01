@@ -29,6 +29,7 @@ class Seller extends Authenticatable
         'non_us_entity_type',
         'gs1_company_prefix',
         'personal_id',
+        'account_type',
         'is_commission_enabled',
     ];
 
@@ -76,6 +77,11 @@ class Seller extends Authenticatable
         return $this->hasMany(Conversation::class);
     }
 
+    public function subscriptions()
+    {
+        return $this->hasMany(SellerSubscription::class);
+    }
+
     public function subscription()
     {
         return $this->hasOne(SellerSubscription::class)->latest();
@@ -89,5 +95,25 @@ class Seller extends Authenticatable
     public function followers()
     {
         return $this->belongsToMany(User::class, 'seller_followers', 'seller_id', 'user_id');
+    }
+
+    public function shopSetting()
+    {
+        return $this->hasOne(SellerShopSetting::class);
+    }
+
+    public function banners()
+    {
+        return $this->hasMany(SellerBanner::class)->orderBy('sort_order', 'asc');
+    }
+
+    public function coupons()
+    {
+        return $this->hasMany(Coupon::class);
+    }
+
+    public function styleHistories()
+    {
+        return $this->hasMany(SellerStyleHistory::class);
     }
 }

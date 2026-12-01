@@ -9,5 +9,5 @@ class Page extends Model
 {
     use HasFactory;
 
-    protected $fillable = ['title', 'slug', 'content', 'is_active', 'meta_title', 'meta_description', 'meta_keywords'];
+    protected $fillable = ['title', 'slug', 'type', 'content', 'last_content', 'is_active', 'meta_title', 'meta_description', 'meta_keywords'];
 }

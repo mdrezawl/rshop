@@ -197,9 +197,8 @@
                 <div class="brand-pattern"></div>
                 <div class="brand-content">
                     <div class="mb-5">
-                        <h1 class="brand-title">Welcome to the<br>Premium Market</h1>
-                        <p class="brand-desc">Join our exclusive community of sellers and buyers. Discover unique products
-                            and grow your business today.</p>
+                        <h1 class="brand-title">Welcome Back to<br>Premium Shopping</h1>
+                        <p class="brand-desc">Explore top quality products, track your orders, and enjoy a seamless online shopping experience.</p>
                     </div>
 
                     <div class="testimonial-card">
@@ -207,11 +206,11 @@
                             <div class="flex-shrink-0">
                                 <span
                                     class="avatar bg-white text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold"
-                                    style="width: 48px; height: 48px;">JD</span>
+                                    style="width: 48px; height: 48px;">SJ</span>
                             </div>
                             <div class="ms-3 text-white">
-                                <h6 class="mb-0 fw-bold">John Doe</h6>
-                                <small class="opacity-75">Verified Seller</small>
+                                <h6 class="mb-0 fw-bold">Sarah Jenkins</h6>
+                                <small class="opacity-75">Verified Buyer</small>
                             </div>
                             <div class="ms-auto">
                                 <i class="fas fa-star text-warning"></i>
@@ -221,8 +220,7 @@
                                 <i class="fas fa-star text-warning"></i>
                             </div>
                         </div>
-                        <p class="mb-0 text-white-50 fst-italic">"Rubbyn has transformed how I do business. The platform is
-                            intuitive, secure, and incredibly professional."</p>
+                        <p class="mb-0 text-white-50 fst-italic">"Shopping on Rshop is always an incredible experience. The product quality is top-notch, delivery is super fast, and the checkout process is effortless!"</p>
                     </div>
                 </div>
             </div>

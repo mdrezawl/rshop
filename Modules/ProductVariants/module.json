@@ -1,0 +1,14 @@
+{
+    "name": "ProductVariants",
+    "alias": "productvariants",
+    "description": "Multi-attribute matrix (sizes, colors, specs) with independent variant pricing, unique SKUs, and inventory stock tracking.",
+    "keywords": [
+        "variants",
+        "attributes",
+        "sizes",
+        "colors"
+    ],
+    "priority": 0,
+    "providers": [],
+    "files": []
+}

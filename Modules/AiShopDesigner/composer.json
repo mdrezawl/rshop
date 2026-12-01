@@ -1,0 +1,9 @@
+{
+    "name": "rshop/aishopdesigner",
+    "description": "AI-driven dynamic storefront theming engine generating bespoke shop palettes, layouts, and promotional banners for merchants.",
+    "extra": {
+        "laravel": {
+            "providers": []
+        }
+    }
+}

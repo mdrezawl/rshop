@@ -50,7 +50,7 @@ class DemoDataSeeder extends Seeder
         HeroMedia::create([
             'slot' => 'slider',
             'image' => 'slider1.jpg',
-            'title' => 'Welcome to Rubbyn',
+            'title' => 'Welcome to Rshop',
             'link_url' => '/products',
             'sort_order' => 1,
             'is_active' => true,

@@ -238,6 +238,11 @@
 
 @section('content')
 <div class="checkout-container">
+    @if(isset($customContent) && $customContent)
+      <div class="custom-checkout-content mb-4 p-3 border rounded bg-white">
+        {!! $customContent !!}
+      </div>
+    @endif
     <!-- Header with Stepper -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-5">
 
@@ -370,10 +375,11 @@
                     </div>
 
                     <!-- Hidden Delivery Services (Logic requires id, we verify and auto-select) -->
+                    @if($deliveryOptions->count() > 0)
                     <div class="mt-4">
                          <h5 class="form-section-title">Courier Service</h5>
                          <div class="row g-3">
-                            @forelse($deliveryOptions as $option)
+                            @foreach($deliveryOptions as $option)
                                 <div class="col-md-6">
                                     <div class="delivery-service-option {{ $loop->first ? 'active' : '' }}" onclick="selectService(this)">
                                         <div class="d-flex align-items-center">
@@ -395,15 +401,10 @@
                                         </div>
                                     </div>
                                 </div>
-                            @empty
-                                <div class="col-12">
-                                    <div class="alert alert-warning small">
-                                        No delivery options available. Please contact support.
-                                    </div>
-                                </div>
-                            @endforelse
+                            @endforeach
                          </div>
                     </div>
+                    @endif
 
                     <div class="mt-4">
                         <div class="form-check">

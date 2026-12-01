@@ -8,14 +8,17 @@ class HomePageSection extends Model
 {
     protected $fillable = [
         'identifier',
+        'type',
         'title',
         'subtitle',
         'is_active',
         'sort_order',
+        'settings',
     ];
 
     protected $casts = [
         'is_active' => 'boolean',
+        'settings' => 'array',
     ];
 
     public function products()

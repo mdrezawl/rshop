@@ -1,6 +1,6 @@
 @extends('layouts.master')
 
-@section('title', 'My Account - Rubbyn')
+@section('title', 'My Account - ' . get_site_name())
 
 @push('styles')
   <style>

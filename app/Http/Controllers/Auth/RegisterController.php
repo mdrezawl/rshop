@@ -13,11 +13,18 @@ class RegisterController extends Controller
 {
     public function showRegistrationForm()
     {
+        if (!is_feature_enabled('UserAuth', true)) {
+            return redirect()->route('home')->with('info', 'Customer registration is currently deactivated.');
+        }
         return view('auth.register');
     }
 
     public function register(Request $request)
     {
+        if (!is_feature_enabled('UserAuth', true)) {
+            return redirect()->route('home')->with('info', 'Customer registration is currently deactivated.');
+        }
+
         $this->validator($request->all())->validate();
 
         try {

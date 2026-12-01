@@ -12,7 +12,15 @@ class CartController extends Controller
 {
     public function index()
     {
+        if (!is_feature_enabled('EcommerceCore', true)) {
+            return redirect()->route('home')->with('info', 'E-Commerce cart & ordering is currently running in Catalog Showcase Mode.');
+        }
+
         try {
+            // Get AI customized content
+            $customPage = \App\Models\Page::where('slug', 'cart')->where('is_active', true)->first();
+            $customContent = $customPage ? $customPage->content : null;
+
             $cart = $this->getOrCreateCart();
             $items = $cart->items()
                 ->with(['product.images', 'variant', 'deliveryOption'])
@@ -28,11 +36,18 @@ class CartController extends Controller
             $cart = new Cart;
         }
 
-        return view('cart', compact('items', 'total', 'cart'));
+        return view('cart', compact('customContent', 'items', 'total', 'cart'));
     }
 
     public function add(Request $request)
     {
+        if (!is_feature_enabled('EcommerceCore', true)) {
+            if ($request->ajax() || $request->wantsJson()) {
+                return response()->json(['success' => false, 'message' => 'Online ordering is currently in catalog mode.'], 403);
+            }
+            return redirect()->back()->with('error', 'Online ordering is currently in catalog mode.');
+        }
+
         try {
             $product = Product::findOrFail($request->product_id);
             $quantity = $request->quantity ?? 1;

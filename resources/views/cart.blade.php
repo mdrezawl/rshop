@@ -131,6 +131,11 @@
 @section('content')
   <div class="container py-4" style="max-width: 90vw;">
     <div class="cart-card p-3 p-md-4">
+      @if(isset($customContent) && $customContent)
+        <div class="custom-cart-content mb-4">
+          {!! $customContent !!}
+        </div>
+      @endif
       <h5 class="mb-3 cart-title">Shopping Cart</h5>
 
       @if(session('success'))

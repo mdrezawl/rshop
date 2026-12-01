@@ -3,24 +3,112 @@
 @section('admin-title', 'General Settings')
 
 @section('admin-content')
+@push('admin-styles')
+    <style>
+        :root {
+            --glass-bg: rgba(255, 255, 255, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.3);
+            --modern-accent: #6366f1;
+            --modern-accent-glow: rgba(99, 102, 241, 0.4);
+        }
+
+        .settings-nav-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-btn {
+            padding: 0.6rem 1.2rem;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+            border: 1px solid transparent;
+            color: #1e293b;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-2px);
+            background: white;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            color: var(--modern-accent);
+        }
+
+        .nav-btn.active {
+            background: var(--modern-accent);
+            color: white !important;
+            box-shadow: 0 4px 15px var(--modern-accent-glow);
+        }
+
+        .premium-card {
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            margin-bottom: 2rem;
+            overflow: hidden;
+        }
+
+        .premium-card .card-header {
+            background: #fff;
+            border-bottom: 1px solid #f1f5f9;
+            padding: 1.25rem 1.5rem;
+            font-weight: 700;
+            color: #334155;
+        }
+
+        .form-control, .form-select {
+            border-radius: 12px;
+            padding: 0.75rem 1rem;
+            border: 1px solid #e2e8f0;
+            background-color: #f8fafc;
+        }
+
+        .form-control:focus, .form-select:focus {
+            background-color: #fff;
+            border-color: var(--modern-accent);
+            box-shadow: 0 0 0 4px var(--modern-accent-glow);
+        }
+    </style>
+@endpush
+
     <div class="row justify-content-center">
-        <div class="col-lg-10">
+        <div class="col-lg-11">
+            <div class="settings-nav-card p-2 d-flex flex-wrap gap-2 justify-content-center mb-5">
+                <a href="{{ route('admin.settings.edit') }}" class="nav-btn btn active">
+                    <i class="fas fa-cog me-2"></i> General
+                </a>
+                <a href="{{ route('admin.settings.header') }}" class="nav-btn btn">
+                    <i class="fas fa-heading me-2"></i> Header
+                </a>
+                <a href="{{ route('admin.settings.footer') }}" class="nav-btn btn">
+                    <i class="fas fa-columns me-2"></i> Footer
+                </a>
+                <a href="{{ route('admin.settings.style') }}" class="nav-btn btn text-success">
+                    <i class="fas fa-paint-brush me-2"></i> Style & AI
+                </a>
+                <a href="{{ route('admin.settings.custom-code') }}" class="nav-btn btn">
+                    <i class="fas fa-code me-2"></i> Custom Code
+                </a>
+                <a href="{{ route('admin.settings.mail') }}" class="nav-btn btn">
+                    <i class="fas fa-envelope me-2"></i> Mail
+                </a>
+                <a href="{{ route('admin.settings.contact') }}" class="nav-btn btn">
+                    <i class="fas fa-address-book me-2"></i> Contact
+                </a>
+                <a href="{{ route('admin.settings.ai') }}" class="nav-btn btn text-warning">
+                    <i class="fas fa-robot me-2"></i> AI API
+                </a>
+            </div>
+
             <form action="{{ route('admin.settings.update') }}" method="POST" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
 
-                <div class="card mb-4">
-                    <div class="card-header d-flex justify-content-between align-items-center">
-                        <div><i class="fas fa-building me-2"></i>Company Information</div>
-                        <a href="{{ route('admin.settings.mail') }}" class="btn btn-sm btn-outline-primary">
-                            <i class="fas fa-envelope me-1"></i> Mail
-                        </a>
-                        <a href="{{ route('admin.settings.footer') }}" class="btn btn-sm btn-outline-secondary ms-2">
-                            <i class="fas fa-columns me-1"></i> Footer
-                        </a>
-                        <a href="{{ route('admin.settings.contact') }}" class="btn btn-sm btn-outline-info ms-2">
-                            <i class="fas fa-address-book me-1"></i> Contact Info
-                        </a>
+                <div class="premium-card card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-building me-2"></i>Company Information
                     </div>
                     <div class="card-body">
                         <div class="row g-3">
@@ -72,7 +160,7 @@
                     </div>
                 </div>
 
-                <div class="card mb-4">
+                <div class="premium-card card mb-4">
                     <div class="card-header">
                         <i class="fas fa-money-bill-wave me-2"></i>Currency Settings
                     </div>
@@ -104,7 +192,7 @@
                     </div>
                 </div>
 
-                <div class="card mb-4">
+                <div class="premium-card card mb-4">
                     <div class="card-header">
                         <i class="fas fa-store me-2"></i>Seller Configuration
                     </div>
@@ -129,7 +217,7 @@
                     </div>
                 </div>
 
-                <div class="card mb-4">
+                <div class="premium-card card mb-4">
                     <div class="card-header">
                         <i class="fas fa-share-alt me-2"></i>Social Media Links
                     </div>
@@ -176,7 +264,7 @@
                     </div>
                 </div>
 
-                <div class="card mb-4">
+                <div class="premium-card card mb-4">
                     <div class="card-header">
                         <i class="fas fa-chart-line me-2"></i>Analytics & Tracking
                     </div>

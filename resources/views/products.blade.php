@@ -342,252 +342,9 @@
         padding: 0;
       }
 
-      .product-card-large {
-        min-width: unset !important;
-        width: 100% !important;
-      }
-
-      .product-image {
-        padding-top: 100% !important;
-      }
-
-      .product-info {
-        padding: 8px !important;
-      }
-
-      .product-title {
-        font-size: 0.85rem !important;
-        height: 2.4rem !important;
-        line-height: 1.2rem !important;
-        margin-bottom: 5px !important;
-      }
-
-      .price-current {
-        font-size: 0.95rem !important;
-      }
-
-      .add-to-cart-btn {
-        padding: 8px 5px !important;
-        font-size: 0.75rem !important;
-      }
-    }
-
-    /* Product Card Large */
-    .product-card-large {
-      background: #fff;
-      border-radius: 12px;
-      overflow: hidden;
-      transition: all 0.3s ease;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
-      display: flex;
-      flex-direction: column;
+    /* Product Item Wrapper */
+    .product-item {
       height: 100%;
-    }
-
-    .product-card-large:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
-    }
-
-    .product-image {
-      position: relative;
-      width: 100%;
-      padding-top: 100%;
-      background: var(--bg-light);
-      overflow: hidden;
-    }
-
-    .product-image img {
-      position: absolute;
-      top: 0;
-      left: 0;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      transition: transform 0.3s ease;
-    }
-
-    .product-card-large:hover .product-image img {
-      transform: scale(1.08);
-    }
-
-    .product-overlay {
-      position: absolute;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.6);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-    }
-
-    .product-card-large:hover .product-overlay {
-      opacity: 1;
-    }
-
-    .overlay-btn {
-      background: #fff;
-      color: var(--text-dark);
-      border: none;
-      padding: 0.75rem 1.5rem;
-      border-radius: 8px;
-      font-weight: 600;
-      font-size: 0.875rem;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .overlay-btn:hover {
-      background: var(--primary-color);
-      color: #fff;
-      transform: scale(1.05);
-    }
-
-    .wishlist-btn {
-      position: absolute;
-      top: 12px;
-      right: 12px;
-      width: 36px;
-      height: 36px;
-      background: #fff;
-      border: none;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.25rem;
-      cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-      transition: all 0.2s;
-      z-index: 2;
-    }
-
-    .wishlist-btn:hover {
-      background: var(--danger-color);
-      color: #fff;
-      transform: scale(1.1);
-    }
-
-    .discount-badge {
-      position: absolute;
-      top: 12px;
-      left: 12px;
-      background: var(--danger-color);
-      color: #fff;
-      padding: 0.375rem 0.75rem;
-      border-radius: 6px;
-      font-size: 0.75rem;
-      font-weight: 700;
-      z-index: 2;
-    }
-
-    .compare-btn {
-      position: absolute;
-      top: 56px;
-      right: 12px;
-      width: 36px;
-      height: 36px;
-      background: #fff;
-      border: none;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.1rem;
-      cursor: pointer;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-      transition: all 0.2s;
-      z-index: 2;
-      opacity: 0;
-      transform: translateX(10px);
-    }
-
-    .product-card-large:hover .compare-btn {
-      opacity: 1;
-      transform: translateX(0);
-    }
-
-    .compare-btn:hover {
-      background: var(--primary-color);
-      color: #fff;
-      transform: scale(1.1) !important;
-    }
-
-    /* Product Info */
-    .product-info {
-      padding: 1rem;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .product-vendor {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-      margin-bottom: 0.5rem;
-      font-weight: 600;
-    }
-
-    .product-title {
-      font-size: 0.95rem;
-      font-weight: 600;
-      color: var(--text-dark);
-      margin-bottom: 0.5rem;
-      line-height: 1.4;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      overflow: hidden;
-      flex: 1;
-    }
-
-    .product-title a {
-      color: inherit;
-      text-decoration: none;
-      transition: color 0.2s;
-    }
-
-    .product-title a:hover {
-      color: var(--primary-color);
-    }
-
-    .product-rating {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .stars {
-      color: #fbbf24;
-      font-size: 0.875rem;
-    }
-
-    .rating-count {
-      color: var(--text-muted);
-      font-size: 0.75rem;
-    }
-
-    .product-price {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      margin-bottom: 0.75rem;
-    }
-
-    .price-current {
-      font-size: 1.25rem;
-      font-weight: 700;
-      color: var(--text-dark);
-    }
-
-    .price-original {
-      font-size: 0.875rem;
-      color: var(--text-muted);
-      text-decoration: line-through;
     }
 
 
@@ -713,6 +470,11 @@
   <!-- Products Page Content -->
   <section class="products-page">
     <div class="container">
+      @if(isset($customContent) && $customContent)
+        <div class="custom-products-content mb-4">
+          {!! $customContent !!}
+        </div>
+      @endif
       <div class="products-layout">
         <!-- Left Sidebar - Filters -->
         <aside class="filters-sidebar">
@@ -872,50 +634,8 @@
                 $href = route('product.show', $p->slug ?? $p->id);
               @endphp
 
-              <div class="product-card-large">
-                <div class="product-image">
-                  <a href="{{ $href }}">
-                    <img src="{{ $imageUrl }}" alt="{{ $p->name }}"
-                      onerror="this.src='https://motobros.com/wp-content/uploads/2024/09/no-image.jpeg'">
-                  </a>
-                  <div class="product-overlay">
-                    <button class="overlay-btn" data-product-id="{{ $p->id }}" onclick="openQuickView({{ $p->id }})">
-                      <i class="bi bi-eye me-1"></i> Quick View
-                    </button>
-                    @if(Auth::check() && $p->seller_id)
-                      <button class="overlay-btn ms-2" title="Chat with Seller"
-                        onclick='openChatModal({{ $p->id }}, {{ $p->seller_id }}, {!! json_encode($p->name) !!}, "{{ $imageUrl }}")'>
-                        <i class="bi bi-chat-dots-fill"></i>
-                      </button>
-                    @endif
-                  </div>
-                  <button class="wishlist-btn" onclick="addToWishlist({{ $p->id }}, this)">♡</button>
-                  <button class="compare-btn" title="Compare" onclick="addToCompare({{ $p->id }})">
-                    <i class="bi bi-arrow-left-right"></i>
-                  </button>
-                  @if($p->discount_percentage > 0)
-                    <span class="discount-badge">SAVE {{ $p->discount_percentage }}%</span>
-                  @endif
-                </div>
-                <div class="product-info">
-                  <div class="product-vendor">{{ $p->brand ?? 'Brand' }}</div>
-                  <h3 class="product-title">
-                    <a href="{{ $href }}">{{ $p->name }}</a>
-                  </h3>
-                  <div class="product-rating">
-                    <span class="stars">★★★★★</span>
-                    <span class="rating-count">({{ rand(100, 5000) }})</span>
-                  </div>
-                  <div class="product-price">
-                    <span class="price-current">{{ $currentCurrency ?? '$' }}{{ number_format($p->final_price, 2) }}</span>
-                    @if($p->discount_price !== null && $p->discount_price < $p->price)
-                      <span class="price-original">{{ $currentCurrency ?? '$' }}{{ number_format($p->price, 2) }}</span>
-                    @endif
-                  </div>
-                  <button class="add-to-cart-btn" data-product-id="{{ $p->id }}">
-                    <i class="bi bi-cart-plus me-2"></i>Add to Cart
-                  </button>
-                </div>
+              <div class="product-item">
+                @include('partials.product-card', ['p' => $p])
               </div>
             @empty
               <!-- No products found - show placeholders -->
@@ -969,38 +689,40 @@
     <i class="bi bi-funnel"></i>
   </button>
 
-  <!-- Chat Modal -->
-  <div class="modal fade" id="productChatModal" tabindex="-1" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered">
-      <div class="modal-content border-0 shadow">
-        <div class="modal-header border-bottom-0">
-          <h5 class="modal-title fw-bold">Chat with Seller</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+  @if(\Nwidart\Modules\Facades\Module::has('LiveChat') && \Nwidart\Modules\Facades\Module::isEnabled('LiveChat'))
+    <!-- Chat Modal -->
+    <div class="modal fade" id="productChatModal" tabindex="-1" aria-hidden="true">
+      <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow">
+          <div class="modal-header border-bottom-0">
+            <h5 class="modal-title fw-bold">Chat with Seller</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <form action="{{ route('user.chat.start') }}" method="POST">
+            @csrf
+            <div class="modal-body pt-0">
+              <div class="d-flex align-items-center bg-light p-2 rounded mb-3">
+                <img id="chat-product-img" src="" class="rounded me-2"
+                  style="width: 40px; height: 40px; object-fit: cover;">
+                <div id="chat-product-name" class="small fw-bold text-truncate"></div>
+              </div>
+              <input type="hidden" name="seller_id" id="chat-seller-id">
+              <input type="hidden" name="product_id" id="chat-product-id">
+              <div class="mb-3">
+                <label class="form-label small fw-bold">Your Message</label>
+                <textarea name="message" class="form-control" rows="4"
+                  placeholder="Hello, I have a question about this product..." required></textarea>
+              </div>
+            </div>
+            <div class="modal-footer border-top-0">
+              <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
+              <button type="submit" class="btn btn-primary rounded-pill px-4">Send Message</button>
+            </div>
+          </form>
         </div>
-        <form action="{{ route('user.chat.start') }}" method="POST">
-          @csrf
-          <div class="modal-body pt-0">
-            <div class="d-flex align-items-center bg-light p-2 rounded mb-3">
-              <img id="chat-product-img" src="" class="rounded me-2"
-                style="width: 40px; height: 40px; object-fit: cover;">
-              <div id="chat-product-name" class="small fw-bold text-truncate"></div>
-            </div>
-            <input type="hidden" name="seller_id" id="chat-seller-id">
-            <input type="hidden" name="product_id" id="chat-product-id">
-            <div class="mb-3">
-              <label class="form-label small fw-bold">Your Message</label>
-              <textarea name="message" class="form-control" rows="4"
-                placeholder="Hello, I have a question about this product..." required></textarea>
-            </div>
-          </div>
-          <div class="modal-footer border-top-0">
-            <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Cancel</button>
-            <button type="submit" class="btn btn-primary rounded-pill px-4">Send Message</button>
-          </div>
-        </form>
       </div>
     </div>
-  </div>
+  @endif
 @endsection
 
 @push('scripts')

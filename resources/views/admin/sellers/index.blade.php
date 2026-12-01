@@ -32,6 +32,7 @@
                     <thead>
                         <tr>
                             <th>Shop</th>
+                            <th>Account Type</th>
                             <th>Contact</th>
                             <th>Products</th>
                             <th>Orders</th>
@@ -62,6 +63,11 @@
                                             </div>
                                         </div>
                                     </div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-{{ ($seller->account_type ?? 'personal') === 'business' ? 'primary' : 'info' }}-subtle text-{{ ($seller->account_type ?? 'personal') === 'business' ? 'primary' : 'info' }} rounded-pill px-3">
+                                        {{ ucfirst($seller->account_type ?? 'personal') }}
+                                    </span>
                                 </td>
                                 <td>
                                     <div class="small"><i class="fas fa-envelope me-1 text-muted"></i> {{ $seller->email }}
@@ -169,6 +175,12 @@
                                                                 </button>
                                                             </div>
                                                         </div>
+                                                        <div class="form-check mt-2">
+                                                            <input class="form-check-input" type="checkbox" id="show_password_toggle_{{ $seller->id }}" onchange="toggleBothPasswordsSellerIndex({{ $seller->id }}, this)">
+                                                            <label class="form-check-label text-muted small user-select-none" for="show_password_toggle_{{ $seller->id }}" style="cursor: pointer;">
+                                                                Show password
+                                                            </label>
+                                                        </div>
                                                     </div>
                                                     <div class="modal-footer">
                                                         <button type="button" class="btn btn-secondary"
@@ -213,6 +225,29 @@
             input.type = 'password';
             icon.classList.remove('fa-eye-slash');
             icon.classList.add('fa-eye');
+        }
+    }
+
+    function toggleBothPasswordsSellerIndex(sellerId, checkbox) {
+        const p1 = document.getElementById('password' + sellerId);
+        const p2 = document.getElementById('password_confirmation' + sellerId);
+        const isShow = checkbox.checked;
+        const newType = isShow ? 'text' : 'password';
+        
+        if (p1) p1.type = newType;
+        if (p2) p2.type = newType;
+        
+        const modal = checkbox.closest('.modal-content');
+        if (modal) {
+            modal.querySelectorAll('.input-group button i').forEach(icon => {
+                if (isShow) {
+                    icon.classList.remove('fa-eye');
+                    icon.classList.add('fa-eye-slash');
+                } else {
+                    icon.classList.remove('fa-eye-slash');
+                    icon.classList.add('fa-eye');
+                }
+            });
         }
     }
 </script>

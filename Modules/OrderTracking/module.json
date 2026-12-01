@@ -1,0 +1,14 @@
+{
+    "name": "OrderTracking",
+    "alias": "ordertracking",
+    "description": "Live multi-step visual parcel tracking system with courier milestones, status updates, and public tracking lookup (/track-order).",
+    "keywords": [
+        "tracking",
+        "order",
+        "courier",
+        "logistics"
+    ],
+    "priority": 0,
+    "providers": [],
+    "files": []
+}

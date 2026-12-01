@@ -35,6 +35,16 @@ class Order extends Model
         'commission_amount',
         'affiliate_id',
         'affiliate_code',
+        'tracking_number',
+        'consignment_id',
+        'courier_name',
+        'courier_status',
+        'tracking_url',
+        'shipping_notes',
+        'courier_response',
+        'shipped_at',
+        'delivered_at',
+        'dispatched_to_courier_at',
     ];
 
     protected $casts = [
@@ -46,6 +56,9 @@ class Order extends Model
         'delivery_cost' => 'decimal:2',
         'admin_bonus' => 'decimal:2',
         'commission_amount' => 'decimal:2',
+        'shipped_at' => 'datetime',
+        'delivered_at' => 'datetime',
+        'dispatched_to_courier_at' => 'datetime',
     ];
 
     public function user()
@@ -56,6 +69,11 @@ class Order extends Model
     public function seller()
     {
         return $this->belongsTo(Seller::class);
+    }
+
+    public function trackingUpdates()
+    {
+        return $this->hasMany(OrderTrackingUpdate::class)->latest();
     }
 
     public function product()
@@ -116,7 +134,7 @@ class Order extends Model
         $totalCommission = 0;
 
         // Group items by seller
-        $itemsBySeller = $this->items->groupBy(fn($item) => $item->product->seller_id);
+        $itemsBySeller = $this->items->groupBy(fn($item) => $item->product?->seller_id);
 
         foreach ($itemsBySeller as $sellerId => $items) {
             if (!$sellerId)

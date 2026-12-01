@@ -1,0 +1,16 @@
+{
+    "name": "Ecommerce",
+    "alias": "ecommerce",
+    "description": "Master E-Commerce Engine. Powers products, categories, shopping cart, direct checkout, online ordering, multi-vendor marketplace, coupons, flash sales, and delivery. When deactivated, all dependent commerce features turn off automatically, transforming the site into a non-commerce CMS.",
+    "keywords": [
+        "ecommerce",
+        "cart",
+        "checkout",
+        "orders",
+        "store",
+        "products"
+    ],
+    "priority": 0,
+    "providers": [],
+    "files": []
+}

@@ -17,6 +17,8 @@
     <!-- Styles -->
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" rel="stylesheet">
 
     @stack('styles')
 
@@ -71,9 +73,10 @@
             background: #ffffff;
             min-height: calc(100vh - 72px);
             border-right: 1px solid #e2e8f0;
-            padding: 2rem 1rem;
+            padding: 1.5rem 1rem;
             position: sticky;
             top: 72px;
+            width: 250px;
         }
 
         .sidebar-link {
@@ -109,7 +112,20 @@
 
         .main-content {
             min-height: calc(100vh - 72px);
-            padding: 2rem;
+            padding: 1.5rem 2rem;
+            display: flex;
+            flex-direction: column;
+            background-color: #f8fafc;
+            flex-grow: 1;
+            min-width: 0;
+            overflow-x: hidden;
+        }
+
+        .content-wrapper {
+            width: 100%;
+            max-width: 100%;
+            margin: 0;
+            flex: 1;
             display: flex;
             flex-direction: column;
         }
@@ -256,6 +272,30 @@
                             <i class="fas fa-cog me-2"></i>Settings
                         </a>
                     </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('seller.banners.*') ? 'active' : '' }}"
+                            href="{{ route('seller.banners.index') }}">
+                            <i class="fas fa-image me-2"></i>Shop Banners
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('seller.coupons.*') ? 'active' : '' }}"
+                            href="{{ route('seller.coupons.index') }}">
+                            <i class="fas fa-tags me-2"></i>Coupons
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('seller.shipping.*') ? 'active' : '' }}"
+                            href="{{ route('seller.shipping.index') }}">
+                            <i class="fas fa-truck me-2"></i>Shipping & Delivery
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link {{ request()->routeIs('seller.shop-design.*') ? 'active' : '' }}"
+                            href="{{ route('seller.shop-design.index') }}">
+                            <i class="fas fa-paint-brush me-2"></i>Shop Design
+                        </a>
+                    </li>
                 </ul>
 
                 <ul class="navbar-nav ms-auto">
@@ -292,10 +332,10 @@
     </nav>
 
     <!-- Main Layout -->
-    <div class="container-fluid">
-        <div class="row">
+    <div class="container-fluid p-0">
+        <div class="d-flex flex-row">
             <!-- Sidebar -->
-            <div class="col-md-3 col-lg-2 px-0 seller-sidebar d-none d-md-block">
+            <div class="seller-sidebar d-none d-md-block flex-shrink-0" style="width: 250px;">
                 <nav>
                     <a href="{{ route('seller.dashboard') }}"
                         class="sidebar-link {{ request()->routeIs('seller.dashboard') ? 'active' : '' }}">
@@ -315,22 +355,28 @@
                             <span class="badge bg-danger rounded-pill ms-auto">{{ $sellerPendingOrderCount }}</span>
                         @endif
                     </a>
-                    <a href="{{ route('seller.chat.index') }}"
-                        class="sidebar-link {{ request()->routeIs('seller.chat.*') ? 'active' : '' }}">
-                        <i class="fas fa-comments"></i>
-                        <span>Chats</span>
-                        @if(isset($sellerUnreadChatCount) && $sellerUnreadChatCount > 0)
-                            <span class="badge bg-danger rounded-pill ms-auto">{{ $sellerUnreadChatCount }}</span>
-                        @endif
-                    </a>
-                    <a href="{{ route('seller.subscription.index') }}"
-                        class="sidebar-link {{ request()->routeIs('seller.subscription.*') ? 'active' : '' }}">
-                        <i class="fas fa-file-contract"></i>
-                        <span>Subscription</span>
-                        @if(\App\Models\SubscriptionPlan::where('new_sellers_only', true)->where('is_active', true)->exists())
-                            <span class="badge bg-success rounded-pill ms-auto">New Offer</span>
-                        @endif
-                    </a>
+                    @if(is_feature_enabled('LiveChat'))
+                        <a href="{{ route('seller.chat.index') }}"
+                            class="sidebar-link {{ request()->routeIs('seller.chat.*') ? 'active' : '' }}">
+                            <i class="fas fa-comments"></i>
+                            <span>Chats</span>
+                            @if(isset($sellerUnreadChatCount) && $sellerUnreadChatCount > 0)
+                                <span class="badge bg-danger rounded-pill ms-auto">{{ $sellerUnreadChatCount }}</span>
+                            @endif
+                        </a>
+                    @endif
+
+                    @if(is_feature_enabled('Subscription'))
+                        <a href="{{ route('seller.subscription.index') }}"
+                            class="sidebar-link {{ request()->routeIs('seller.subscription.*') ? 'active' : '' }}">
+                            <i class="fas fa-file-contract"></i>
+                            <span>Subscription</span>
+                            @if(\App\Models\SubscriptionPlan::where('new_sellers_only', true)->where('is_active', true)->exists())
+                                <span class="badge bg-success rounded-pill ms-auto">New Offer</span>
+                            @endif
+                        </a>
+                    @endif
+
                     <a href="{{ route('seller.withdrawals.index') }}"
                         class="sidebar-link {{ request()->routeIs('seller.withdrawals.*') ? 'active' : '' }}">
                         <i class="fas fa-money-bill-wave"></i>
@@ -341,20 +387,51 @@
                         <i class="fas fa-cog"></i>
                         <span>Settings</span>
                     </a>
+                    <a href="{{ route('seller.banners.index') }}"
+                        class="sidebar-link {{ request()->routeIs('seller.banners.*') ? 'active' : '' }}">
+                        <i class="fas fa-image"></i>
+                        <span>Shop Banners</span>
+                    </a>
+
+                    @if(is_feature_enabled('CouponSystem'))
+                        <a href="{{ route('seller.coupons.index') }}"
+                            class="sidebar-link {{ request()->routeIs('seller.coupons.*') ? 'active' : '' }}">
+                            <i class="fas fa-tags"></i>
+                            <span>Coupons</span>
+                        </a>
+                    @endif
+
+                    @if(is_feature_enabled('ShippingMatrix'))
+                        <a href="{{ route('seller.shipping.index') }}"
+                            class="sidebar-link {{ request()->routeIs('seller.shipping.*') ? 'active' : '' }}">
+                            <i class="fas fa-truck"></i>
+                            <span>Shipping & Delivery</span>
+                        </a>
+                    @endif
+
+                    @if(is_feature_enabled('AiShopDesigner'))
+                        <a href="{{ route('seller.shop-design.index') }}"
+                            class="sidebar-link {{ request()->routeIs('seller.shop-design.*') ? 'active' : '' }}">
+                            <i class="fas fa-paint-brush"></i>
+                            <span>Shop Design</span>
+                        </a>
+                    @endif
                 </nav>
             </div>
 
             <!-- Main Content -->
-            <div class="col-md-9 col-lg-10 main-content">
-                @yield('content')
+            <div class="main-content flex-grow-1" style="min-width: 0;">
+                <div class="content-wrapper">
+                    @yield('content')
 
-                <footer class="py-3 text-center border-top mt-auto">
-                    <div class="container-fluid">
-                        <p class="mb-0 text-muted small">
-                            &copy; {{ date('Y') }} {{ get_site_name() }}. All rights reserved.
-                        </p>
-                    </div>
-                </footer>
+                    <footer class="py-4 text-center border-top mt-auto">
+                        <div class="container-fluid">
+                            <p class="mb-0 text-muted small">
+                                &copy; {{ date('Y') }} {{ get_site_name() }}. All rights reserved.
+                            </p>
+                        </div>
+                    </footer>
+                </div>
             </div>
         </div>
     </div>
@@ -446,6 +523,11 @@
             class="mobile-nav-item {{ request()->routeIs('seller.profile.*') ? 'active' : '' }}">
             <i class="fas fa-cog"></i>
             <span>Settings</span>
+        </a>
+        <a href="{{ route('seller.shop-design.index') }}"
+            class="mobile-nav-item {{ request()->routeIs('seller.shop-design.*') ? 'active' : '' }}">
+            <i class="fas fa-paint-brush"></i>
+            <span>Design</span>
         </a>
     </nav>
 

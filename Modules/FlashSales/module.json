@@ -1,0 +1,14 @@
+{
+    "name": "FlashSales",
+    "alias": "flashsales",
+    "description": "Time-limited promotional sale campaigns with automated start/end clocks, discount badges, and homepage deal countdowns.",
+    "keywords": [
+        "flash",
+        "sales",
+        "deals",
+        "discounts"
+    ],
+    "priority": 0,
+    "providers": [],
+    "files": []
+}

@@ -33,7 +33,7 @@ class CategoryController extends Controller
 
         $imageUrl = null;
         if ($request->hasFile('image')) {
-            $uploadResult = $cloudinary->upload($request->file('image')->getRealPath(), 'categories');
+            $uploadResult = $cloudinary->upload($request->file('image'), 'categories');
             $imageUrl = $uploadResult['secure_url'];
         }
 
@@ -98,7 +98,7 @@ class CategoryController extends Controller
         $data['is_under_slider'] = $request->has('is_under_slider');
 
         if ($request->hasFile('image')) {
-            $uploadResult = $cloudinary->upload($request->file('image')->getRealPath(), 'categories');
+            $uploadResult = $cloudinary->upload($request->file('image'), 'categories');
             $data['image'] = $uploadResult['secure_url'];
         }
 

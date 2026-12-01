@@ -1,0 +1,20 @@
+{
+    "name": "rshop/product-compare",
+    "description": "Product comparison module for Rshop",
+    "authors": [
+        {
+            "name": "Rshop Team",
+            "email": "support@rshop.com"
+        }
+    ],
+    "extra": {
+        "laravel": {
+            "providers": []
+        }
+    },
+    "autoload": {
+        "psr-4": {
+            "Modules\\ProductCompare\\": ""
+        }
+    }
+}

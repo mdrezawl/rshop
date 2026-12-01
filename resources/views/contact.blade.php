@@ -151,7 +151,7 @@
                             <div>
                                 <h6 class="mb-1">Email</h6>
                                 <p class="text-muted mb-0">
-                                    {!! nl2br(e($settings->email ?? 'info@rubbyn.com' . "\n" . 'support@rubbyn.com')) !!}
+                                    {!! nl2br(e($settings->email ?? 'info@rshop.com' . "\n" . 'support@rshop.com')) !!}
                                 </p>
                             </div>
                         </div>

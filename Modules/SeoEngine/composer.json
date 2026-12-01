@@ -1,0 +1,9 @@
+{
+    "name": "rshop/seoengine",
+    "description": "Automated OpenGraph, Twitter Cards, Schema.org JSON-LD snippets, search engine verification, and dynamic XML sitemaps.",
+    "extra": {
+        "laravel": {
+            "providers": []
+        }
+    }
+}

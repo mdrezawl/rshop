@@ -10,12 +10,23 @@ class ProductController extends Controller
 {
     public function index(Request $request)
     {
+        if (!is_feature_enabled('Ecommerce', true)) {
+            return redirect()->route('home')->with('info', 'The E-Commerce store catalog is currently deactivated.');
+        }
+
         try {
+            // Get AI customized content
+            $customPage = \App\Models\Page::where('slug', 'products')->where('is_active', true)->first();
+            $customContent = $customPage ? $customPage->content : null;
+
             // \Log::info('ProductController@index Request:', $request->all());
             $category = null;
             $query = Product::with('images')->where('stock', '>', 0);
 
             if ($request->has('deals')) {
+                if (!is_feature_enabled('FlashSales')) {
+                    return redirect()->route('products.index');
+                }
                 // User requested to show all products even with deals param
                 // $query->whereNotNull('discount_price')->whereRaw('discount_price < price');
             }
@@ -163,6 +174,7 @@ class ProductController extends Controller
         }
 
         return view('products', compact(
+            'customContent',
             'products',
             'category',
             'categoriesList',
@@ -177,7 +189,15 @@ class ProductController extends Controller
 
     public function show($slug)
     {
+        if (!is_feature_enabled('Ecommerce', true)) {
+            return redirect()->route('home')->with('info', 'The E-Commerce store catalog is currently deactivated.');
+        }
+
         try {
+            // Get AI customized content
+            $customPage = \App\Models\Page::where('slug', 'product-details')->where('is_active', true)->first();
+            $customContent = $customPage ? $customPage->content : null;
+
             $product = Product::where('slug', $slug)
                 ->with(['images', 'variants', 'attributes', 'categories', 'reviews.user'])
                 ->firstOrFail();
@@ -315,6 +335,7 @@ class ProductController extends Controller
         }
 
         return view('product', compact(
+            'customContent',
             'product',
             'category',
             'isVariable',

@@ -191,7 +191,13 @@
                     <p class="text-muted small mb-0">Manage your product catalog and stock levels.</p>
                 </div>
                 <div class="d-flex gap-2">
-                    <a href="{{ route('seller.products.create') }}" class="btn btn-primary px-4">
+                    <a href="{{ route('seller.dashboard.export') }}" class="btn btn-outline-success px-3 shadow-sm">
+                        <i class="fas fa-file-export me-2"></i>Export
+                    </a>
+                    <button type="button" class="btn btn-outline-primary px-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#importCsvModal">
+                        <i class="fas fa-file-import me-2"></i>Import
+                    </button>
+                    <a href="{{ route('seller.products.create') }}" class="btn btn-primary px-4 shadow-sm">
                         <i class="fas fa-plus-circle me-2"></i>New Product
                     </a>
                 </div>
@@ -334,6 +340,32 @@
                     {{ $products->onEachSide(1)->links() }}
                 </div>
             @endif
+        </div>
+    </div>
+
+    <!-- Import CSV Modal -->
+    <div class="modal fade" id="importCsvModal" tabindex="-1" aria-labelledby="importCsvModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <form action="{{ route('seller.products.import') }}" method="POST" enctype="multipart/form-data">
+                    @csrf
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="importCsvModalLabel">Import Products</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="csv_file" class="form-label">Upload CSV File</label>
+                            <input class="form-control" type="file" id="csv_file" name="csv_file" accept=".csv" required>
+                            <small class="form-text text-muted">The CSV file must contain at minimum: name, price, description, category. Other columns will be imported if available.</small>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                        <button type="submit" class="btn btn-primary">Import</button>
+                    </div>
+                </form>
+            </div>
         </div>
     </div>
 @endsection

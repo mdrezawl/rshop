@@ -1,0 +1,22 @@
+{
+    "Ecommerce": true,
+    "EcommerceCore": true,
+    "Affiliate": true,
+    "MultiVendor": true,
+    "Subscription": true,
+    "LiveChat": true,
+    "CouponSystem": true,
+    "OrderTracking": true,
+    "AiShopDesigner": true,
+    "ProductReviews": true,
+    "WishlistSystem": true,
+    "ProductCompare": true,
+    "FlashSales": true,
+    "ShippingMatrix": true,
+    "SupportTickets": true,
+    "SeoEngine": true,
+    "CustomerWallet": true,
+    "ProductVariants": true,
+    "AnnouncementBar": true,
+    "UserAuth": true
+}

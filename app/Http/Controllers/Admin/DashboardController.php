@@ -191,7 +191,86 @@ class DashboardController extends Controller
             ->take(5)
             ->get();
 
+        // Active Theme & Archetype Context for Adaptive Dashboard
+        try {
+            $activeTheme = \App\Models\Theme::getActive();
+            $allThemes = \App\Models\Theme::all();
+        } catch (\Throwable $e) {
+            $activeTheme = null;
+            $allThemes = collect();
+        }
+        $activeArchetype = $activeTheme ? $activeTheme->archetype : 'ecommerce';
+
+        // Real E-Commerce Sales Month-over-Month Growth %
+        $thisMonthSales = Order::where('payment_status', 'paid')
+            ->where('created_at', '>=', now()->startOfMonth())
+            ->sum('total_price');
+        $lastMonthSales = Order::where('payment_status', 'paid')
+            ->whereBetween('created_at', [now()->subMonth()->startOfMonth(), now()->subMonth()->endOfMonth()])
+            ->sum('total_price');
+        $salesGrowthPercent = $lastMonthSales > 0
+            ? round((($thisMonthSales - $lastMonthSales) / $lastMonthSales) * 100, 1)
+            : ($thisMonthSales > 0 ? 100 : 0);
+
+        // Real Universal CMS Data from Database (Zero Hardcoded Demo Arrays)
+        \App\Services\UniversalCmsSeedService::ensureSeeded();
+
+        $allInquiries = \App\Models\CmsInquiry::latest()->get();
+        $inquiriesData = $activeArchetype === 'business'
+            ? \App\Models\CmsInquiry::whereIn('archetype', ['business', 'general'])->latest()->take(6)->get()
+            : ($activeArchetype === 'blog'
+                ? \App\Models\CmsInquiry::whereIn('archetype', ['blog', 'general'])->latest()->take(6)->get()
+                : \App\Models\CmsInquiry::where('archetype', 'custom')->latest()->take(6)->get());
+
+        $newInquiriesCount = \App\Models\CmsInquiry::where('status', 'New')->count();
+        $businessNewInquiriesCount = \App\Models\CmsInquiry::whereIn('archetype', ['business', 'general'])->where('status', 'New')->count();
+        $businessTotalInquiriesCount = \App\Models\CmsInquiry::whereIn('archetype', ['business', 'general'])->count();
+
+        $propertiesData = \App\Models\CmsProperty::latest()->take(6)->get();
+        $activePropertiesCount = \App\Models\CmsProperty::where('status', '!=', 'Sold')->count();
+        $portfolioAssetValue = \App\Models\CmsProperty::where('status', '!=', 'Sold')->sum('price');
+        $propertyTourBookingsCount = \App\Models\CmsInquiry::where('archetype', 'custom')->count();
+        $propertyVipLeadsCount = \App\Models\CmsInquiry::where('archetype', 'custom')->where('status', 'New')->count();
+
+        $blogsData = \App\Models\BlogPost::withCount('comments')->orderByDesc('published_at')->latest()->take(6)->get();
+        $publishedArticlesCount = \App\Models\BlogPost::where('status', 'Published')->count();
+        $draftArticlesCount = \App\Models\BlogPost::where('status', 'Draft')->count();
+        $totalArticleViews = \App\Models\BlogPost::sum('views');
+        $readerCommentsCount = \App\Models\BlogComment::count();
+        $latestCommentsData = \App\Models\BlogComment::with('post')->latest()->take(5)->get();
+        $averageReadTime = round(\App\Models\BlogPost::where('status', 'Published')->avg('read_minutes') ?? 0, 1);
+        $newsletterSubscribersCount = \App\Models\NewsletterSubscriber::where('status', 'Subscribed')->count();
+
+        $servicesData = \App\Models\CmsService::where('status', 'Active')->orderBy('sort_order')->latest()->get();
+        $approvedReviewAvg = round(\App\Models\Review::avg('rating') ?? 0, 1);
+        $approvedReviewsCount = \App\Models\Review::count();
+
         return view('admin.dashboard', compact(
+            'activeTheme',
+            'allThemes',
+            'activeArchetype',
+            'salesGrowthPercent',
+            'inquiriesData',
+            'allInquiries',
+            'newInquiriesCount',
+            'businessNewInquiriesCount',
+            'businessTotalInquiriesCount',
+            'propertiesData',
+            'activePropertiesCount',
+            'portfolioAssetValue',
+            'propertyTourBookingsCount',
+            'propertyVipLeadsCount',
+            'blogsData',
+            'publishedArticlesCount',
+            'draftArticlesCount',
+            'totalArticleViews',
+            'readerCommentsCount',
+            'latestCommentsData',
+            'averageReadTime',
+            'newsletterSubscribersCount',
+            'servicesData',
+            'approvedReviewAvg',
+            'approvedReviewsCount',
             'startDate',
             'endDate',
             'totalSales',

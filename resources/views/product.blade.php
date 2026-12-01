@@ -518,6 +518,11 @@
 
 @section('content')
   <div class="container py-4">
+    @if(isset($customContent) && $customContent)
+      <div class="custom-product-details-content mb-4">
+        {!! $customContent !!}
+      </div>
+    @endif
     <!-- Breadcrumbs -->
     <nav aria-label="breadcrumb" class="mb-4">
       <ol class="breadcrumb">
@@ -582,28 +587,34 @@
           <h1 class="product-title">{{ $product->name }}</h1>
 
           <div class="rating-wrapper">
-            @if($ratingAvg)
-              <div class="text-warning">
-                @for($i = 1; $i <= 5; $i++)
-                  <i class="fas fa-star{{ $i <= round($ratingAvg) ? '' : '-half-alt' }} {{ $i > ceil($ratingAvg) ? 'text-muted' : '' }}"></i>
-                @endfor
-              </div>
-              <span class="text-muted fw-medium">{{ $ratingAvg }} ({{ $ratingCount }} Reviews)</span>
-            @else
-              <span class="text-muted"><i class="far fa-star me-1"></i> No reviews yet</span>
+            @if(is_feature_enabled('ProductReviews'))
+                @if($ratingAvg)
+                  <div class="text-warning">
+                    @for($i = 1; $i <= 5; $i++)
+                      <i class="fas fa-star{{ $i <= round($ratingAvg) ? '' : '-half-alt' }} {{ $i > ceil($ratingAvg) ? 'text-muted' : '' }}"></i>
+                    @endfor
+                  </div>
+                  <span class="text-muted fw-medium">{{ $ratingAvg }} ({{ $ratingCount }} Reviews)</span>
+                @else
+                  <span class="text-muted"><i class="far fa-star me-1"></i> No reviews yet</span>
+                @endif
             @endif
             <span class="text-muted border-start ps-2 ms-2">SKU: {{ $sku ?: 'N/A' }}</span>
             <div class="ms-auto">
-                <button class="btn btn-link p-0 text-muted me-3" onclick="addToWishlist({{ $product->id }}, this)">
-                    <i class="bi bi-heart me-1"></i> Wishlist
-                </button>
-                <button class="btn btn-link p-0 text-muted" onclick="addToCompare({{ $product->id }})">
-                     <i class="bi bi-arrow-left-right me-1"></i> Compare
-                </button>
+                @if(is_feature_enabled('WishlistSystem'))
+                    <button class="btn btn-link p-0 text-muted me-3" onclick="addToWishlist({{ $product->id }}, this)">
+                        <i class="bi bi-heart me-1"></i> Wishlist
+                    </button>
+                @endif
+                @if(is_feature_enabled('ProductCompare'))
+                    <button class="btn btn-link p-0 text-muted" onclick="addToCompare({{ $product->id }})">
+                         <i class="bi bi-arrow-left-right me-1"></i> Compare
+                    </button>
+                @endif
             </div>
           </div>
 
-          <div class="product-price-box d-none">
+          <div class="product-price-box">
              <span class="current-price">
                 @if($product->book_pricing && count($product->book_pricing) > 0)
                    {{ $currentCurrency ?? '$' }}{{ number_format($product->book_pricing[0]['price'], 2) }}
@@ -795,15 +806,13 @@
                          title="{{ $v->name }}"
                          onclick="selectVariant(this, '{{ $v->id }}', '{{ number_format($v->final_price, 2) }}', '{{ $v->sku ?: $sku }}', '{{ $v->image }}')">
                          
-                      @if($v->color)
+                      @if($v->color && $v->color !== '#000000' && $v->color !== '#ffffff')
                         <div class="swatch-color" style="background-color: {{ $v->color }}"></div>
                       @elseif($v->image)
                          @php $vImg = (strpos($v->image, 'http') === 0) ? $v->image : asset('uploads/' . $v->image); @endphp
                          <img src="{{ $vImg }}" style="width: 30px; height: 30px; object-fit: cover; border-radius: 4px;">
-                      @elseif(!empty($v->attributes))
-                         <span style="font-size: 0.8rem;">{{ implode('/', array_values($v->attributes)) }}</span>
                       @else
-                        {{ $v->size ?: $v->name }}
+                        {{ $v->name }}
                       @endif
                     </div>
                   @endforeach
@@ -819,6 +828,7 @@
                     </a>
                 </div>
             @else
+                @if(is_feature_enabled('EcommerceCore', true))
                 <div class="action-group">
                    <div class="d-flex align-items-center">
                      <button class="btn btn-light border px-2" onclick="if(this.nextElementSibling.value > 1) this.nextElementSibling.value--">-</button>
@@ -834,11 +844,17 @@
                      Buy Now
                    </button>
                 </div>
+                @else
+                <div class="p-3 bg-light rounded-3 border">
+                    <span class="badge bg-secondary-subtle text-secondary mb-1"><i class="fas fa-eye me-1"></i> Catalog Showcase Mode</span>
+                    <p class="small text-muted mb-0">Direct online checkout is currently disabled. Please contact store support for inquiries or quotation.</p>
+                </div>
+                @endif
             @endif
           </div>
 
           <!-- Chat Button -->
-          @if($product->seller_id)
+          @if($product->seller_id && \Nwidart\Modules\Facades\Module::has('LiveChat') && \Nwidart\Modules\Facades\Module::isEnabled('LiveChat'))
             <button class="btn btn-chat" data-bs-toggle="modal"
                     data-bs-target="{{ Auth::check() ? '#chatModal' : '#loginModal' }}">
                <i class="bi bi-chat-dots-fill me-2"></i> Chat with Seller about this Product
@@ -884,9 +900,11 @@
             <li class="nav-item" role="presentation">
               <button class="nav-link" id="spec-tab" data-bs-toggle="tab" data-bs-target="#spec" type="button">Specifications</button>
             </li>
+            @if(is_feature_enabled('ProductReviews'))
             <li class="nav-item" role="presentation">
               <button class="nav-link" id="review-tab" data-bs-toggle="tab" data-bs-target="#review" type="button">Reviews ({{ $ratingCount }})</button>
             </li>
+            @endif
           </ul>
           <div class="tab-content pt-4" id="myTabContent">
             <!-- Description -->
@@ -930,6 +948,7 @@
                @endif
             </div>
             
+            @if(is_feature_enabled('ProductReviews'))
             <!-- Reviews -->
             <div class="tab-pane fade" id="review" role="tabpanel">
                <div class="row">
@@ -1036,6 +1055,7 @@
                   </div>
                </div>
             </div>
+            @endif
           </div>
         </div>
       </div>
@@ -1071,7 +1091,7 @@
 
   </div>
 
-  @if(Auth::check() && $product->seller_id)
+  @if(Auth::check() && $product->seller_id && \Nwidart\Modules\Facades\Module::has('LiveChat') && \Nwidart\Modules\Facades\Module::isEnabled('LiveChat'))
     <!-- Chat Modal -->
     <div class="modal fade" id="chatModal" tabindex="-1" aria-labelledby="chatModalLabel" aria-hidden="true">
       <div class="modal-dialog modal-dialog-centered">
