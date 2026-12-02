@@ -1,0 +1,199 @@
+name: Deploy Rshop to Hostinger
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-rshop-production
+  cancel-in-progress: false
+
+env:
+  DEPLOY_PATH: /home/u817346316/domains/itbdweb.com/public_html/rshop
+
+jobs:
+  deploy:
+    name: Build & Sync to Hostinger
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup PHP 8.3
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: mbstring, xml, ctype, iconv, intl, pdo_sqlite, pdo_mysql, zip, gd, bcmath
+          tools: composer:v2
+
+      - name: Get Composer cache directory
+        id: composer-cache
+        run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
+
+      - name: Cache Composer packages
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.composer-cache.outputs.dir }}
+          key: ${{ runner.os }}-composer-${{ hashFiles('**/composer.lock') }}
+          restore-keys: |
+            ${{ runner.os }}-composer-
+
+      - name: Install Composer dependencies
+        run: |
+          if [ ! -f .env ] && [ -f .env.example ]; then
+            cp .env.example .env
+          fi
+          mkdir -p bootstrap/cache storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs
+          composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction
+          rm -f .env
+
+      - name: Configure SSH access
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_PORT: ${{ secrets.SSH_PORT }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
+        run: |
+          if [ -z "$SSH_HOST" ] || [ -z "$SSH_USER" ]; then
+            echo "::error::Missing SSH_HOST or SSH_USER in GitHub Repository Secrets."
+            exit 1
+          fi
+
+          PORT="${SSH_PORT:-65002}"
+          echo "SSH_PORT_RESOLVED=$PORT" >> "$GITHUB_ENV"
+
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+
+          if [ -n "$SSH_PRIVATE_KEY" ]; then
+            printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/deploy_key
+            chmod 600 ~/.ssh/deploy_key
+            ssh-keyscan -p "$PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null || true
+            echo "SSH_AUTH_MODE=key" >> "$GITHUB_ENV"
+          elif [ -n "$SSH_PASSWORD" ]; then
+            sudo apt-get update -qq && sudo apt-get install -y -qq sshpass
+            echo "SSH_AUTH_MODE=password" >> "$GITHUB_ENV"
+          else
+            echo "::error::Provide either SSH_PRIVATE_KEY or SSH_PASSWORD in GitHub Repository Secrets."
+            exit 1
+          fi
+
+      - name: Sync files to Hostinger via rsync
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSHPASS: ${{ secrets.SSH_PASSWORD }}
+        run: |
+          PORT="$SSH_PORT_RESOLVED"
+          if [ "$SSH_AUTH_MODE" = "key" ]; then
+            RSH="ssh -i ~/.ssh/deploy_key -p $PORT -o StrictHostKeyChecking=accept-new"
+            RSYNC_CMD=(rsync)
+          else
+            RSH="ssh -p $PORT -o StrictHostKeyChecking=accept-new"
+            RSYNC_CMD=(sshpass -e rsync)
+          fi
+
+          # Ensure target directories exist on the server
+          if [ "$SSH_AUTH_MODE" = "key" ]; then
+            ssh -i ~/.ssh/deploy_key -p "$PORT" -o StrictHostKeyChecking=accept-new "$SSH_USER@$SSH_HOST" \
+              "mkdir -p '$DEPLOY_PATH' '$DEPLOY_PATH/database/migrations' '$DEPLOY_PATH/database/seeders'"
+          else
+            sshpass -e ssh -p "$PORT" -o StrictHostKeyChecking=accept-new "$SSH_USER@$SSH_HOST" \
+              "mkdir -p '$DEPLOY_PATH' '$DEPLOY_PATH/database/migrations' '$DEPLOY_PATH/database/seeders'"
+          fi
+
+          # 1. Sync pure code directories with --delete so removed/renamed files are cleaned up
+          for dir in app config Modules resources routes stubs vendor database/migrations database/seeders; do
+            if [ -d "$dir" ]; then
+              "${RSYNC_CMD[@]}" -az --delete \
+                -e "$RSH" \
+                "$dir/" "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/$dir/"
+            fi
+          done
+
+          # 2. Sync public/, bootstrap/, and root files WITHOUT --delete so live .env,
+          #    database.sqlite, storage/, public/uploads/, and server backups stay intact
+          "${RSYNC_CMD[@]}" -az \
+            -e "$RSH" \
+            --exclude='/.git/' \
+            --exclude='/.github/' \
+            --exclude='/.vscode/' \
+            --exclude='/.agent/' \
+            --exclude='/.idea/' \
+            --exclude='/.env' \
+            --exclude='/.env.backup' \
+            --exclude='/.env.production' \
+            --exclude='/app/' \
+            --exclude='/config/' \
+            --exclude='/Modules/' \
+            --exclude='/resources/' \
+            --exclude='/routes/' \
+            --exclude='/stubs/' \
+            --exclude='/vendor/' \
+            --exclude='/database/' \
+            --exclude='/storage/' \
+            --exclude='/public/storage' \
+            --exclude='/bootstrap/cache/packages.php' \
+            --exclude='/bootstrap/cache/services.php' \
+            --exclude='/bootstrap/cache/config.php' \
+            --exclude='/bootstrap/cache/routes-*.php' \
+            --exclude='/scratch/' \
+            --exclude='*.sqlite' \
+            --exclude='*.sqlite3' \
+            --exclude='*.db' \
+            --exclude='*.sql' \
+            --exclude='*.zip' \
+            --exclude='*.docx' \
+            --exclude='*.DS_Store' \
+            --exclude='/test*.php' \
+            --exclude='/check_*.php' \
+            --exclude='/dump_schema.php' \
+            --exclude='/fix_db.php' \
+            --exclude='/scratch_db_dump.php' \
+            --exclude='/cookies.txt' \
+            --exclude='/products.csv' \
+            --exclude='/update_files.txt' \
+            ./ "$SSH_USER@$SSH_HOST:$DEPLOY_PATH/"
+
+      - name: Run remote Laravel post-deploy tasks
+        env:
+          SSH_HOST: ${{ secrets.SSH_HOST }}
+          SSH_USER: ${{ secrets.SSH_USER }}
+          SSHPASS: ${{ secrets.SSH_PASSWORD }}
+        run: |
+          PORT="$SSH_PORT_RESOLVED"
+          REMOTE_SCRIPT=$(cat <<'EOF'
+          set -e
+          cd "__DEPLOY_PATH__"
+
+          if [ -x /opt/alt/php83/usr/bin/php ]; then
+            PHP_BIN="/opt/alt/php83/usr/bin/php"
+          elif command -v php83 >/dev/null 2>&1; then
+            PHP_BIN="$(command -v php83)"
+          else
+            PHP_BIN="$(command -v php)"
+          fi
+
+          mkdir -p storage/app/public storage/framework/cache/data storage/framework/sessions storage/framework/views storage/logs bootstrap/cache
+          chmod -R u+rwX,go+rX storage bootstrap/cache || true
+
+          if [ ! -e public/storage ]; then
+            "$PHP_BIN" artisan storage:link || true
+          fi
+
+          "$PHP_BIN" artisan package:discover --ansi
+          "$PHP_BIN" artisan migrate --force
+          "$PHP_BIN" artisan optimize:clear
+          EOF
+          )
+          REMOTE_SCRIPT="${REMOTE_SCRIPT//__DEPLOY_PATH__/$DEPLOY_PATH}"
+
+          if [ "$SSH_AUTH_MODE" = "key" ]; then
+            ssh -i ~/.ssh/deploy_key -p "$PORT" -o StrictHostKeyChecking=accept-new "$SSH_USER@$SSH_HOST" "$REMOTE_SCRIPT"
+          else
+            sshpass -e ssh -p "$PORT" -o StrictHostKeyChecking=accept-new "$SSH_USER@$SSH_HOST" "$REMOTE_SCRIPT"
+          fi
