@@ -1,0 +1,2 @@
+resources/views/admin/home-page/index.blade.php
+resources/views/partials/widgets/flash-deals.blade.php
