@@ -148,16 +148,18 @@ class ProductController extends Controller
         }
 
         // Force a fresh DB connection after long uploads to prevent 'MySQL server has gone away'
-        DB::purge('mysql');
-        DB::reconnect('mysql');
-        
-        // Increase timeouts for this session to handle long-running operations
-        try {
-            DB::statement('SET SESSION wait_timeout = 3600');
-            DB::statement('SET SESSION net_read_timeout = 3600');
-            DB::statement('SET SESSION net_write_timeout = 3600');
-        } catch (\Exception $e) {
-            // Ignore if session set fails
+        if (DB::getDriverName() === 'mysql') {
+            DB::purge('mysql');
+            DB::reconnect('mysql');
+
+            // Increase timeouts for this session to handle long-running operations
+            try {
+                DB::statement('SET SESSION wait_timeout = 3600');
+                DB::statement('SET SESSION net_read_timeout = 3600');
+                DB::statement('SET SESSION net_write_timeout = 3600');
+            } catch (\Exception $e) {
+                // Ignore if session set fails
+            }
         }
 
         DB::beginTransaction();

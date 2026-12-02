@@ -6,7 +6,7 @@ return [
     | Default Database Connection Name
     |--------------------------------------------------------------------------
     */
-    'default' => env('DB_CONNECTION', 'mysql'),
+    'default' => env('DB_CONNECTION', 'sqlite'),
 
     /*
     |--------------------------------------------------------------------------
@@ -36,7 +36,9 @@ return [
         'sqlite' => [
             'driver' => 'sqlite',
             'url' => env('DB_URL'),
-            'database' => env('DB_DATABASE', database_path('database.sqlite')),
+            'database' => ($db = env('DB_DATABASE'))
+                ? ((str_starts_with($db, '/') || $db === ':memory:') ? $db : base_path($db))
+                : database_path('database.sqlite'),
             'prefix' => '',
             'foreign_key_constraints' => env('DB_FOREIGN_KEYS', true),
         ],

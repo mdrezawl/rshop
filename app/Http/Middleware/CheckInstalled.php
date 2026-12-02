@@ -44,6 +44,11 @@ class CheckInstalled
                 return $next($request);
             }
 
+            // If pre-seeded SQLite database is present, jump directly to 1-step Admin Email/Password setup
+            if (file_exists(database_path('database.sqlite')) && env('DB_CONNECTION', 'sqlite') === 'sqlite') {
+                return redirect()->route('installer.admin');
+            }
+
             // ...otherwise, redirect to installer
             return redirect()->route('installer.requirements');
         }

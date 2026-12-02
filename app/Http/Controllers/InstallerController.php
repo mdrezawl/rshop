@@ -61,29 +61,46 @@ class InstallerController extends Controller
 
     public function saveEnvironment(Request $request)
     {
-        $request->validate([
+        $driver = $request->input('db_connection', 'mysql');
+
+        $rules = [
             'app_name' => 'required|string|max:50',
             'app_url' => 'required|url',
-            'db_host' => 'required|string',
-            'db_port' => 'required|string',
-            'db_database' => 'required|string',
-            'db_username' => 'required|string',
-            // 'db_password' => 'nullable|string', // Password can be null and empty
-        ]);
+            'db_connection' => 'nullable|in:sqlite,mysql',
+        ];
+        if ($driver !== 'sqlite') {
+            $rules['db_host'] = 'required|string';
+            $rules['db_port'] = 'required|string';
+            $rules['db_database'] = 'required|string';
+            $rules['db_username'] = 'required|string';
+        }
+        $request->validate($rules);
+
+        $sqlitePreseeded = false;
 
         // Test Connection
         try {
-            // Check if password provided
-            $password = $request->db_password ?? '';
-
-            $connection = new \PDO(
-                "mysql:host={$request->db_host};port={$request->db_port};dbname={$request->db_database}",
-                $request->db_username,
-                $password
-            );
-            $connection->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);
+            if ($driver === 'sqlite') {
+                $sqliteFile = database_path('database.sqlite');
+                if (!File::exists($sqliteFile)) {
+                    File::ensureDirectoryExists(database_path());
+                    touch($sqliteFile);
+                }
+                $connection = new \PDO('sqlite:' . $sqliteFile);
+                $connection->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);
+                $hasProducts = (bool) $connection->query("SELECT name FROM sqlite_master WHERE type='table' AND name='products'")->fetchColumn();
+                $hasAdmins = (bool) $connection->query("SELECT name FROM sqlite_master WHERE type='table' AND name='admins'")->fetchColumn();
+                $sqlitePreseeded = $hasProducts && $hasAdmins;
+            } else {
+                $password = $request->db_password ?? '';
+                $connection = new \PDO(
+                    "mysql:host={$request->db_host};port={$request->db_port};dbname={$request->db_database}",
+                    $request->db_username,
+                    $password
+                );
+                $connection->setAttribute(\PDO::ATTR_ERRMODE, \PDO::ERRMODE_EXCEPTION);
+            }
         } catch (\Exception $e) {
-            // If connection fails, redirect back with error
             return back()->with('error', 'Database connection failed: ' . $e->getMessage())->withInput();
         }
 
@@ -105,14 +122,17 @@ class InstallerController extends Controller
         $replacements = [
             'APP_NAME' => '"' . $request->app_name . '"',
             'APP_URL' => $request->app_url,
-            'DB_HOST' => $request->db_host,
-            'DB_PORT' => $request->db_port,
-            'DB_DATABASE' => $request->db_database,
-            'DB_USERNAME' => $request->db_username,
-            'DB_PASSWORD' => '"' . ($request->db_password ?? '') . '"',
+            'DB_CONNECTION' => $driver === 'sqlite' ? 'sqlite' : 'mysql',
+            'DB_DATABASE' => $driver === 'sqlite' ? 'database/database.sqlite' : $request->db_database,
             'APP_DEBUG' => 'false',
             'APP_ENV' => 'production',
         ];
+        if ($driver !== 'sqlite') {
+            $replacements['DB_HOST'] = $request->db_host;
+            $replacements['DB_PORT'] = $request->db_port;
+            $replacements['DB_USERNAME'] = $request->db_username;
+            $replacements['DB_PASSWORD'] = '"' . ($request->db_password ?? '') . '"';
+        }
 
         foreach ($replacements as $key => $value) {
             if ($value === null)
@@ -142,6 +162,11 @@ class InstallerController extends Controller
         // Clear config cache to ensure new env vars are picked up by the framework
         Artisan::call('config:clear');
 
+        if ($sqlitePreseeded) {
+            $this->ensurePublicStorageReady();
+            return $this->finish();
+        }
+
         return redirect()->route('installer.database');
     }
 
@@ -156,13 +181,8 @@ class InstallerController extends Controller
             Artisan::call('migrate:fresh', ['--force' => true]);
             Artisan::call('db:seed', ['--force' => true]);
             
-            // On cPanel/Shared hosting, symlink might be disabled
-            try {
-                Artisan::call('storage:link');
-            } catch (\Exception $e) {
-                // Silently fail, we have a manual fix route /fix-storage if needed
-            }
-        } catch (\Exception $e) {
+            $this->ensurePublicStorageReady();
+        } catch (\Throwable $e) {
             return back()->with('error', 'Migration failed: ' . $e->getMessage());
         }
 
@@ -178,25 +198,127 @@ class InstallerController extends Controller
     public function saveAdmin(Request $request)
     {
         $request->validate([
-            'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:admins,email',
-            'password' => 'required|string|min:8|confirmed',
+            'first_name' => 'nullable|string|max:120',
+            'last_name' => 'nullable|string|max:120',
+            'name' => 'nullable|string|max:255',
+            'email' => 'required|email|max:255',
+            'language' => 'nullable|string|max:10',
+            'country' => 'nullable|string|max:100',
+            'password' => 'required|string|min:6|confirmed',
         ]);
 
         try {
-            \App\Models\Admin::create([
-                'name' => $request->name,
-                'email' => $request->email,
-                'password' => Hash::make($request->password),
-                'is_super_admin' => true,
-                'role' => 'super_admin',
-                'permissions' => [],
-            ]);
+            $first = trim((string) $request->input('first_name', ''));
+            $last = trim((string) $request->input('last_name', ''));
+            $adminName = trim($first . ' ' . $last);
+            if ($adminName === '') {
+                $adminName = trim((string) $request->input('name', '')) ?: 'Super Admin';
+            }
+
+            $admin = \App\Models\Admin::updateOrCreate(
+                ['email' => $request->email],
+                [
+                    'name' => $adminName,
+                    'password' => Hash::make($request->password),
+                    'is_super_admin' => true,
+                    'role' => 'super_admin',
+                    'permissions' => [],
+                ]
+            );
+
+            auth('admin')->login($admin);
+
+            $country = trim((string) $request->input('country', 'Bangladesh')) ?: 'Bangladesh';
+            $language = trim((string) $request->input('language', 'en')) ?: 'en';
+
+            // Update store settings email/country cleanly if settings table exists
+            try {
+                $settings = \App\Models\Setting::getInstance();
+                if ($settings) {
+                    $settings->email = $request->email;
+                    if (empty($settings->address)) {
+                        $settings->address = $country;
+                    }
+                    $settings->save();
+                }
+            } catch (\Throwable $se) {
+                // ignore if settings table schema differs
+            }
         } catch (\Exception $e) {
-            return back()->with('error', 'Failed to create admin: ' . $e->getMessage());
+            return back()->with('error', 'Failed to create admin: ' . $e->getMessage())->withInput();
         }
 
+        $countryTimezones = [
+            'Bangladesh' => 'Asia/Dhaka',
+            'United States' => 'America/New_York',
+            'United Kingdom' => 'Europe/London',
+            'Canada' => 'America/Toronto',
+            'India' => 'Asia/Kolkata',
+            'United Arab Emirates' => 'Asia/Dubai',
+            'Saudi Arabia' => 'Asia/Riyadh',
+            'Malaysia' => 'Asia/Kuala_Lumpur',
+            'Singapore' => 'Asia/Singapore',
+            'Australia' => 'Australia/Sydney',
+            'Germany' => 'Europe/Berlin',
+        ];
+        $timezone = $countryTimezones[$country ?? 'Bangladesh'] ?? 'Asia/Dhaka';
+
+        // Sync .env APP_URL, Locale, Country, Timezone & SQLite settings before marking installation complete
+        $envPath = base_path('.env');
+        if (!File::exists($envPath) && File::exists(base_path('.env.example'))) {
+            File::copy(base_path('.env.example'), $envPath);
+        }
+        if (File::exists($envPath)) {
+            $envContent = File::get($envPath);
+            $envUpdates = [
+                'APP_URL' => $request->getSchemeAndHttpHost(),
+                'APP_LOCALE' => $language ?? 'en',
+                'APP_COUNTRY' => '"' . ($country ?? 'Bangladesh') . '"',
+                'APP_TIMEZONE' => $timezone,
+                'DB_CONNECTION' => env('DB_CONNECTION', 'sqlite'),
+                'DB_DATABASE' => env('DB_CONNECTION', 'sqlite') === 'sqlite' ? 'database/database.sqlite' : env('DB_DATABASE', 'rshop_db'),
+            ];
+            foreach ($envUpdates as $key => $val) {
+                if (preg_match("/^{$key}=/m", $envContent)) {
+                    $envContent = preg_replace("/^{$key}=(.*)$/m", "{$key}={$val}", $envContent);
+                } else {
+                    $envContent .= "\n{$key}={$val}";
+                }
+            }
+            File::put($envPath, $envContent);
+        }
+
+        $this->ensurePublicStorageReady();
+
         return $this->finish();
+    }
+
+    /**
+     * Safely link or mirror storage/app/public into public/storage (handles hosts with symlink() disabled).
+     */
+    protected function ensurePublicStorageReady(): void
+    {
+        $publicStorage = public_path('storage');
+        $targetStorage = storage_path('app/public');
+
+        if (function_exists('symlink')) {
+            try {
+                if (!file_exists($publicStorage)) {
+                    Artisan::call('storage:link');
+                }
+                return;
+            } catch (\Throwable $e) {
+                // Fall back to directory copy below
+            }
+        }
+
+        try {
+            if (File::isDirectory($targetStorage) && !file_exists($publicStorage)) {
+                File::copyDirectory($targetStorage, $publicStorage);
+            }
+        } catch (\Throwable $e) {
+            // Ignore non-fatal storage mirror errors
+        }
     }
 
     public function finish()
@@ -207,7 +329,9 @@ class InstallerController extends Controller
             $envContent = File::get($envPath);
 
             // Set APP_INSTALLED=true
-            if (!str_contains($envContent, 'APP_INSTALLED=true')) {
+            if (preg_match('/^APP_INSTALLED=(.*)$/m', $envContent)) {
+                $envContent = preg_replace('/^APP_INSTALLED=(.*)$/m', 'APP_INSTALLED=true', $envContent);
+            } else {
                 $envContent .= "\nAPP_INSTALLED=true";
             }
 

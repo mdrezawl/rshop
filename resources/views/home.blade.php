@@ -118,21 +118,29 @@
 
                   <!-- Right Product Showcase -->
                   <div class="hero-product-side">
+                    @php
+                      $resolveHeroImg = function ($val) {
+                          if (empty($val)) return '';
+                          if (strpos($val, 'http') === 0) return $val;
+                          $clean = ltrim($val, '/');
+                          return str_starts_with($clean, 'uploads/') ? asset($clean) : asset('uploads/hero/' . $clean);
+                      };
+                    @endphp
                     @if($slide->image)
                       <div class="hero-product-float hero-product-1">
-                        <img src="{{ (strpos($slide->image, 'http') === 0) ? $slide->image : asset('uploads/hero/' . $slide->image) }}"
+                        <img src="{{ $resolveHeroImg($slide->image) }}"
                           alt="{{ $slide->title }}" onerror="this.onerror=null;this.src='{{ $fallbackSvg }}';" />
                       </div>
                     @endif
                     @if($slide->image_2)
                       <div class="hero-product-float hero-product-2">
-                        <img src="{{ (strpos($slide->image_2, 'http') === 0) ? $slide->image_2 : asset('uploads/hero/' . $slide->image_2) }}"
+                        <img src="{{ $resolveHeroImg($slide->image_2) }}"
                           alt="Product 2" onerror="this.onerror=null;this.src='{{ $fallbackSvg }}';" />
                       </div>
                     @endif
                     @if($slide->image_3)
                       <div class="hero-product-float hero-product-3">
-                        <img src="{{ (strpos($slide->image_3, 'http') === 0) ? $slide->image_3 : asset('uploads/hero/' . $slide->image_3) }}"
+                        <img src="{{ $resolveHeroImg($slide->image_3) }}"
                           alt="Product 3" onerror="this.onerror=null;this.src='{{ $fallbackSvg }}';" />
                       </div>
                     @endif

@@ -30,14 +30,25 @@ Route::get('/fix-storage', function () {
     }
 
     try {
+        if (!function_exists('symlink')) {
+            throw new \RuntimeException('symlink() is disabled on this server.');
+        }
         symlink($targetStorage, $publicStorage);
         $output .= "1. Storage Link created successfully (Relative).<br>";
-    } catch (\Exception $e) {
+    } catch (\Throwable $e) {
         try {
+            if (!function_exists('symlink')) {
+                throw new \RuntimeException('symlink() disabled');
+            }
             \Illuminate\Support\Facades\Artisan::call('storage:link');
             $output .= "1. Storage Link created via Artisan.<br>";
-        } catch (\Exception $e2) {
-            $output .= "1. Storage Link FAILED: " . $e2->getMessage() . "<br>";
+        } catch (\Throwable $e2) {
+            try {
+                \Illuminate\Support\Facades\File::copyDirectory($targetStorage, $publicStorage);
+                $output .= "1. Copied storage/app/public into public/storage cleanly (symlink disabled on shared host).<br>";
+            } catch (\Throwable $e3) {
+                $output .= "1. Storage Link FAILED: " . $e3->getMessage() . "<br>";
+            }
         }
     }
 
@@ -130,6 +141,13 @@ Route::get('/orders', [App\Http\Controllers\OrderController::class, 'index'])->n
 Route::get('/orders/history/download', [App\Http\Controllers\OrderController::class, 'downloadHistory'])->name('orders.history.pdf');
 
 // Authentication Routes
+
+// Redirect bare /admin to admin dashboard or login instead of 404
+Route::get('/admin', function () {
+    return auth('admin')->check()
+        ? redirect()->route('admin.dashboard')
+        : redirect()->route('admin.login');
+});
 
 Route::middleware(['auth:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/dashboard', [App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('dashboard');

@@ -24,3 +24,10 @@ Thumbs.db
 !/storage/framework/sessions/.gitignore
 !/storage/framework/views/.gitignore
 !/storage/logs/.gitignore
+/storage/installed
+/storage/app/installed
+*.sqlite
+*.sqlite3
+*.db
+*.sql
+*.zip

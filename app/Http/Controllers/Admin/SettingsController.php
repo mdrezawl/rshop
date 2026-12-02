@@ -280,13 +280,22 @@ class SettingsController extends Controller
             \Illuminate\Support\Facades\Artisan::call('view:clear');
             \Illuminate\Support\Facades\Artisan::call('optimize:clear');
             
-            // Try to fix storage link if it doesn't exist
+            // Try to fix storage link if it doesn't exist (safe when symlink() is disabled on shared hosting)
             if (!file_exists(public_path('storage'))) {
-                \Illuminate\Support\Facades\Artisan::call('storage:link');
+                if (function_exists('symlink')) {
+                    try {
+                        \Illuminate\Support\Facades\Artisan::call('storage:link');
+                    } catch (\Throwable $e) {
+                        // fallback below
+                    }
+                }
+                if (!file_exists(public_path('storage')) && \Illuminate\Support\Facades\File::isDirectory(storage_path('app/public'))) {
+                    \Illuminate\Support\Facades\File::copyDirectory(storage_path('app/public'), public_path('storage'));
+                }
             }
             
-            return back()->with('success', 'System cache cleared and storage link checked!');
-        } catch (\Exception $e) {
+            return back()->with('success', 'System cache cleared and storage checked!');
+        } catch (\Throwable $e) {
             \Log::error('Clear Cache Error: ' . $e->getMessage());
             return back()->with('error', 'Error clearing cache: ' . $e->getMessage());
         }

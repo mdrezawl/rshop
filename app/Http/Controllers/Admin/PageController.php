@@ -12,7 +12,7 @@ class PageController extends Controller
     public function index()
     {
         $this->ensureCorePagesExist();
-        $pages = Page::orderBy(\DB::raw("FIELD(type, 'core', 'cms')"))->latest()->get();
+        $pages = Page::orderByRaw("CASE WHEN type = 'core' THEN 0 WHEN type = 'cms' THEN 1 ELSE 2 END")->latest()->get();
         return view('admin.pages.index', compact('pages'));
     }
 

@@ -99,7 +99,7 @@ pre {
 - **Degree:** Bachelor of Science in Computer Science and Engineering
 - **Supervisor:** Mr. Md. Sazzadur Ahamed, Assistant Professor, Department of CSE, Daffodil International University
 - **Co-Supervisor:** Mr. Md. Firoz Hasan, Lecturer (Senior Scale), Department of CSE, Daffodil International University
-- **Core Technology Stack:** PHP 8.2 (Laravel 10.x MVC), MySQL 8.0 (68 Relational Tables), Vanilla CSS & Blade, JavaScript (ES6+ / AJAX / Chart.js), 19 Nwidart Modular Plugins, Universal Multi-Archetype CMS Engine (E-Commerce, Corporate/Business, Editorial/Blog, Portals/Real Estate), Claude AI Model Context Protocol (MCP) Live Theme Generation (`/api/mcp`), Master Cascade Dependency Engine with 1-Click Product CSV Backup, Decoupled Customer Authentication (`UserAuth`), Theme Preview Isolation (`?theme_preview=<id>`), Multi-Courier REST APIs & Webhooks
+- **Core Technology Stack:** PHP 8.2/8.3 (Laravel 10.x MVC), Dual-Database Engine: MySQL 8.0 & Zero-Config SQLite 3 (74 Relational Tables), Blade + Bootstrap 5.3.3 & Scoped Tailwind (preflight disabled), JavaScript (ES6+ / AJAX / Chart.js), 20 Nwidart Modular Plugins with WordPress-Style Add Plugin Repository (`/admin/plugins/add`), Universal Multi-Archetype CMS Engine (E-Commerce, Corporate/Business, Editorial/Blog, Portals/Real Estate) with Strict Archetype Chrome Isolation, Claude AI Model Context Protocol (MCP) Live Theme Generation (`/api/mcp`), Master Cascade Dependency Engine with 1-Click Product CSV Backup, Decoupled Customer Authentication (`UserAuth`), 1-Step Zero-Config Web Installer, and Multi-Courier REST APIs & Webhooks
 
 ---
 
@@ -150,16 +150,16 @@ Finally, I acknowledge with eternal love and respect the enduring sacrifices, pa
 
 The exponential growth of digital trade and enterprise content management demands modern web architectures to provide high extensibility, vendor autonomy, intelligent personalization, and dynamic multi-archetype flexibility. However, existing commercial and open-source platforms present acute architectural constraints: rigid and homogeneous storefront templates that suppress brand identity, high third-party SaaS subscription fees that diminish vendor profit margins, opaque delivery tracking that burdens customer service, and monolithic codebases that resist runtime reconfiguration. Crucially, conventional platforms force enterprises into separate, siloed software systems when transitioning between an e-commerce store, a corporate business portal, an editorial publication, or a specialized directory.
 
-To overcome these structural limitations, this project presents **Rshop**, an enterprise-grade, **AI-Powered Universal Multi-Archetype CMS and Modular E-Commerce Platform** engineered using **PHP 8.2 (Laravel 10.x MVC)**, **MySQL 8.0 (68 Normalized Relational Tables)**, **JavaScript (ES6+ / AJAX / Chart.js)**, **HTML5/Blade**, **Vanilla CSS**, and a **19-Module Dynamic Plugin Switchboard**. Rshop delivers autonomous operational management across six distinct actor roles: Super Administrator, Sub-Admin Staff, Independent Merchants (Sellers), Shoppers (Consumers), Affiliate Marketing Partners, and Drop-Shipping Resellers. 
+To overcome these structural limitations, this project presents **Rshop**, an enterprise-grade, **AI-Powered Universal Multi-Archetype CMS and Modular E-Commerce Platform** engineered using **PHP 8.2/8.3 (Laravel 10.x MVC)**, **Dual-Database Persistence (MySQL 8.0 & Zero-Config Portable SQLite 3 across 74 Normalized Relational Tables)**, **JavaScript (ES6+ / AJAX / Chart.js)**, **HTML5/Blade**, **Bootstrap 5.3.3 / Custom Token CSS**, and a **20-Module Dynamic Plugin Switchboard & WordPress-Style Add Plugin Repository**. Rshop delivers autonomous operational management across six distinct actor roles: Super Administrator, Sub-Admin Staff, Independent Merchants (Sellers), Shoppers (Consumers), Affiliate Marketing Partners, and Drop-Shipping Resellers. 
 
 Key technical and architectural innovations include:
-1. **Universal Multi-Archetype CMS Engine (Themes & AI Studio v2.4):** A unified platform supporting four distinct site archetypes—E-Commerce, Corporate/Business Showcase, Editorial/Blog, and Portals/Real Estate. The platform dynamically dispatches bespoke layouts and data bindings with zero code duplication, complete with non-destructive theme preview isolation (`?theme_preview=<id>`) and single-click chronological theme rollbacks (`Theme::rollback()`).
+1. **Universal Multi-Archetype CMS Engine (Themes & AI Studio v2.4) & Archetype Chrome Isolation:** A unified platform supporting four distinct site archetypes—E-Commerce, Corporate/Business Showcase, Editorial/Blog, and Portals/Real Estate—backed by six live relational CMS tables (`blog_posts`, `blog_comments`, `cms_services`, `cms_properties`, `cms_inquiries`, `newsletter_subscribers`). The dispatcher enforces strict storefront chrome isolation (`$isEcommerceArchetype`) so non-commerce themes conceal e-commerce UI widgets, complete with non-destructive theme preview isolation (`?theme_preview=<id>`) and single-click chronological theme rollbacks (`Theme::rollback()`).
 2. **Zero-ZIP Claude AI Model Context Protocol (MCP) Live Theme Synthesis:** An integrated MCP server (`/api/mcp`) exposing seven specialized JSON-RPC tools (`list_themes`, `create_theme`, `activate_theme`, `rollback_theme`, `list_features`, `toggle_feature`, `get_site_context`). This enables autonomous AI agents (such as Claude 3.5 Sonnet) to inspect site contexts, generate bespoke Blade layouts and CSS tokens, and activate production-ready themes live on the system without requiring manual ZIP downloads or uploads.
-3. **Modular Plugin Switchboard & Master Cascade Dependency Engine:** A 19-module runtime toggle system governed by `modules_statuses.json` and the `EnsureFeatureIsEnabled` middleware. The architecture establishes the `Ecommerce` plugin as the master orchestrator: deactivating `Ecommerce` automatically cascades across 14 store-dependent plugins (multi-vendor, coupons, order tracking, shipping matrix, customer wallets, reviews, flash sales), cleanly converting the system into a high-performance corporate/editorial CMS while triggering a proactive **1-Click Product CSV Backup & Export modal** (`route('admin.products.export')`) with complete 1-click import restoration.
+3. **20-Module Plugin Switchboard, WordPress-Style Add Plugin Directory & Master Cascade Dependency Engine:** A 20-module runtime toggle system governed by `modules_statuses.json`, `/admin/plugins/add` searchable plugin repository (`storage/app/plugin_repository/` archive persistence upon uninstall so removed modules stay re-installable), and the `EnsureFeatureIsEnabled` middleware. Deactivating the master `Ecommerce` plugin automatically cascades across 14 store-dependent plugins while triggering a proactive **1-Click Product CSV Backup & Export modal** (`route('admin.products.export')`) with complete 1-click import restoration.
 4. **Decoupled Customer Authentication (`UserAuth`):** A standalone authentication module that allows administrators to enable or disable public customer registration and login while preserving 100% operational integrity for administrative staff.
-5. **Interactive Admin Sidebar Segmented Mode & Theme Switcher:** An interactive UI featuring a segmented header toggle (`E-COMMERCE` vs `Themes`), dynamic menu pruning, and a floating quick-switch theme selector allowing instant site-wide aesthetic switching with smooth CSS transition physics.
-6. **Automated Courier Logistics & Webhook Hub:** Full bidirectional REST API connectivity for six major logistics networks (Steadfast, Pathao Courier API v2, RedX Logistics API, Paperfly, eCourier, and Custom REST Endpoints), complete with a live API connection tester, webhook simulation utility, and an inbound webhook endpoint (`/api/webhook/delivery/{provider}`) that synchronizes order states in real time.
-7. **Empirical Benchmarking & Security Hardening:** Rigorous empirical testing on production cloud hardware demonstrates an average dynamic page response latency of **310ms** (66.3% latency reduction via Eloquent eager loading), sub-125ms AJAX search speeds, and 100% compliance across all OWASP Top 10 security standards.
+5. **Interactive Admin Sidebar Segmented Mode & Theme Switcher:** An interactive UI featuring a segmented header toggle (`E-COMMERCE` vs `Themes`), dynamic menu pruning, and a floating quick-switch theme selector allowing instant site-wide aesthetic switching with Bootstrap 5.3-hardened studio controls.
+6. **Zero-Config SQLite Portability, 1-Step Web Installer & Shared-Hosting Optimization:** Automated schema-and-data conversion porting all 74 relational tables into `database/database.sqlite` (5.2 MB), cross-driver query abstraction, a 1-step Admin & Store Installer (`/install/admin` capturing First Name, Last Name, Email, Language, Country, Password/Confirm Password with visibility toggle), disabled-`symlink()` directory-mirroring fallback (`File::copyDirectory`), and Composer `--no-dev` pruning reducing deployable build size from 136 MB (46,103 files) to 70 MB (9,276 files), verified live on Hostinger shared hosting (`https://rshop.itbdweb.com`).
+7. **Automated Courier Logistics, Curated Storefront Grid & Security Hardening:** Bidirectional REST API connectivity for six logistics networks, responsive `.products-grid` + Tailwind Preflight isolation (`preflight: false`) + SVG fallback imagery (`Product::fallbackImageDataUri()`), average dynamic page response latency of **310ms** (66.3% latency reduction via Eloquent eager loading), sub-125ms AJAX search speeds, and 100% compliance across all OWASP Top 10 security standards.
 
 ---
 
@@ -184,7 +184,7 @@ Key technical and architectural innovations include:
   - [3.3 Functional and Non-Functional Requirements](#33-functional-and-non-functional-requirements)
   - [3.4 Data Flow Diagrams (DFD Level 0 & Level 1)](#34-data-flow-diagrams-dfd-level-0--level-1)
   - [3.5 User Interface (UI/UX) Design & Fluid Workspace](#35-user-interface-uiux-design--fluid-workspace)
-  - [3.6 Detailed Methodology & Database Entity Modeling (ERD & 68 Tables)](#36-detailed-methodology--database-entity-modeling-erd--68-tables)
+  - [3.6 Detailed Methodology & Database Entity Modeling (ERD & 74 Tables)](#36-detailed-methodology--database-entity-modeling-erd--74-tables)
   - [3.7 Project Plan & 20-Week Development Timeline](#37-project-plan--20-week-development-timeline)
   - [3.8 Task Allocation Matrix](#38-task-allocation-matrix)
   - [3.9 Summary](#39-summary)
@@ -197,10 +197,11 @@ Key technical and architectural innovations include:
     - [4.2.4 Affiliate Partner Referral Network](#424-affiliate-partner-referral-network)
     - [4.2.5 Reseller Drop-Shipping Operations](#425-reseller-drop-shipping-operations)
     - [4.2.6 Automated Courier Logistics & Webhook Hub](#426-automated-courier-logistics--webhook-hub)
-    - [4.2.7 Dynamic Modular Plugin Switchboard (19 Modules) & Master Cascade Dependency](#427-dynamic-modular-plugin-switchboard-19-modules--master-cascade-dependency)
-    - [4.2.8 Universal Multi-Archetype CMS & Themes & AI Studio v2.4](#428-universal-multi-archetype-cms--themes--ai-studio-v24)
+    - [4.2.7 Dynamic Modular Plugin Switchboard (20 Modules), Add Plugin Directory & Master Cascade](#427-dynamic-modular-plugin-switchboard-20-modules-add-plugin-directory--master-cascade)
+    - [4.2.8 Universal Multi-Archetype CMS, Live Database Tables & AI Studio v2.4](#428-universal-multi-archetype-cms-live-database-tables--ai-studio-v24)
     - [4.2.9 Claude AI Model Context Protocol (MCP) Live Theme Generation (`/api/mcp`)](#429-claude-ai-model-context-protocol-mcp-live-theme-generation-apimcp)
     - [4.2.10 Interactive Admin Sidebar Segmented Mode & Theme Switcher](#4210-interactive-admin-sidebar-segmented-mode--theme-switcher)
+    - [4.2.11 Dual-Database SQLite Portability, 1-Step Zero-Config Installer & Cloud Hardening](#4211-dual-database-sqlite-portability-1-step-zero-config-installer--cloud-hardening)
   - [4.3 Testing, Quality Assurance & Security Audits](#43-testing-quality-assurance--security-audits)
   - [4.4 Results, Benchmarks & Discussion](#44-results-benchmarks--discussion)
   - [4.5 Summary](#45-summary)
@@ -242,11 +243,11 @@ Key technical and architectural innovations include:
 - **Table 2.1:** Comprehensive Summary of Literature Reviewed (10 Academic Papers)
 - **Table 2.2:** Comparative Feature Matrix of Similar Applications vs. Rshop Proposed System (20 Features)
 - **Table 3.1:** Actor Roles & Permissions Matrix across System Tiers
-- **Table 3.2:** Complete Database Schema Data Dictionary by Domain (All 68 Normalized Tables)
+- **Table 3.2:** Complete Database Schema Data Dictionary by Domain (All 74 Normalized Tables)
 - **Table 3.3:** Project Plan & Gantt Timeline (20-Week Lifecycle)
 - **Table 3.4:** Academic Task Allocation & Responsibility Matrix
 - **Table 4.1:** Development & Execution Technology Stack Specifications
-- **Table 4.2:** Dynamic Modular Plugins & System Behavior Matrix (19 Modules)
+- **Table 4.2:** Dynamic Modular Plugins & System Behavior Matrix (20 Modules)
 - **Table 4.3:** Claude AI Model Context Protocol (MCP) Tool Specifications
 - **Table 4.4:** Courier Logistics Provider Specifications & Webhook Attributes
 - **Table 4.5:** Security Vulnerability Mitigation Checklist (OWASP Top 10)
@@ -275,7 +276,7 @@ The motivation of this research and engineering endeavor is to democratize digit
 The primary engineering and academic objectives of Rshop are:
 1. To design and implement a **Universal Multi-Archetype CMS Engine** supporting four runtime site archetypes (E-Commerce, Corporate/Business, Editorial/Blog, and Portals/Real Estate) with dynamic layout dispatching, theme preview isolation, and one-click rollback.
 2. To architect an integrated **Claude AI Model Context Protocol (MCP) Server (`/api/mcp`)** enabling autonomous AI agents to inspect system state and synthesize production-ready themes live on the system without ZIP files.
-3. To build a **19-Module Dynamic Plugin Switchboard** with a **Master Cascade Dependency Engine**, ensuring that deactivating the master `Ecommerce` plugin gracefully transitions the platform into a lean non-commerce CMS while safeguarding merchant assets via an automated **1-Click Product CSV Backup**.
+3. To build a **20-Module Dynamic Plugin Switchboard** paired with a **WordPress-Style Add Plugin Repository Directory** (`/admin/plugins/add`, preserving uninstalled modules in `storage/app/plugin_repository/`) and a **Master Cascade Dependency Engine**, ensuring that deactivating the master `Ecommerce` plugin gracefully transitions the platform into a lean non-commerce CMS while safeguarding merchant assets via an automated **1-Click Product CSV Backup**.
 4. To implement a **Decoupled Customer Authentication Module (`UserAuth`)** permitting public customer account toggling without disrupting administrative access.
 5. To engineer an **Interactive Admin Sidebar Segmented Mode & Theme Switcher** for instantaneous, visual platform reconfiguration.
 6. To integrate an **Automated Logistics Hub** supporting six major delivery APIs with real-time inbound webhook status synchronization.
@@ -288,7 +289,8 @@ This project adopts an **Iterative Agile Evolutionary Development Methodology**,
 - **Fully Functional Source Repository:** Modular Laravel 10.x backend, custom Blade templates, and Vanilla CSS UI.
 - **Universal Multi-Archetype CMS Engine:** 4 distinct archetypes with isolated theme preview (`?theme_preview=<id>`) and rollback (`Theme::rollback()`).
 - **Claude AI Model Context Protocol Server (`/api/mcp`):** 7 JSON-RPC tools for zero-ZIP live theme synthesis.
-- **19-Module Dynamic Switchboard:** Master Cascade Dependency and 1-Click Product CSV Backup/Restore.
+- **20-Module Dynamic Switchboard & Plugin Directory:** Master Cascade Dependency, Add Plugin directory (`/admin/plugins/add`), and 1-Click Product CSV Backup/Restore.
+- **Zero-Config SQLite & 1-Step Web Installer:** Automated 74-table MySQL-to-SQLite portability (`database/database.sqlite`), 1-step Admin/Language/Country setup, and Hostinger shared-hosting compatibility.
 - **Comprehensive Database Schema:** 68 normalized relational MySQL tables.
 - **Academic Documentation:** Exhaustive final year design project report and technical user manual.
 
@@ -296,7 +298,7 @@ This project adopts an **Iterative Agile Evolutionary Development Methodology**,
 This report is structured into six chapters:
 - **Chapter 1** presents the project problem statement, motivation, objectives, methodology, and deliverables.
 - **Chapter 2** reviews 10 academic papers, presents an 20-feature comparative matrix of similar applications, and details the gap analysis.
-- **Chapter 3** establishes the 3-tier MVC architecture, functional/non-functional requirements, DFD Level 0/1 models, 68-table ERD dictionary, and development timeline.
+- **Chapter 3** establishes the 3-tier MVC architecture, functional/non-functional requirements, DFD Level 0/1 models, 74-table dual-database ERD dictionary, and development timeline.
 - **Chapter 4** details the technical implementation of all subsystems, including the Multi-Archetype CMS, Claude MCP server, Master Cascade Dependency, logistics webhook hub, OWASP security audits, and empirical benchmarks.
 - **Chapter 5** evaluates international engineering standards (ISO/IEC 25010, PSR-12), societal/environmental impacts, and BAETE OBE Complex Engineering Problems (EP1–EP7, K1–K8, EA1–EA5).
 - **Chapter 6** concludes the report with a summary of contributions, system limitations, and prospective future research avenues.
@@ -339,7 +341,7 @@ Modern content management and e-commerce platforms represent distributed systems
 | **6. Chronological Theme Rollback Engine** | No | No | No | No | No | **Yes (`Theme::rollback()` Single Click)** |
 | **7. Decoupled Customer Authentication (`UserAuth`)** | No | No | No | No | No | **Yes (Independent Admin/User Toggles)** |
 | **8. Interactive Admin Mode & Theme Switcher** | No | No | No | No | No | **Yes (Header Segmented Toggle & Dropdown)** |
-| **9. Modular Plugin Switchboard (19 Modules)** | No | No | No | No | No | **Yes (Runtime Feature Toggle Matrix)** |
+| **9. Modular Plugin Switchboard (20 Modules)** | No | No | No | No | No | **Yes (Runtime Switchboard + Add Plugin Archive)** |
 | **10. Independent Vendor Storefront Branding** | No | No | No | Basic | No | **Yes (Full Isolation & Dynamic CSS Tokens)** |
 | **11. Real-Time 5-Stage Order Tracking** | Basic | Basic | Basic | Basic | No | **Yes (5-Stage Visual Timeline & Public Tool)** |
 | **12. Automated Courier REST API Dispatch** | No | No | No | No | No | **Yes (6 Couriers + Inbound Webhooks)** |
@@ -350,7 +352,7 @@ Modern content management and e-commerce platforms represent distributed systems
 | **17. Tiered Vendor Subscriptions** | No | No | No | No | No | **Yes (Starter/Pro/Enterprise Plans)** |
 | **18. Integrated Affiliate Referral Network** | No | No | No | No | No | **Yes (30-Day Cookie Tracking & Ledgers)** |
 | **19. Drop-Shipping Reseller Operations** | No | No | No | No | No | **Yes (Wholesale Invoicing & Reseller Wallet)** |
-| **20. Comprehensive Database Schema** | Proprietary | Proprietary | Proprietary | Proprietary | Proprietary | **Yes (68 Relational Normalized Tables)** |
+| **20. Comprehensive Database Schema** | Proprietary | Proprietary | Proprietary | Proprietary | Proprietary | **Yes (74 Relational Tables: MySQL 8 / SQLite 3)** |
 
 ## 2.4 Gap Analysis
 The comparative matrix highlights five critical architectural voids in existing solutions:
@@ -368,7 +370,7 @@ Chapter 2 validated the academic and industrial need for Rshop. The literature c
 # CHAPTER 3: RESEARCH METHODOLOGY, REQUIREMENT ANALYSIS & DESIGN SPECIFICATION
 
 ## 3.1 Overview
-This chapter presents the architectural blueprint, formal requirements, data flow dynamics, user interface specifications, complete 68-table entity dictionary, and development timeline for Rshop.
+This chapter presents the architectural blueprint, formal requirements, data flow dynamics, user interface specifications, complete 74-table dual-engine (MySQL 8 / SQLite 3) entity dictionary, and development timeline for Rshop.
 
 ## 3.2 Proposed System Architecture (3-Tier MVC Architecture)
 Rshop is engineered around a clean **3-Tier Layered Model-View-Controller (MVC)** architectural model:
@@ -397,7 +399,8 @@ Rshop is engineered around a clean **3-Tier Layered Model-View-Controller (MVC)*
 |   |  - Universal Theme Dispatcher         - Claude Model Context Protocol Server (`/api/mcp`) |   |
 |   |  - Order & Checkout Processor         - DeliveryDispatchService (6 Couriers + Webhooks)   |   |
 |   |  - Vendor Subscription & Wallet       - 1-Click Product CSV Backup & Export Service       |   |
-|   |  - Affiliate & Reseller Engine        - Plugin Feature Toggle Switchboard (19 Modules)    |   |
+|   |  - Affiliate & Reseller Engine        - Plugin Feature Toggle Switchboard (20 Modules)    |   |
+|   |  - 1-Step Zero-Config Web Installer  - WordPress-Style Add Plugin Directory (`/plugins/add`)|   |
 |   +-------------------------------------------------------------------------------------------+   |
 +-------------------------------------------------+-------------------------------------------------+
                                                   |
@@ -405,7 +408,7 @@ Rshop is engineered around a clean **3-Tier Layered Model-View-Controller (MVC)*
 +---------------------------------------------------------------------------------------------------+
 |                                  DATA PERSISTENCE TIER (STORAGE)                                  |
 |   +-------------------------------------------------------------------------------------------+   |
-|   |  MySQL 8.0 Relational Database Engine (68 Normalized Relational Tables)                   |   |
+|   |  Dual-Database Engine: MySQL 8.0 / Portable SQLite 3 (74 Normalized Relational Tables)   |   |
 |   |  - Themes, Style Histories, Modular Plugins (Theming & Extensibility Domain)              |   |
 |   |  - Users, Admins, Sellers, Affiliates, Resellers (Identity & Authentication Domain)       |   |
 |   |  - Products, Variants, Categories, Bundles, Digital Files (Catalog Domain)                |   |
@@ -531,7 +534,7 @@ Rshop implements an advanced, modern user interface design system grounded in co
 - **Typography Standard:** Standardized on Google Fonts **Roboto** (`font-family: 'Roboto', 'RobotoDraft', Helvetica, Arial, sans-serif`), utilizing crisp geometric proportions across body text, statistical widgets, and tabular ledgers.
 - **Interactive Segmented Mode Pill & Theme Switcher:** Features a smooth segmented pill toggle (`E-COMMERCE` vs `Themes`) on the header, dynamic navigation hiding for non-commerce mode, and a floating quick-switch theme dropdown for instantaneous live aesthetic transitions.
 
-## 3.6 Detailed Methodology & Database Entity Modeling (ERD & 68 Tables)
+## 3.6 Detailed Methodology & Database Entity Modeling (ERD & 74 Tables)
 The foundation of Rshop is a highly normalized, relational database architecture consisting of **68 structured tables** categorized across 10 functional business domains.
 
 ### 3.6.1 High-Level Entity Relationship Diagram (ERD)
@@ -595,9 +598,9 @@ erDiagram
 ```
 *Figure 3.4: High-Level Entity Relationship Diagram (ERD) of Core Relational Entities*
 
-### 3.6.2 Complete Database Schema Data Dictionary (All 68 Normalized Tables)
+### 3.6.2 Complete Database Schema Data Dictionary (All 74 Normalized Tables)
 
-*Table 3.2: Complete Database Schema Data Dictionary by Domain (All 68 Normalized Tables)*
+*Table 3.2: Complete Database Schema Data Dictionary by Domain (All 74 Normalized Tables)*
 
 | No. | Table Identifier | Functional Domain | Primary Key | Key Foreign Keys | Purpose & Key Schema Columns |
 | :---: | :--- | :--- | :---: | :--- | :--- |
@@ -663,12 +666,18 @@ erDiagram
 | **60** | `announcement_bars` | Engagement Domain | `id` | None | Top notification ribbon configurations with dismissible cookie memory. |
 | **61** | `addresses` | Identity & Users | `id` | `user_id` | Multiple delivery address book entries (home, office) per customer. |
 | **62** | `faqs` | System Domain | `id` | None | Frequently asked questions catalog categorized by topic. |
-| **63** | `blog_posts` | CMS & Editorial | `id` | `author_id` | Rich editorial articles, markdown content, cover images, and publication dates. |
-| **64** | `blog_categories` | CMS & Editorial | `id` | None | Editorial taxonomy categories for news, guides, and corporate stories. |
-| **65** | `services` | CMS & Business | `id` | None | Corporate business service offerings, feature checklists, and pricing cards. |
-| **66** | `properties` | CMS & Portals | `id` | None | Real estate listings (location, price, bedrooms, square footage, property type). |
-| **67** | `inquiries` | CMS & Portals | `id` | None | Lead generation and contact inquiries for corporate services and properties. |
-| **68** | `failed_jobs` | System Domain | `id` | None | Dead-letter queue tracking asynchronous background job failures. |
+| **63** | `blog_posts` | CMS & Editorial | `id` | None | Real editorial articles (`title`, `slug`, `category`, `author`, `excerpt`, `content`, `read_time`, `views`, `is_featured`, `status`, `published_at`). |
+| **64** | `blog_comments` | CMS & Editorial | `id` | `blog_post_id` | Public editorial reader discussion threads and moderation statuses (`Approved`, `Pending`). |
+| **65** | `cms_services` | CMS & Business | `id` | None | Corporate business service catalog (`title`, `slug`, `category`, `price_label`, `delivery_time`, `sort_order`, `status`). |
+| **66** | `cms_properties` | CMS & Portals | `id` | None | Real estate property portal listings (`title`, `slug`, `location`, `price`, `type`, `bedrooms`, `bathrooms`, `area`, `status`). |
+| **67** | `cms_inquiries` | CMS & Portals | `id` | None | Persistent client inquiries, property tour requests, and corporate leads (`name`, `email`, `subject`, `type`, `message`, `status`). |
+| **68** | `newsletter_subscribers` | CMS & Editorial | `id` | None | Storefront and editorial email newsletter subscriptions (`email`, `source`, `status`). |
+| **69** | `home_page_sections` | Merchandising | `id` | None | Dynamic homepage storefront section blocks (`flash_deals`, `top_deals`, `trending_now`, `just_for_you`, `also_like`). |
+| **70** | `home_page_section_products` | Merchandising | `id` | `section_id`, `product_id` | Junction table assigning curated products to homepage storefront sections. |
+| **71** | `hero_media` | Merchandising | `id` | None | Hero slider slides and left/center/right promotional banners with mobile image variants. |
+| **72** | `popups` & `user_popup_views` | Engagement Domain | `id` | `user_id`, `popup_id` | Promotional announcement popups and per-user 24-hour impression tracking logs. |
+| **73** | `visits` | Analytics Domain | `id` | None | Real-time inbound HTTP traffic analytics tracking URL paths, referers, and timestamps. |
+| **74** | `migrations` & `personal_access_tokens` | System Domain | `id` | None | Schema migration ledger (117+ migrations) and Laravel Sanctum API tokens across MySQL 8 and SQLite 3. |
 
 ## 3.7 Project Plan & 20-Week Development Timeline
 The project was executed across four distinct development phases over 20 weeks:
@@ -678,13 +687,13 @@ The project was executed across four distinct development phases over 20 weeks:
 | Milestone / Task Description | W1-2 | W3-4 | W5-6 | W7-8 | W9-10 | W11-12 | W13-14 | W15-16 | W17-18 | W19-20 |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
 | Problem Definition, Literature Review & Feasibility | **X** | **X** | | | | | | | | |
-| Requirement Analysis, DFD Modeling & ERD Design (68 Tables) | | | **X** | **X** | | | | | | |
+| Requirement Analysis, DFD Modeling & ERD Design (74 Tables) | | | **X** | **X** | | | | | | |
 | Core MVC Architecture, Multi-Auth Guards & Database Migrations | | | | | **X** | **X** | | | | |
 | Catalog, Variants, Cart, Dynamic Checkout & Multi-Zone Shipping | | | | | | **X** | **X** | | | |
 | Multi-Vendor Portal, AI Storefront Designer & Vendor Wallets | | | | | | | **X** | **X** | | |
 | Automated Courier Logistics REST APIs (6 Providers) & Webhook Hub | | | | | | | | **X** | **X** | |
 | Universal Multi-Archetype CMS, Claude MCP Server & Cascade Engine | | | | | | | | | **X** | **X** |
-| 1-Click Product CSV Backup, OWASP Security Audits, Benchmarks & FYDP Report | | | | | | | | | | **X** |
+| 1-Click CSV Backup, SQLite Zero-Config Portability, Security Audits & Cloud Deployment | | | | | | | | | | **X** |
 
 ## 3.8 Task Allocation Matrix
 
@@ -692,15 +701,15 @@ The project was executed across four distinct development phases over 20 weeks:
 
 | Core Engineering Subsystem | Primary Lead | Key Deliverables & Validation Criteria |
 | :--- | :--- | :--- |
-| **Multi-Archetype CMS & Themes Engine** | MD REJAWL | Archetype view dispatcher, `themes` model, preview isolation, rollback engine. |
-| **Claude AI MCP Server Protocol (`/api/mcp`)** | MD REJAWL | 7 JSON-RPC tool endpoints, prompt synthesis, live theme activation. |
-| **Modular Switchboard & Master Cascade Engine** | MD REJAWL | 19 modules, `is_feature_enabled()` cascade logic, 1-Click Product CSV Backup. |
+| **Multi-Archetype CMS & Chrome Isolation** | MD REJAWL | Archetype view dispatcher (`$isEcommerceArchetype`), 6 Universal CMS tables, preview isolation, rollback engine. |
+| **Claude AI MCP Server Protocol (`/api/mcp`)** | MD REJAWL | 7 JSON-RPC tool endpoints, prompt synthesis, Bootstrap 5.3 AI Theme Studio modal & live activation. |
+| **20-Module Switchboard & Add Plugin Directory** | MD REJAWL | 20 modules, `is_feature_enabled()` cascade logic, `/admin/plugins/add` repository, 1-Click Product CSV Backup. |
+| **Dual-Database SQLite & Zero-Config Installer** | MD REJAWL | 74-table MySQL-to-SQLite conversion, `/install/admin` 1-step setup, shared-hosting deployment (`70 MB` build). |
 | **Automated Logistics & Webhook Hub** | MD REJAWL | REST clients for 6 couriers, inbound webhook controller, delivery simulator. |
-| **Multi-Guard Auth & Decoupled `UserAuth`** | MD REJAWL | Multi-guard session security (`admin`, `seller`, `web`, `affiliate`), UserAuth toggle. |
-| **Performance Benchmarking & Security Audits** | MD REJAWL | Eager loading optimization, OWASP Top 10 mitigation, load test profiling. |
+| **Multi-Guard Auth, Grid CSS & Security Audits** | MD REJAWL | Multi-guard session security, responsive `.products-grid` & SVG fallbacks, OWASP Top 10 mitigation. |
 
 ## 3.9 Summary
-Chapter 3 established the technical blueprint for Rshop: a 3-tier MVC architecture, six actor tiers, comprehensive DFD Level 0/1 models, modern fluid workspace design, an exhaustive 68-table normalized database dictionary, and a structured 20-week execution schedule.
+Chapter 3 established the technical blueprint for Rshop: a 3-tier MVC architecture, six actor tiers, comprehensive DFD Level 0/1 models, modern fluid workspace design, an exhaustive 74-table dual-engine (MySQL 8 / SQLite 3) database dictionary, and a structured 20-week execution schedule.
 
 ---
 
@@ -713,10 +722,10 @@ Rshop was engineered and verified using a modern, high-performance web engineeri
 
 | Architectural Component | Technology / Library | Version / Configuration |
 | :--- | :--- | :--- |
-| **Programming Language** | PHP (Engineered for strict typing) | Version 8.2.14+ with BCMath, cURL, DOM, Fileinfo, Mbstring, OpenSSL, PDO, Tokenizer |
-| **Web Application Framework** | Laravel (Modular HMVC via Nwidart Modules) | Version 10.x |
-| **Database Server** | MySQL Community Server / MariaDB | Version 8.0.35+ with InnoDB Engine & UTF8mb4 Charset |
-| **Frontend Styling** | Vanilla CSS (BEM & Token Utility Grid) | Custom Utility Grid, CSS Variables, Roboto Google Font |
+| **Programming Language** | PHP (Engineered for strict typing) | Version 8.2 / 8.3.37 with BCMath, cURL, DOM, Fileinfo, Mbstring, OpenSSL, PDO, PDO_SQLite, SQLite3, Tokenizer |
+| **Web Application Framework** | Laravel (Modular HMVC via Nwidart Modules) | Version 10.50.0 (20 Modular Plugins) |
+| **Database Engine (Dual-Mode)** | MySQL 8.0 & Zero-Config SQLite 3 | MySQL 8.0.35 (InnoDB / UTF8mb4) & Portable `database/database.sqlite` (74 Tables, 5.2 MB) |
+| **Frontend Styling** | Bootstrap 5.3.3, Custom CSS Grid & Scoped Tailwind | `.products-grid` Responsive Layout, `preflight: false` Isolation, Google Font Inter/Outfit |
 | **Client-Side Scripting** | JavaScript (ES6+), jQuery, Chart.js | jQuery v3.7.1, Chart.js v4.4.1 |
 | **AI Model Context Protocol Server** | Claude MCP over Stateless JSON-RPC 2.0 | Endpoint: `/api/mcp` with 7 registered schema tools |
 | **Authentication & Tokens** | Laravel Multi-Auth Guards & Laravel Sanctum | State-based Multi-Guard Session (`web`, `admin`, `seller`, `affiliate`) |
@@ -796,15 +805,16 @@ A cornerstone of Rshop is its bidirectional logistics automation engine:
 - **Connection Diagnostics:** Admin diagnostic tool validating live API keys, secrets, and environment endpoints.
 - **Webhook Simulator:** Built-in testing suite enabling administrators to simulate inbound courier status updates without dispatching real packages.
 
-### 4.2.7 Dynamic Modular Plugin Switchboard (19 Modules) & Master Cascade Dependency
-Rshop features a **19-Module Dynamic Plugin Switchboard** governed by `modules_statuses.json` and the `EnsureFeatureIsEnabled` middleware pipeline.
+### 4.2.7 Dynamic Modular Plugin Switchboard (20 Modules), Add Plugin Directory & Master Cascade
+Rshop features a **20-Module Dynamic Plugin Switchboard** governed by `modules_statuses.json`, a persistent **WordPress-Style Plugin Repository Archive** (`storage/app/plugin_repository/`), and the `EnsureFeatureIsEnabled` middleware pipeline.
 
-*Table 4.2: Dynamic Modular Plugins & System Behavior Matrix (19 Modules)*
+*Table 4.2: Dynamic Modular Plugins & System Behavior Matrix (20 Modules)*
 
 | Plugin Identifier | Primary Capability & Scope | System Behavior When Deactivated |
 | :--- | :--- | :--- |
 | **`Ecommerce` (Master)** | **Master E-Commerce Engine** | **Cascades deactivation to all 14 store modules; converts system to Non-Commerce CMS; prompts 1-Click Product CSV Backup.** |
 | **`EcommerceCore`** | Core transactional bindings | Disables checkout gateway hooks and cart persistence. |
+| **`Affiliate`** | **Affiliate Referral Partner Network** | **Disables referral tracking links (`?ref=`), partner dashboard, and affiliate commission accrual.** |
 | **`UserAuth`** | **Public Customer Authentication** | **Disables `/login` and `/register` for shoppers; leaves admin access 100% operational.** |
 | **`MultiVendor`** | Independent merchant stores | Closes vendor registration, hides seller login, redirects `/seller` routes to home. |
 | **`Subscription`** | Vendor subscription tiers | Removes plan quotas, allows unlimited product listings without payment. |
@@ -855,12 +865,19 @@ Deactivating an e-commerce platform in traditional systems risks data loss or or
 - A prominent **1-Click Download Products Backup (CSV)** button (`route('admin.products.export')`) generates a comprehensive CSV export containing complete catalog metadata (SKUs, titles, descriptions, categories, prices, stock levels, images, and statuses).
 - When the administrator subsequently re-enables `Ecommerce` or deploys on another server, a reciprocal **1-Click CSV Import** tool (`ProductController@import`) restores the entire product catalog in seconds.
 
-### 4.2.8 Universal Multi-Archetype CMS & Themes & AI Studio v2.4
-Rshop v2.4 introduces the **Universal Multi-Archetype CMS Engine**, enabling the platform to seamlessly transition between four primary site archetypes:
-1. **E-Commerce Archetype:** Full-scale multi-vendor online marketplace featuring product grids, live search, cart drawers, multi-zone shipping, and checkout.
-2. **Corporate / Business Archetype:** Professional enterprise presence showcasing company services (`/admin/services`), client case studies, team profiles, and lead capture inquiries (`/admin/inquiries`).
-3. **Editorial / Blog Archetype:** Modern content publishing portal featuring categorized articles (`/admin/blog-posts`), author profiles, reading times, tags, and reader engagement.
-4. **Portals / Real Estate Archetype:** Property and directory portal featuring multi-attribute property cards (`/admin/properties`), price/location filters, and agent inquiry forms.
+#### 4.2.7.3 WordPress-Style Add Plugin Directory & Persistent Repository Archive (`/admin/plugins/add`)
+To eliminate destructive deletions when administrators uninstall modular extensions, Rshop implements a WordPress-style **Add Plugin Marketplace Directory** (`PluginController@addPlugins`):
+- **Searchable Directory & Category Filters:** Administrators can search all built-in and uploaded modules by name or category from `/admin/plugins/add`.
+- **Non-Destructive Uninstall vs. Permanent Directory Preservation:** Uninstalling/removing a plugin via `/admin/plugins` removes its active directory under `Modules/` while automatically archiving its ZIP/source bundle inside `storage/app/plugin_repository/` (`PluginController@archiveModule`). As a result, uninstalled plugins remain visible and 1-click re-installable from `/admin/plugins/add` without ever requiring manual re-upload.
+
+### 4.2.8 Universal Multi-Archetype CMS, Live Database Tables & AI Studio v2.4
+Rshop v2.4 introduces the **Universal Multi-Archetype CMS Engine**, enabling the platform to seamlessly transition between four primary site archetypes backed by real relational persistence:
+1. **E-Commerce Archetype (Default Marketplace & AI Storefronts):** Full-scale multi-vendor marketplace featuring auto-seeded Hero Sliders, Quick Categories Carousels, Flash Deals countdowns, responsive CSS `.products-grid` merchandising shelves (`Top Deals`, `Trending Now`, `Just For You`, `Only For You`), curated valid-image product filtering (`Product::fallbackImageDataUri()` SVG fallback), and scoped Tailwind preflight protection (`preflight: false`).
+2. **Corporate / Business Archetype:** Enterprise presence backed by `cms_services` (`/admin/services`) and persistent client lead capture (`cms_inquiries`, `/cms/inquiry`).
+3. **Editorial / Blog Archetype:** Full publication portal backed by `blog_posts` (`/admin/blog-posts`) and moderated public reader comments (`blog_comments`, `/cms/blog/{slug}/comment`), complete with dynamic reader engagement metrics on the admin dashboard.
+4. **Portals / Real Estate Archetype:** Multi-attribute property directory backed by `cms_properties` (`/admin/properties`), live newsletter subscriptions (`newsletter_subscribers`, `/cms/newsletter`), and tour booking inquiries.
+- **Strict Archetype Storefront Chrome Isolation (`$isEcommerceArchetype`):** In `master.blade.php`, `header.blade.php`, and `footer.blade.php`, e-commerce navigation chrome (Cart, Wishlist, Compare, Flash Deals, Seller Login, Category Strip) is strictly hidden whenever a `blog`, `business`, or `custom` portal theme is active.
+- **Bootstrap 5.3 AI Theme Studio Polish:** Fixed Bootstrap utility mismatches (`bg-opacity-20` -> frosted glass `.modal-studio-icon`, `.studio-toolbar-btn`, `.ai-switch-box`, `.btn-chip-prompt`) across `admin/themes/index.blade.php` and `layouts/admin.blade.php`.
 
 ```
                          [ Inbound HTTP Request ]
@@ -926,7 +943,7 @@ Rshop pioneers the integration of the **Claude Model Context Protocol (MCP)**, p
 | **`create_theme`** | `name`, `archetype`, `css_rules`, `blade_layout`, `description` | Compiles new Blade layouts, generates CSS tokens, registers record in `themes` table. |
 | **`activate_theme`**| `theme_id` or `theme_slug` | Sets target theme as active (`is_active = 1`), updates site-wide CSS bindings. |
 | **`rollback_theme`**| None | Reverts active theme to the previous snapshot in `style_histories`. |
-| **`list_features`** | None | Returns list of all 19 modular plugins and their boolean active states. |
+| **`list_features`** | None | Returns list of all 20 modular plugins and their boolean active states. |
 | **`toggle_feature`**| `feature_slug`, `enable` | Programmatically toggles any modular plugin on or off in `modules_statuses.json`. |
 | **`get_site_context`**| None | Provides catalog count, order volume, active archetype, and current color palette. |
 
@@ -935,6 +952,12 @@ To deliver a frictionless administrative experience, the admin navigation interf
 - **Segmented Header Pill Toggle:** A modern pill button displaying the active system mode (`E-COMMERCE` vs `Themes`).
 - **Dynamic Navigation Re-clustering:** When in non-commerce mode, all 14 store-specific navigation items are collapsed and replaced with CMS sections (Services, Blog & Articles, Properties & Listings, Inquiries).
 - **Floating Quick-Switch Dropdown:** A responsive dropdown on the top bar permitting administrators to switch between installed themes and archetypes with a single click, triggering instant dynamic re-rendering.
+
+### 4.2.11 Dual-Database SQLite Portability, 1-Step Zero-Config Installer & Cloud Hardening
+To eliminate manual MySQL provisioning barriers on shared hosting environments (such as Hostinger and standard cPanel plans):
+- **Automated MySQL-to-SQLite Conversion & Cross-Driver SQL:** All 74 relational tables and live datasets are seamlessly convertible into a self-contained `database/database.sqlite` (5.2 MB) artifact. Driver-specific SQL constructs (`FIELD()`, `DATE_FORMAT()`, `SET SESSION wait_timeout`) were refactored to cross-driver equivalents (`CASE WHEN`, `strftime()` / `DATE_FORMAT()`, guarded MySQL statements), while `config/database.php` dynamically resolves relative SQLite paths across local and remote filesystems.
+- **1-Step Zero-Config Web Installer (`/install/admin`):** When `database/database.sqlite` is present, `CheckInstalled` middleware bypasses multi-step host/migration forms and directs administrators straight to a unified 1-step configuration screen capturing **First Name**, **Last Name**, **Admin Email**, **Language** (`APP_LOCALE`), **Country** (`APP_COUNTRY` / `APP_TIMEZONE`), **Password**, and **Confirm Password** with interactive visibility toggles, automatically updating `.env` and launching the live storefront.
+- **Shared-Hosting Runtime Resilience & Build Pruning:** Added `function_exists('symlink')` checks and `catch (\Throwable)` directory-mirroring fallbacks (`File::copyDirectory`) for hosts that disable `symlink()`, wrapped `php_value` directives inside `<IfModule mod_php.c>`, enforced root `.htaccess` HTTP denial on `.sqlite`/`.env`/`.log` artifacts, and pruned 31,851 unused Google API service stubs alongside `composer install --no-dev --optimize-autoloader`—reducing deployable package size from **136 MB (46,103 files)** to **70 MB (9,276 files)** and verifying live production operation at `https://rshop.itbdweb.com` (HTTP 200 on storefront and `/admin/login`).
 
 ## 4.3 Testing, Quality Assurance & Security Audits
 
@@ -1036,7 +1059,7 @@ The 19-module plugin switchboard guarantees long-term maintainability. Future in
 | **K2: Mathematics** | Discrete Mathematics & Statistics | Graph traversal for multi-category hierarchies; regression algorithms for sales forecasting; commission calculations. |
 | **K3: Engineering Fundamentals** | Computer Science & OOP Principles | 3-Tier MVC architecture, SOLID design principles, repository patterns, and polymorphic Eloquent ORM relationships. |
 | **K4: Specialist Knowledge** | Advanced Web Engineering & Distributed Protocols | Laravel modular pipelines, Model Context Protocol (MCP) JSON-RPC tooling, GuzzleHttp asynchronous connection pooling. |
-| **K5: Engineering Design** | Full-Stack Systems Design | End-to-end design of 68-table normalized relational ERD, DFD Level 0/1 models, and fluid edge-to-edge UI/UX. |
+| **K5: Engineering Design** | Full-Stack Systems Design | End-to-end design of 74-table dual-database (MySQL 8 / SQLite 3) normalized ERD, DFD Level 0/1 models, and responsive UI/UX. |
 | **K6: Engineering Practice** | Professional DevOps & Toolchains | Git version control, Composer dependency management, npm asset compilation, and automated database seeding. |
 | **K7: Societal Context** | Socio-Economic Digital Inclusion | Lowering barriers to entry for Bangladeshi MSMEs through zero-code multi-archetype website deployment and automated logistics. |
 | **K8: Research Literature** | Contemporary Academic Publications | Synthesized research from 10 peer-reviewed papers (2021–2024) to guide AI theme generation and microkernel plugin engineering. |
@@ -1079,11 +1102,11 @@ Chapter 5 demonstrated Rshop's strict adherence to international engineering sta
 This Final Year Design Project successfully designed, engineered, and evaluated **Rshop**, an innovative **AI-Powered Universal Multi-Archetype CMS and Modular E-Commerce Platform**. By addressing the rigid templates, high SaaS costs, and monolithic fragility of conventional platforms, Rshop delivers a transformative web management ecosystem. Key academic and technical contributions include:
 1. **Universal Multi-Archetype CMS Engine:** A unified architecture supporting instant transitions between E-Commerce, Corporate/Business Showcase, Editorial/Blog, and Portals/Real Estate with preview isolation (`?theme_preview=<id>`) and chronological rollback (`Theme::rollback()`).
 2. **Zero-ZIP Claude AI Model Context Protocol (MCP) Server:** An integrated JSON-RPC `/api/mcp` server exposing seven tools, enabling conversational AI agents to inspect site context and synthesize functional themes live without manual file management.
-3. **Modular Plugin Switchboard & Master Cascade Dependency:** A 19-module switchboard featuring `Ecommerce` as the master orchestrator, auto-cascading 14 child modules upon deactivation while safeguarding merchant catalog assets via an automated **1-Click Product CSV Backup**.
+3. **Modular Plugin Switchboard, WordPress-Style Directory & Master Cascade Dependency:** A 20-module switchboard (`modules_statuses.json`) paired with `/admin/plugins/add` (`storage/app/plugin_repository/` non-destructive archive persistence) and `Ecommerce` master cascade across 14 child modules with an automated **1-Click Product CSV Backup**.
 4. **Decoupled Customer Authentication (`UserAuth`):** Permitting public registration and login to be toggled independently without compromising administrative security.
-5. **Interactive Admin Mode & Theme Switcher:** Sleek header toggle and floating theme selector for instant site-wide reconfiguration.
-6. **Automated Courier Logistics & Webhook Hub:** Direct REST dispatching across six major couriers with bidirectional webhook synchronization.
-7. **Empirical Benchmarking & Security Hardening:** Average dynamic page latency of 310ms (66.3% query reduction via eager loading), sub-125ms search times, and full OWASP Top 10 mitigation.
+5. **Interactive Admin Mode Switcher & Archetype Chrome Isolation:** Segmented sidebar toggle, floating theme selector, and `$isEcommerceArchetype` storefront chrome isolation backed by six dedicated Universal CMS tables (`74` tables total).
+6. **Zero-Config SQLite Portability & 1-Step Cloud Deployment:** Portable `database/database.sqlite` across all 74 tables, 1-step Admin/Language/Country installer (`/install/admin`), disabled-`symlink()` shared-hosting fallbacks, and compact `70 MB` production packaging verified live on Hostinger.
+7. **Automated Courier Logistics, Curated Storefront & Benchmarking:** Direct REST dispatching across six couriers with inbound webhooks, responsive `.products-grid` + SVG fallbacks, average dynamic latency of 310ms (66.3% query reduction via eager loading), sub-125ms search times, and full OWASP Top 10 mitigation.
 
 ## 6.2 System Limitations
 Current system boundaries include:

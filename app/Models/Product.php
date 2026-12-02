@@ -192,6 +192,7 @@ class Product extends Model
                 if (!file_exists(public_path(ltrim($parsedPath, '/')))) {
                     return null;
                 }
+                return asset(ltrim($parsedPath, '/'));
             }
             if ($parsedHost && str_contains($parsedHost, 'rubbyn.com') && str_starts_with($parsedPath, '/uploads/')) {
                 if (!file_exists(public_path(ltrim($parsedPath, '/')))) {

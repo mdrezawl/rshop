@@ -46,11 +46,15 @@ class AffiliateDashboardController extends Controller
             ->get();
 
         // Get monthly earnings chart data
+        $monthExpr = DB::getDriverName() === 'sqlite'
+            ? "strftime('%Y-%m', created_at) as month"
+            : 'DATE_FORMAT(created_at, "%Y-%m") as month';
+
         $monthlyEarnings = AffiliateCommission::where('affiliate_id', $affiliate->id)
             ->where('status', '!=', 'cancelled')
             ->where('created_at', '>=', now()->subMonths(12))
             ->select(
-                DB::raw('DATE_FORMAT(created_at, "%Y-%m") as month'),
+                DB::raw($monthExpr),
                 DB::raw('SUM(commission_amount) as total')
             )
             ->groupBy('month')

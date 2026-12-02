@@ -207,7 +207,7 @@
         color: #ffffff !important;
         border: none;
         border-radius: 10px;
-        padding: 9px 18px;
+        padding: 8px 16px;
         font-weight: 600;
         box-shadow: 0 4px 14px rgba(139, 92, 246, 0.35);
         transition: all 0.25s ease;
@@ -217,22 +217,52 @@
         box-shadow: 0 8px 22px rgba(139, 92, 246, 0.5);
     }
 
+    /* Toolbar Action Buttons (Bootstrap 5 compatible) */
+    .studio-toolbar-btn {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 9px;
+        height: 38px;
+        padding: 0 12px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: #1e293b;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        white-space: nowrap;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.05);
+        transition: all 0.15s ease;
+        text-decoration: none;
+    }
+    .studio-toolbar-btn:hover {
+        background: #f8fafc;
+        border-color: #94a3b8;
+        color: #0f172a;
+        transform: translateY(-1px);
+    }
+
     /* Filter Segmented Control */
     .filter-tabs {
         background: #f1f5f9;
         padding: 4px;
         border-radius: 12px;
         display: inline-flex;
-        gap: 2px;
+        flex-wrap: wrap;
+        gap: 3px;
     }
     .filter-tab-btn {
-        padding: 6px 14px;
+        padding: 6px 12px;
         border-radius: 9px;
-        font-size: 0.85rem;
+        font-size: 0.82rem;
         font-weight: 600;
         color: #64748b;
         text-decoration: none;
+        white-space: nowrap;
         transition: all 0.15s ease;
+    }
+    .filter-tab-btn:hover {
+        color: #0f172a;
     }
     .filter-tab-btn.active {
         background: #ffffff;
@@ -250,6 +280,54 @@
         border-radius: 6px;
         font-weight: 500;
     }
+
+    /* Modal & Toolbar Polish */
+    .modal-content-studio {
+        border: 0;
+        border-radius: 18px !important;
+        box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.38) !important;
+        overflow: hidden;
+    }
+    .modal-studio-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: rgba(255, 255, 255, 0.22);
+        border: 1px solid rgba(255, 255, 255, 0.35);
+        color: #ffffff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.15rem;
+        flex-shrink: 0;
+        backdrop-filter: blur(6px);
+    }
+    .ai-switch-box {
+        min-height: 38px;
+        padding: 6px 12px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+    }
+    .btn-chip-prompt {
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        color: #1e293b;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        padding: 6px 13px;
+        box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+        transition: all 0.15s ease;
+    }
+    .btn-chip-prompt:hover {
+        background: #eef2ff;
+        border-color: #6366f1;
+        color: #4338ca;
+        transform: translateY(-1px);
+    }
 </style>
 @endpush
 
@@ -257,53 +335,53 @@
 <div class="container-fluid px-0">
 
     <!-- ================= 1. HEADER & ACTION TOOLBAR ================= -->
-    <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4 pb-2 border-bottom">
+    <div class="d-flex flex-column flex-xl-row justify-content-between align-items-xl-center gap-3 mb-4 pb-3 border-bottom">
         <div>
-            <div class="d-flex align-items-center gap-2 mb-1">
-                <h3 class="fw-bold mb-0 text-dark tracking-tight">Themes & Universal AI Studio</h3>
-                <span class="badge rounded-pill px-2.5 py-1 small fw-bold" style="background: rgba(99, 102, 241, 0.1); color: #4f46e5; border: 1px solid rgba(99, 102, 241, 0.25); font-size: 0.72rem;">
+            <div class="d-flex align-items-center flex-wrap gap-2 mb-1">
+                <h3 class="fw-bold mb-0 text-dark">Themes & Universal AI Studio</h3>
+                <span class="badge rounded-pill px-2 py-1 fw-bold" style="background: rgba(99, 102, 241, 0.1); color: #4f46e5; border: 1px solid rgba(99, 102, 241, 0.25); font-size: 0.72rem;">
                     Universal CMS v2.4
                 </span>
             </div>
             <p class="text-muted small mb-0">
-                Instantly switch website archetypes or synthesize bespoke themes with Claude AI — <strong class="text-dark">zero ZIP exports required.</strong>
+                Instantly switch website archetypes or synthesize bespoke themes with Claude AI &mdash; <strong class="text-dark">zero ZIP exports required.</strong>
             </p>
         </div>
 
-        <div class="d-flex align-items-center gap-2 flex-wrap justify-content-lg-end">
+        <div class="d-flex align-items-center gap-2 flex-wrap justify-content-xl-end">
             <!-- Pull Back / Rollback Button -->
             @if($previousTheme)
             <form action="{{ route('admin.themes.rollback') }}" method="POST" class="d-inline m-0">
                 @csrf
-                <button type="submit" class="btn btn-white bg-white border d-inline-flex align-items-center gap-1.5 px-3 py-2 text-nowrap fw-bold shadow-2xs hover-bg-light text-warning" 
-                        style="height: 38px; font-size: 0.84rem; border-radius: 9px; border-color: #f59e0b !important;"
+                <button type="submit" class="studio-toolbar-btn text-warning" 
+                        style="border-color: #f59e0b;"
                         title="Pull Back (Rollback) to: {{ $previousTheme->name }} ({{ ucfirst($previousTheme->archetype) }})">
                     <i class="fas fa-rotate-left text-warning"></i>
-                    <span>Pull Back ({{ Str::limit($previousTheme->name, 16) }})</span>
+                    <span>Pull Back ({{ Str::limit($previousTheme->name, 14) }})</span>
                 </button>
             </form>
             @endif
 
             <!-- AI Generate Button (High Impact Glow) -->
-            <button class="btn btn-ai-glow d-inline-flex align-items-center gap-2 px-3 py-2 text-nowrap" data-bs-toggle="modal" data-bs-target="#aiGenerateModal" style="height: 38px; font-size: 0.84rem;">
+            <button class="btn btn-ai-glow d-inline-flex align-items-center gap-2 text-nowrap" data-bs-toggle="modal" data-bs-target="#aiGenerateModal" style="height: 38px; font-size: 0.83rem;">
                 <i class="fas fa-wand-magic-sparkles"></i>
                 <span>Generate with AI</span>
             </button>
 
             <!-- Claude MCP Direct Sync Button -->
-            <button class="btn btn-white bg-white border d-inline-flex align-items-center gap-2 px-3 py-2 text-nowrap text-dark fw-semibold shadow-2xs hover-bg-light" data-bs-toggle="modal" data-bs-target="#claudeSyncModal" style="height: 38px; font-size: 0.84rem; border-radius: 9px; border-color: #cbd5e1 !important;">
+            <button class="studio-toolbar-btn" data-bs-toggle="modal" data-bs-target="#claudeSyncModal">
                 <i class="fas fa-plug text-primary"></i>
                 <span>Connect Claude</span>
             </button>
 
             <!-- Quick Paste Modal Button -->
-            <button class="btn btn-white bg-white border d-inline-flex align-items-center gap-1.5 px-3 py-2 text-nowrap text-secondary hover-bg-light shadow-2xs" data-bs-toggle="modal" data-bs-target="#quickPasteModal" style="height: 38px; font-size: 0.84rem; border-radius: 9px; border-color: #cbd5e1 !important;">
+            <button class="studio-toolbar-btn text-secondary" data-bs-toggle="modal" data-bs-target="#quickPasteModal">
                 <i class="fas fa-paste"></i>
                 <span>Quick Paste</span>
             </button>
 
             <!-- Manual Add Button -->
-            <a href="{{ route('admin.themes.create') }}" class="btn btn-white bg-white border d-inline-flex align-items-center gap-1.5 px-3 py-2 text-nowrap text-dark hover-bg-light shadow-2xs" style="height: 38px; font-size: 0.84rem; border-radius: 9px; border-color: #cbd5e1 !important;">
+            <a href="{{ route('admin.themes.create') }}" class="studio-toolbar-btn">
                 <i class="fas fa-plus"></i>
                 <span>Manual</span>
             </a>
@@ -317,12 +395,12 @@
             <!-- Left Info Column -->
             <div class="col-lg-7 position-relative" style="z-index: 2;">
                 <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
-                    <span class="badge rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-2" 
+                    <span class="badge rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-2" 
                           style="background: rgba(16, 185, 129, 0.2) !important; color: #34d399 !important; border: 1px solid rgba(52, 211, 153, 0.4); font-size: 0.72rem; letter-spacing: 0.5px;">
                         <span class="pulse-dot"></span> LIVE ON PRODUCTION
                     </span>
 
-                    <span class="badge rounded-pill px-3 py-1.5 fw-bold d-inline-flex align-items-center gap-1.5 text-uppercase" 
+                    <span class="badge rounded-pill px-3 py-2 fw-bold d-inline-flex align-items-center gap-2 text-uppercase" 
                           style="background: {{ $activeTheme->archetype === 'ecommerce' ? 'rgba(59, 130, 246, 0.2)' : ($activeTheme->archetype === 'business' ? 'rgba(168, 85, 247, 0.2)' : ($activeTheme->archetype === 'blog' ? 'rgba(245, 158, 11, 0.2)' : 'rgba(20, 184, 166, 0.2)')) }} !important; 
                                  color: {{ $activeTheme->archetype === 'ecommerce' ? '#60a5fa' : ($activeTheme->archetype === 'business' ? '#c084fc' : ($activeTheme->archetype === 'blog' ? '#fbbf24' : '#2dd4bf')) }} !important; 
                                  border: 1px solid {{ $activeTheme->archetype === 'ecommerce' ? 'rgba(96, 165, 250, 0.4)' : ($activeTheme->archetype === 'business' ? 'rgba(192, 132, 252, 0.4)' : ($activeTheme->archetype === 'blog' ? 'rgba(251, 191, 36, 0.4)' : 'rgba(45, 212, 191, 0.4)')) }}; 
@@ -331,7 +409,7 @@
                         {{ ucfirst($activeTheme->archetype) }} Mode
                     </span>
 
-                    <span class="badge rounded-pill px-3 py-1.5" 
+                    <span class="badge rounded-pill px-3 py-2" 
                           style="background: rgba(255, 255, 255, 0.08); color: #cbd5e1; border: 1px solid rgba(255, 255, 255, 0.15); font-size: 0.72rem;">
                         <i class="fas fa-font me-1 opacity-75"></i> Font: {{ $activeTheme->typography['heading_font'] ?? 'Outfit' }}
                     </span>
@@ -344,7 +422,7 @@
 
                 <!-- Color Palette Showcase -->
                 <div class="d-flex flex-wrap align-items-center gap-3 pt-1 mb-3">
-                    <div class="d-flex align-items-center gap-2 px-2.5 py-1 rounded-pill" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1);">
+                    <div class="d-flex align-items-center gap-2 px-3 py-1 rounded-pill" style="background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(255, 255, 255, 0.1);">
                         <small class="text-white-50 fw-semibold text-uppercase" style="font-size: 0.65rem; letter-spacing: 0.5px;">Theme Palette:</small>
                         <div class="swatch-group">
                             <span class="swatch-dot" style="background-color: {{ $activeTheme->colors['primary'] ?? '#4f46e5' }};" title="Primary: {{ $activeTheme->colors['primary'] ?? '#4f46e5' }}"></span>
@@ -354,18 +432,18 @@
                             <span class="swatch-dot" style="background-color: {{ $activeTheme->colors['text'] ?? '#0f172a' }}; border-color: rgba(255,255,255,0.4);" title="Text: {{ $activeTheme->colors['text'] ?? '#0f172a' }}"></span>
                         </div>
                     </div>
-                    <span class="text-white-50 small border-start border-white border-opacity-20 ps-3">
+                    <span class="text-white-50 small ps-3" style="border-left: 1px solid rgba(255, 255, 255, 0.2);">
                         Author: <strong class="text-white">{{ $activeTheme->author }}</strong> (v{{ $activeTheme->version }})
                     </span>
                 </div>
 
                 <!-- Primary Action Buttons (placed in left column for clean balance) -->
-                <div class="d-flex align-items-center gap-2.5 pt-1 flex-wrap">
-                    <a href="{{ url('/') }}" target="_blank" class="btn btn-light fw-bold px-3.5 py-2 rounded-3 shadow-sm d-inline-flex align-items-center gap-2 text-dark">
+                <div class="d-flex align-items-center gap-2 pt-1 flex-wrap">
+                    <a href="{{ url('/') }}" target="_blank" class="btn btn-light fw-bold px-3 py-2 rounded-3 shadow-sm d-inline-flex align-items-center gap-2 text-dark">
                         <i class="fas fa-arrow-up-right-from-square text-primary" style="font-size: 0.85rem;"></i>
                         <span>Live Storefront</span>
                     </a>
-                    <a href="{{ route('admin.themes.edit', $activeTheme->id) }}" class="btn btn-outline-light px-3.5 py-2 rounded-3 d-inline-flex align-items-center gap-2 text-white" style="border-color: rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(8px);">
+                    <a href="{{ route('admin.themes.edit', $activeTheme->id) }}" class="btn btn-outline-light px-3 py-2 rounded-3 d-inline-flex align-items-center gap-2 text-white" style="border-color: rgba(255, 255, 255, 0.25); background: rgba(255, 255, 255, 0.08); backdrop-filter: blur(8px);">
                         <i class="fas fa-sliders-h" style="font-size: 0.85rem;"></i>
                         <span>Customize</span>
                     </a>
@@ -404,19 +482,19 @@
                         <!-- Mini Cards Grid -->
                         <div class="row g-2">
                             <div class="col-4">
-                                <div class="bg-white p-2 rounded-2 border text-center shadow-2xs">
+                                <div class="bg-white p-2 rounded-2 border text-center shadow-sm">
                                     <div class="fw-bold" style="font-size: 0.65rem; color: {{ $activeTheme->colors['primary'] ?? '#4f46e5' }};">Module 1</div>
                                     <div class="text-muted" style="font-size: 0.55rem;">Connected</div>
                                 </div>
                             </div>
                             <div class="col-4">
-                                <div class="bg-white p-2 rounded-2 border text-center shadow-2xs">
+                                <div class="bg-white p-2 rounded-2 border text-center shadow-sm">
                                     <div class="fw-bold" style="font-size: 0.65rem; color: {{ $activeTheme->colors['primary'] ?? '#4f46e5' }};">Module 2</div>
                                     <div class="text-muted" style="font-size: 0.55rem;">Active</div>
                                 </div>
                             </div>
                             <div class="col-4">
-                                <div class="bg-white p-2 rounded-2 border text-center shadow-2xs">
+                                <div class="bg-white p-2 rounded-2 border text-center shadow-sm">
                                     <div class="fw-bold" style="font-size: 0.65rem; color: {{ $activeTheme->colors['primary'] ?? '#4f46e5' }};">Module 3</div>
                                     <div class="text-muted" style="font-size: 0.55rem;">Online</div>
                                 </div>
@@ -430,7 +508,7 @@
     @endif
 
     <!-- ================= 3. FILTER BAR, SEARCH & QUICK SWITCHER ================= -->
-    <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center gap-3 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
         <!-- Segmented Control Tabs -->
         <div class="filter-tabs">
             <a class="filter-tab-btn {{ $activeArchetype === 'all' ? 'active' : '' }}" href="{{ route('admin.themes.index', ['archetype' => 'all']) }}">
@@ -440,7 +518,7 @@
                 <i class="fas fa-shopping-cart me-1 text-info"></i> E-Commerce
             </a>
             <a class="filter-tab-btn {{ $activeArchetype === 'business' ? 'active' : '' }}" href="{{ route('admin.themes.index', ['archetype' => 'business']) }}">
-                <i class="fas fa-building me-1 text-purple" style="color: #8b5cf6;"></i> Business
+                <i class="fas fa-building me-1" style="color: #8b5cf6;"></i> Business
             </a>
             <a class="filter-tab-btn {{ $activeArchetype === 'blog' ? 'active' : '' }}" href="{{ route('admin.themes.index', ['archetype' => 'blog']) }}">
                 <i class="fas fa-newspaper me-1 text-warning"></i> Blog
@@ -450,26 +528,26 @@
             </a>
         </div>
 
-        <div class="d-flex align-items-center gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
             <!-- Live Search -->
-            <div class="input-group input-group-sm" style="max-width: 200px;">
+            <div class="input-group input-group-sm" style="width: 175px;">
                 <span class="input-group-text bg-white border-end-0"><i class="fas fa-search text-muted"></i></span>
                 <input type="text" id="themeSearchInput" class="form-control border-start-0 ps-0" placeholder="Filter themes..." onkeyup="filterThemeCards()">
             </div>
 
             <!-- Quick Switch Dropdown & Rollback -->
-            <div class="d-flex align-items-center gap-1">
+            <div class="d-flex align-items-center gap-2">
                 @if($previousTheme)
                 <form action="{{ route('admin.themes.rollback') }}" method="POST" class="d-inline m-0">
                     @csrf
-                    <button type="submit" class="btn btn-sm btn-outline-warning d-inline-flex align-items-center gap-1 px-2.5 py-1.5 fw-semibold" style="border-radius: 8px; font-size: 0.8rem;" title="Pull Back to {{ $previousTheme->name }}">
+                    <button type="submit" class="btn btn-sm btn-outline-warning d-inline-flex align-items-center gap-1 px-2 py-1 fw-semibold text-nowrap" style="border-radius: 8px; font-size: 0.8rem;" title="Pull Back to {{ $previousTheme->name }}">
                         <i class="fas fa-rotate-left"></i>
                         <span class="d-none d-xl-inline">Pull Back</span>
                     </button>
                 </form>
                 @endif
                 <span class="small text-muted fw-bold text-nowrap d-none d-lg-inline"><i class="fas fa-bolt text-warning"></i> Switch:</span>
-                <select class="form-select form-select-sm" style="min-width: 200px; border-radius: 9px; font-weight: 500;" onchange="executeThemeSwitch(this.value)">
+                <select class="form-select form-select-sm" style="min-width: 190px; max-width: 240px; border-radius: 9px; font-weight: 500;" onchange="executeThemeSwitch(this.value)">
                     @foreach($allThemes as $t)
                         <option value="{{ $t->id }}" {{ $activeTheme && $activeTheme->id == $t->id ? 'selected' : '' }}>
                             {{ $t->name }} ({{ ucfirst($t->archetype) }})
@@ -500,8 +578,8 @@
                         
                         <!-- Mini Header -->
                         <div class="d-flex justify-content-between align-items-center" style="font-size: 0.62rem;">
-                            <span class="fw-bold" style="color: {{ $theme->colors['primary'] ?? '#4f46e5' }};">
-                                <i class="fas fa-circle-notch fa-spin-hover"></i> {{ $theme->name }}
+                            <span class="fw-bold text-truncate me-1" style="color: {{ $theme->colors['primary'] ?? '#4f46e5' }};">
+                                <i class="fas fa-circle-notch"></i> {{ $theme->name }}
                             </span>
                             <span class="badge" style="background: {{ $theme->colors['primary'] ?? '#4f46e5' }}; color: #fff; font-size: 0.55rem;">
                                 {{ ucfirst($theme->archetype) }}
@@ -515,12 +593,12 @@
                                 <div style="font-size: 0.52rem; opacity: 0.85;">Multi-Vendor Catalog Live</div>
                             </div>
                             <div class="d-flex gap-1">
-                                <div class="bg-white border rounded p-1 flex-grow-1 text-center" style="font-size: 0.55rem;">
-                                    <div class="text-truncate fw-semibold">Product #1</div>
+                                <div class="bg-white border rounded p-1 flex-grow-1 text-center text-dark" style="font-size: 0.55rem;">
+                                    <div class="text-truncate fw-semibold text-dark">Product #1</div>
                                     <div class="text-primary fw-bold">$89.00</div>
                                 </div>
-                                <div class="bg-white border rounded p-1 flex-grow-1 text-center" style="font-size: 0.55rem;">
-                                    <div class="text-truncate fw-semibold">Product #2</div>
+                                <div class="bg-white border rounded p-1 flex-grow-1 text-center text-dark" style="font-size: 0.55rem;">
+                                    <div class="text-truncate fw-semibold text-dark">Product #2</div>
                                     <div class="text-primary fw-bold">$149.00</div>
                                 </div>
                             </div>
@@ -531,19 +609,19 @@
                                 <div style="font-size: 0.52rem; opacity: 0.85;">Strategic Digital Consulting</div>
                             </div>
                             <div class="d-flex gap-1">
-                                <div class="bg-white border rounded p-1 flex-grow-1" style="font-size: 0.52rem;">
+                                <div class="bg-white border rounded p-1 flex-grow-1 text-dark" style="font-size: 0.52rem;">
                                     <i class="fas fa-layer-group text-primary"></i> Microservices
                                 </div>
-                                <div class="bg-white border rounded p-1 flex-grow-1" style="font-size: 0.52rem;">
+                                <div class="bg-white border rounded p-1 flex-grow-1 text-dark" style="font-size: 0.52rem;">
                                     <i class="fas fa-brain text-info"></i> AI Workflows
                                 </div>
                             </div>
 
                         @elseif($theme->archetype === 'blog')
-                            <div class="bg-white border rounded p-2 my-1" style="font-size: 0.62rem;">
+                            <div class="bg-white border rounded p-2 my-1 text-dark" style="font-size: 0.62rem;">
                                 <span class="badge bg-danger-subtle text-danger" style="font-size: 0.5rem;">Editor's Pick</span>
-                                <div class="fw-bold text-truncate mt-1" style="font-family: Georgia, serif;">AI Replaces Plugin Monoliths</div>
-                                <div class="text-muted" style="font-size: 0.52rem;">By Engineering Guild • 6m read</div>
+                                <div class="fw-bold text-truncate mt-1 text-dark" style="font-family: Georgia, serif;">AI Replaces Plugin Monoliths</div>
+                                <div class="text-muted" style="font-size: 0.52rem;">By Engineering Guild &bull; 6m read</div>
                             </div>
                             <div class="d-flex justify-content-between text-muted" style="font-size: 0.52rem;">
                                 <span>#Architecture</span>
@@ -587,7 +665,7 @@
                 <!-- Theme Card Content Body -->
                 <div class="p-4 d-flex flex-column flex-grow-1">
                     <div class="d-flex justify-content-between align-items-center mb-2">
-                        <div class="d-flex align-items-center gap-1.5">
+                        <div class="d-flex align-items-center gap-2">
                             <span class="archetype-pill pill-{{ $theme->archetype }}">
                                 {{ ucfirst($theme->archetype) }}
                             </span>
@@ -605,15 +683,15 @@
                     </div>
 
                     <h5 class="fw-bold text-dark mb-1">{{ $theme->name }}</h5>
-                    <div class="d-flex align-items-center gap-1.5 mb-2 small text-muted" style="font-size: 0.72rem;">
+                    <div class="d-flex align-items-center gap-2 mb-2 small text-muted" style="font-size: 0.72rem;">
                         <i class="fas fa-feather text-primary"></i>
                         <span>By: <strong class="text-secondary">{{ $theme->author ?? 'Custom Theme' }}</strong></span>
                         @if(str_contains(strtolower($theme->author ?? ''), 'claude'))
-                            <span class="badge rounded-pill bg-warning-subtle text-warning fw-bold px-2 py-0.5" style="font-size: 0.65rem;">Claude MCP</span>
+                            <span class="badge rounded-pill bg-warning-subtle text-warning fw-bold px-2 py-1" style="font-size: 0.65rem;">Claude MCP</span>
                         @elseif($theme->is_system)
-                            <span class="badge rounded-pill bg-light text-muted border px-2 py-0.5" style="font-size: 0.65rem;">Core Preset</span>
+                            <span class="badge rounded-pill bg-light text-muted border px-2 py-1" style="font-size: 0.65rem;">Core Preset</span>
                         @else
-                            <span class="badge rounded-pill bg-info-subtle text-info fw-bold px-2 py-0.5" style="font-size: 0.65rem;">Custom</span>
+                            <span class="badge rounded-pill bg-info-subtle text-info fw-bold px-2 py-1" style="font-size: 0.65rem;">Custom</span>
                         @endif
                     </div>
                     <p class="text-muted small mb-3 flex-grow-1" style="min-height: 38px; line-height: 1.5;">
@@ -698,21 +776,21 @@
 <!-- ================= AI GENERATE & LIVE DESIGNER MODAL (FULL STUDIO & PREVIEW) ================= -->
 <div class="modal fade" id="aiGenerateModal" tabindex="-1" aria-hidden="true" data-bs-backdrop="static">
     <div class="modal-dialog modal-dialog-centered modal-xl">
-        <div class="modal-content border-0 shadow-2xl rounded-4 overflow-hidden">
+        <div class="modal-content modal-content-studio">
             <!-- Modal Header -->
-            <div class="modal-header py-3 px-4 text-white" style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #c026d3 100%);">
+            <div class="modal-header py-3 px-4 text-white border-0" style="background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 50%, #c026d3 100%);">
                 <div class="d-flex align-items-center gap-3">
-                    <div class="bg-white bg-opacity-20 text-white p-2 rounded-3 fs-5">
+                    <div class="modal-studio-icon">
                         <i class="fas fa-wand-magic-sparkles"></i>
                     </div>
                     <div>
-                        <div class="d-flex align-items-center gap-2">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
                             <h5 class="modal-title fw-bold mb-0">AI Theme Studio & Live Designer</h5>
-                            <span class="badge rounded-pill bg-white text-dark small fw-bold px-2 py-0.5" style="font-size: 0.68rem;">
+                            <span class="badge rounded-pill bg-white text-dark fw-bold px-2 py-1" style="font-size: 0.7rem;">
                                 <i class="fas fa-bolt text-warning me-1"></i>Claude AI & Live Preview
                             </span>
                         </div>
-                        <p class="small mb-0 text-white-50">Describe your storefront vision &mdash; synthesize design tokens, custom layout & preview live before activating.</p>
+                        <p class="small mb-0 mt-1" style="color: rgba(255, 255, 255, 0.88);">Describe your storefront vision &mdash; synthesize design tokens, custom layout & preview live before activating.</p>
                     </div>
                 </div>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
@@ -732,9 +810,9 @@
                         </div>
 
                         <!-- Options Row -->
-                        <div class="row g-3 mb-4">
+                        <div class="row g-3 mb-4 align-items-end">
                             <div class="col-md-4">
-                                <label class="form-label fw-semibold small text-muted">Select Archetype:</label>
+                                <label class="form-label fw-semibold small text-muted mb-1">Select Archetype:</label>
                                 <select name="archetype" id="aiArchetypeSelect" class="form-select rounded-3">
                                     <option value="">Auto-Detect from Prompt</option>
                                     <option value="ecommerce">🛒 E-Commerce Store (Products, Cart & Sellers)</option>
@@ -744,18 +822,20 @@
                                 </select>
                             </div>
                             <div class="col-md-4">
-                                <label class="form-label fw-semibold small text-muted">AI Synthesis Engine:</label>
+                                <label class="form-label fw-semibold small text-muted mb-1">AI Synthesis Engine:</label>
                                 <select name="engine" id="aiEngineSelect" class="form-select rounded-3">
                                     <option value="auto">🌟 Claude 3.5 Sonnet / Auto (Connected)</option>
                                     <option value="algorithmic">⚡ Instant Smart Synthesizer (Instant)</option>
                                 </select>
                             </div>
-                            <div class="col-md-4 d-flex align-items-center mt-md-4 pt-md-2">
-                                <div class="form-check form-switch">
-                                    <input class="form-check-input" type="checkbox" name="auto_activate" value="1" id="autoActivateSwitch" checked>
-                                    <label class="form-check-label fw-semibold small text-dark" for="autoActivateSwitch">
-                                        Activate on live site if applying directly
-                                    </label>
+                            <div class="col-md-4">
+                                <div class="ai-switch-box">
+                                    <div class="form-check form-switch mb-0">
+                                        <input class="form-check-input" type="checkbox" name="auto_activate" value="1" id="autoActivateSwitch" checked style="cursor: pointer;">
+                                        <label class="form-check-label fw-semibold small text-dark" for="autoActivateSwitch" style="cursor: pointer;">
+                                            Activate on live site if applying directly
+                                        </label>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -766,37 +846,39 @@
                                 <i class="fas fa-lightbulb text-warning me-1"></i> Quick 1-Click Inspiration Prompts:
                             </span>
                             <div class="d-flex flex-wrap gap-2">
-                                <button type="button" class="btn btn-sm btn-white border bg-white small rounded-pill shadow-2xs hover-bg-light" onclick="fillPrompt('Create an Amazon-style mega marketplace with dark navy header (#131921), sub-nav strip (#232f3e), yellow search button, quad feature boxes, deal carousels and white product cards')">
+                                <button type="button" class="btn-chip-prompt" onclick="fillPrompt('Create an Amazon-style mega marketplace with dark navy header (#131921), sub-nav strip (#232f3e), yellow search button, quad feature boxes, deal carousels and white product cards')">
                                     🛒 Amazon Mega Mart
                                 </button>
-                                <button type="button" class="btn btn-sm btn-white border bg-white small rounded-pill shadow-2xs hover-bg-light" onclick="fillPrompt('Create a Nike-style bold athletic sneaker and sportswear brand with high-contrast typography, bold product cards, orange accents and black/white styling')">
+                                <button type="button" class="btn-chip-prompt" onclick="fillPrompt('Create a Nike-style bold athletic sneaker and sportswear brand with high-contrast typography, bold product cards, orange accents and black/white styling')">
                                     ⚡ Nike Athletic Store
                                 </button>
-                                <button type="button" class="btn btn-sm btn-white border bg-white small rounded-pill shadow-2xs hover-bg-light" onclick="fillPrompt('Create an Apple-inspired minimalist luxury tech boutique with ultra clean typography, subtle borders, sleek glass cards and soft gray background')">
+                                <button type="button" class="btn-chip-prompt" onclick="fillPrompt('Create an Apple-inspired minimalist luxury tech boutique with ultra clean typography, subtle borders, sleek glass cards and soft gray background')">
                                     🍎 Apple Minimalist
                                 </button>
-                                <button type="button" class="btn btn-sm btn-white border bg-white small rounded-pill shadow-2xs hover-bg-light" onclick="fillPrompt('Create an ultra-modern dark cyberpunk gaming store with neon cyan and pink accents, glowing borders, dark blue background and futuristic badges')">
+                                <button type="button" class="btn-chip-prompt" onclick="fillPrompt('Create an ultra-modern dark cyberpunk gaming store with neon cyan and pink accents, glowing borders, dark blue background and futuristic badges')">
                                     🚀 Cyberpunk Dark Store
                                 </button>
-                                <button type="button" class="btn btn-sm btn-white border bg-white small rounded-pill shadow-2xs hover-bg-light" onclick="fillPrompt('Create a luxury real estate listing portal with dark navy background, golden badges, amenities filter, property cards and mortgage calculator')">
+                                <button type="button" class="btn-chip-prompt" onclick="fillPrompt('Create a luxury real estate listing portal with dark navy background, golden badges, amenities filter, property cards and mortgage calculator')">
                                     🏡 Luxe Real Estate Portal
                                 </button>
-                                <button type="button" class="btn btn-sm btn-white border bg-white small rounded-pill shadow-2xs hover-bg-light" onclick="fillPrompt('Create a clean organic healthcare and clinic theme with fresh teal and soft emerald colors, doctor profiles and appointment booking')">
+                                <button type="button" class="btn-chip-prompt" onclick="fillPrompt('Create a clean organic healthcare and clinic theme with fresh teal and soft emerald colors, doctor profiles and appointment booking')">
                                     🌿 Organic Clinic & Care
                                 </button>
                             </div>
                         </div>
                     </div>
                     <div class="modal-footer bg-light border-top px-4 py-3 d-flex justify-content-between align-items-center">
-                        <button type="button" class="btn btn-light border rounded-pill px-3" data-bs-dismiss="modal">Cancel</button>
+                        <button type="button" class="btn btn-light border rounded-pill px-4 fw-semibold" data-bs-dismiss="modal">Cancel</button>
                         <div class="d-flex align-items-center gap-2">
                             <!-- Preview First Button -->
-                            <button type="button" id="btnAiPreview" class="btn btn-outline-primary fw-bold rounded-pill px-4" onclick="handleAiSubmit('preview')">
-                                <i class="fas fa-eye me-1.5"></i> Generate & Preview
+                            <button type="button" id="btnAiPreview" class="btn btn-outline-primary fw-bold rounded-pill px-4 d-inline-flex align-items-center gap-2" onclick="handleAiSubmit('preview')">
+                                <i class="fas fa-eye"></i>
+                                <span>Generate & Preview</span>
                             </button>
                             <!-- Apply Directly Button -->
-                            <button type="button" id="btnAiGenerateApply" class="btn btn-ai-glow px-4" onclick="handleAiSubmit('apply')">
-                                <i class="fas fa-wand-magic-sparkles me-1.5"></i> Generate & Apply Live
+                            <button type="button" id="btnAiGenerateApply" class="btn btn-ai-glow px-4 d-inline-flex align-items-center gap-2" onclick="handleAiSubmit('apply')">
+                                <i class="fas fa-wand-magic-sparkles"></i>
+                                <span>Generate & Apply Live</span>
                             </button>
                         </div>
                     </div>
@@ -814,7 +896,7 @@
                         <div>
                             <div class="d-flex align-items-center gap-2">
                                 <h6 class="fw-bold mb-0 text-dark" id="previewThemeTitle">Generated Theme</h6>
-                                <span id="previewThemeArchetype" class="badge bg-primary small px-2 py-0.5">Ecommerce</span>
+                                <span id="previewThemeArchetype" class="badge bg-primary small px-2 py-1">Ecommerce</span>
                             </div>
                             <div class="d-flex align-items-center gap-2 mt-1">
                                 <span class="small text-muted" style="font-size: 0.76rem;">Live Palette:</span>
@@ -826,7 +908,7 @@
                     <!-- Device Switcher & Action Controls -->
                     <div class="d-flex align-items-center gap-2 flex-wrap">
                         <!-- Device Width Toggle -->
-                        <div class="btn-group btn-group-sm bg-white p-1 rounded-3 border shadow-2xs">
+                        <div class="btn-group btn-group-sm bg-white p-1 rounded-3 border shadow-sm">
                             <button type="button" class="btn btn-sm btn-light active fw-semibold" id="deviceDesktopBtn" onclick="switchPreviewDevice('100%', this)" title="Desktop (100%)">
                                 <i class="fas fa-desktop me-1"></i> Desktop
                             </button>
@@ -839,7 +921,7 @@
                         </div>
 
                         <!-- External Window Open -->
-                        <a id="btnOpenExternalPreview" href="#" target="_blank" class="btn btn-sm btn-white border bg-white shadow-2xs" title="Open in New Tab">
+                        <a id="btnOpenExternalPreview" href="#" target="_blank" class="studio-toolbar-btn" style="height: 34px;" title="Open in New Tab">
                             <i class="fas fa-arrow-up-right-from-square"></i>
                         </a>
                     </div>
@@ -861,8 +943,9 @@
                         <a id="btnEditGeneratedTheme" href="#" class="btn btn-outline-secondary rounded-pill px-3 fw-semibold">
                             <i class="fas fa-sliders-h me-1"></i> Customize Code
                         </a>
-                        <button type="button" id="btnActivateFromPreview" class="btn btn-success fw-bold rounded-pill px-4 shadow-sm" onclick="activatePreviewedTheme()">
-                            <i class="fas fa-circle-check me-1.5"></i> Apply Live to Website
+                        <button type="button" id="btnActivateFromPreview" class="btn btn-success fw-bold rounded-pill px-4 shadow-sm d-inline-flex align-items-center gap-2" onclick="activatePreviewedTheme()">
+                            <i class="fas fa-circle-check"></i>
+                            <span>Apply Live to Website</span>
                         </button>
                     </div>
                 </div>
@@ -875,16 +958,16 @@
 <!-- ================= CLAUDE SYNC / CUSTOM CONNECTOR MODAL ================= -->
 <div class="modal fade" id="claudeSyncModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content border-0 shadow-2xl rounded-4 overflow-hidden">
-            <div class="modal-header py-3 px-4 bg-dark text-white">
-                <div class="d-flex align-items-center gap-2">
-                    <div class="p-2 rounded-3 fs-6" style="background: linear-gradient(135deg, #d97706, #f59e0b); color: #000;">
+        <div class="modal-content modal-content-studio">
+            <div class="modal-header py-3 px-4 bg-dark text-white border-0">
+                <div class="d-flex align-items-center gap-3">
+                    <div class="p-2 rounded-3 fs-6 d-inline-flex align-items-center justify-content-center" style="width: 40px; height: 40px; background: linear-gradient(135deg, #d97706, #f59e0b); color: #000;">
                         <i class="fas fa-plug"></i>
                     </div>
                     <div>
-                        <div class="d-flex align-items-center gap-2">
+                        <div class="d-flex flex-wrap align-items-center gap-2">
                             <h5 class="modal-title fw-bold mb-0">Connect Claude Custom Connector (Remote MCP)</h5>
-                            <span class="badge rounded-pill bg-success-subtle text-success small px-2 py-0.5">MCP JSON-RPC 2.0</span>
+                            <span class="badge rounded-pill bg-success-subtle text-success small px-2 py-1">MCP JSON-RPC 2.0</span>
                         </div>
                         <p class="small text-white-50 mb-0">Direct integration for <strong>claude.ai/plugins</strong> &bull; Zero code &bull; Instant live theme activation</p>
                     </div>
@@ -986,7 +1069,7 @@
 <!-- ================= QUICK PASTE BLUEPRINT MODAL ================= -->
 <div class="modal fade" id="quickPasteModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered">
-        <div class="modal-content border-0 shadow-2xl rounded-4 overflow-hidden">
+        <div class="modal-content modal-content-studio">
             <div class="modal-header py-3 px-4 bg-light border-bottom">
                 <div class="d-flex align-items-center gap-2">
                     <div class="bg-secondary text-white p-2 rounded-3">

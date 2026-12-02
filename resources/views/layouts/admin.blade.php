@@ -512,10 +512,10 @@
 
     <!-- Sidebar -->
     <aside class="sidebar" id="sidebar">
-        <div class="sidebar-brand d-flex flex-column align-items-start justify-content-center px-3 py-3 border-bottom border-secondary border-opacity-20" style="height: auto; min-height: 80px;">
+        <div class="sidebar-brand d-flex flex-column align-items-start justify-content-center px-3 py-3" style="height: auto; min-height: 80px; border-bottom: 1px solid rgba(255, 255, 255, 0.1);">
             <div class="d-flex align-items-center justify-content-between w-100 mb-2">
                 <a href="{{ route('admin.dashboard') }}" class="text-decoration-none d-flex align-items-center">
-                    <div class="rounded-2 bg-primary bg-opacity-20 text-primary d-flex align-items-center justify-content-center me-2" style="width: 28px; height: 28px;">
+                    <div class="rounded-2 d-flex align-items-center justify-content-center me-2" style="width: 30px; height: 30px; background: rgba(59, 130, 246, 0.22); color: #60a5fa; border: 1px solid rgba(96, 165, 250, 0.3);">
                         <i class="fas fa-cube" style="font-size: 0.9rem;"></i>
                     </div>
                     <span class="fs-5 text-white fw-bold">Admin Panel</span>
@@ -593,11 +593,11 @@
                                 </div>
                                 <div>
                                     @if($isThActive)
-                                        <span class="badge bg-success rounded-pill px-1.5 py-0.5" style="font-size: 0.6rem;">
-                                            <i class="fas fa-check me-0.5"></i> Active
+                                        <span class="badge bg-success rounded-pill px-2 py-1" style="font-size: 0.6rem;">
+                                            <i class="fas fa-check me-1"></i> Active
                                         </span>
                                     @else
-                                        <span class="badge bg-secondary bg-opacity-25 text-white-50 rounded-pill text-uppercase px-1.5 py-0.5" style="font-size: 0.55rem; letter-spacing: 0.3px;">
+                                        <span class="badge rounded-pill text-uppercase px-2 py-1" style="background: rgba(148, 163, 184, 0.2); color: #cbd5e1; font-size: 0.55rem; letter-spacing: 0.3px;">
                                             {{ $themeItem->archetype }}
                                         </span>
                                     @endif
@@ -606,7 +606,7 @@
                         @endforeach
                     </div>
 
-                    <div class="p-2 border-top border-secondary border-opacity-25 bg-black bg-opacity-20">
+                    <div class="p-2" style="border-top: 1px solid rgba(255, 255, 255, 0.12); background: rgba(0, 0, 0, 0.25);">
                         <a href="{{ route('admin.themes.index') }}" class="btn btn-sm btn-outline-warning w-100 fw-semibold d-flex align-items-center justify-content-center gap-1" style="font-size: 0.72rem; border-radius: 6px;">
                             <i class="fas fa-palette"></i> All Themes & AI Studio
                         </a>
@@ -1256,7 +1256,7 @@
                 @auth('admin')
                     <form action="{{ route('admin.clear-cache') }}" method="POST" class="d-inline">
                         @csrf
-                        <button type="submit" class="btn btn-sm btn-light border text-secondary fw-semibold px-2.5 py-1.5 rounded-2 d-flex align-items-center gap-1.5 shadow-none" title="Clear System Cache">
+                        <button type="submit" class="btn btn-sm btn-light border text-secondary fw-semibold px-3 py-1 rounded-2 d-flex align-items-center gap-2 shadow-none" title="Clear System Cache">
                             <i class="fas fa-rotate text-warning" style="font-size: 0.75rem;"></i>
                             <span class="d-none d-md-inline small">Clear Cache</span>
                         </button>
@@ -1301,17 +1301,17 @@
                                 </div>
                             </a>
                             <ul class="dropdown-menu dropdown-menu-end shadow border-0 p-2 mt-2" style="min-width: 180px; border-radius: 10px;">
-                                <li class="px-3 py-1.5 border-bottom mb-1">
+                                <li class="px-3 py-2 border-bottom mb-1">
                                     <div class="fw-bold text-dark small">{{ auth()->guard('admin')->user()->name ?? 'Admin' }}</div>
                                     <div class="text-muted small" style="font-size: 0.72rem;">Administrator</div>
                                 </li>
                                 <li>
-                                    <a class="dropdown-item rounded-2 py-1.5 small" href="{{ route('admin.settings.edit') }}">
+                                    <a class="dropdown-item rounded-2 py-2 small" href="{{ route('admin.settings.edit') }}">
                                         <i class="fas fa-cog me-2 text-muted"></i>Settings
                                     </a>
                                 </li>
                                 <li>
-                                    <a class="dropdown-item rounded-2 py-1.5 small" href="{{ route('home') }}" target="_blank">
+                                    <a class="dropdown-item rounded-2 py-2 small" href="{{ route('home') }}" target="_blank">
                                         <i class="fas fa-external-link-alt me-2 text-muted"></i>View Live Site
                                     </a>
                                 </li>
@@ -1319,7 +1319,7 @@
                                 <li>
                                     <form action="{{ route('admin.logout') }}" method="POST">
                                         @csrf
-                                        <button type="submit" class="dropdown-item text-danger rounded-2 py-1.5 small fw-semibold">
+                                        <button type="submit" class="dropdown-item text-danger rounded-2 py-2 small fw-semibold">
                                             <i class="fas fa-sign-out-alt me-2"></i>Logout
                                         </button>
                                     </form>
